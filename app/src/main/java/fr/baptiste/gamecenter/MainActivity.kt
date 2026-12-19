@@ -11,6 +11,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.SystemBarStyle
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -170,7 +171,8 @@ private fun Header(download: Float?, checking: Boolean, onRefresh: () -> Unit) {
                 disabledContainerColor = Navy,
                 disabledContentColor = Gold,
             ),
-            modifier = Modifier.padding(top = 10.dp).border(2.dp, GoldBrush, CircleShape),
+            border = BorderStroke(2.dp, GoldBrush),
+            modifier = Modifier.padding(top = 10.dp),
         ) {
             Text(
                 when {

@@ -22,11 +22,11 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         Window w = getWindow();
         w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        w.setStatusBarColor(Color.parseColor("#2a0f4f"));
-        w.setNavigationBarColor(Color.parseColor("#120726"));
+        w.setStatusBarColor(Color.parseColor("#2A1C10"));
+        w.setNavigationBarColor(Color.parseColor("#2A1C10"));
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#120726"));
+        web.setBackgroundColor(Color.parseColor("#B98F5A"));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);

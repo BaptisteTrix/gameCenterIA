@@ -189,6 +189,74 @@ p{margin:0}
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
 #fx i{position:absolute;top:-24px;width:10px;height:15px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}
+/* ---------- Thème « Dossier confidentiel » ---------- */
+:root{--muted:#4a3520;--paper:#f4ead2;--brown:#2a1c10;--stamp:#b02a26;--shadow:5px 6px 0 rgba(60,35,10,.35)}
+html,body{background:#b98f5a}
+body{background:repeating-linear-gradient(7deg,rgba(90,55,20,.07) 0 2px,transparent 2px 6px),radial-gradient(circle at 50% 30%,#d6b27c,#a57c48) fixed;color:var(--brown)}
+h2,h3,.logo,.top-t,.btn,.tagline,.role-t,.c-title{font-family:"Courier New",Courier,monospace}
+
+.hero{background:var(--paper);padding:18px 14px;border-radius:4px;box-shadow:var(--shadow);position:relative;transform:rotate(1.2deg)}
+.hero::after{content:"TOP SECRET";position:absolute;top:18px;right:6px;border:4px double var(--stamp);color:var(--stamp);font:900 18px "Courier New",monospace;padding:2px 8px;transform:rotate(14deg)}
+.hero-emoji{font-size:0;width:180px;height:200px;margin:0 auto;border:10px solid #fff;border-bottom-width:28px;box-shadow:0 6px 14px rgba(0,0,0,.4);transform:rotate(-4deg);background:url(poster.jpg) -42px -250px/400px 600px;animation:none;filter:none}
+.logo span{background:none;color:var(--stamp);-webkit-text-fill-color:var(--stamp);font-size:2.9rem}
+.tagline,.hint,.tips ul,.rule p{color:var(--brown)}
+.foot{color:var(--brown);font-weight:700}
+
+.btn{background:var(--paper);color:var(--brown);border-radius:3px;box-shadow:0 5px 0 #8a6b42;text-transform:uppercase;letter-spacing:1px}
+.btn:active:not(:disabled){box-shadow:0 1px 0 #8a6b42}
+.btn.pink{background:var(--stamp);color:#fff4dd;box-shadow:0 5px 0 #6d1513}
+.btn.pink:active:not(:disabled){box-shadow:0 1px 0 #6d1513}
+.btn.teal{background:#2f5a48;color:#fff4dd;box-shadow:0 5px 0 #16302a}
+.btn.teal:active:not(:disabled){box-shadow:0 1px 0 #16302a}
+#app .btn.ghost{background:var(--paper);color:var(--brown);border:2px solid var(--brown);box-shadow:none}
+.mbox .btn.ghost{background:transparent;color:var(--brown);border:2px solid var(--brown)}
+.screen>.btn.big:not(.teal){background:var(--stamp);color:#fff4dd;box-shadow:0 5px 0 #6d1513}
+
+.panel,.brow,.mbox{background:var(--paper);border-radius:3px;box-shadow:var(--shadow)}
+.panel,.mbox{border:0}
+.mbox{color:var(--brown)}
+.icon{background:var(--brown);border-radius:4px}
+.round{background:var(--brown)}
+.add input{background:transparent;color:var(--brown);border:0;border-bottom:2px dashed var(--brown);border-radius:0}
+.add input:focus{border-color:var(--stamp)}
+.seg button{background:#e2d2ab;color:var(--brown);border-radius:2px}
+.seg button.on,.count{background:var(--brown);color:var(--paper)}
+.cat{color:var(--brown);border-color:var(--brown);border-radius:3px}
+.cat.on{background:var(--brown);color:var(--paper);border-color:var(--brown)}
+.toggle i{background:#b7a077}
+.toggle input:checked+i{background:#2f5a48}
+
+/* Les prénoms gardent leur couleur vive, sur une étiquette sombre pour rester lisibles. */
+.name-big{background:var(--brown);padding:6px 18px;border-radius:4px;box-shadow:var(--shadow);text-shadow:none}
+.progress i{background:rgba(42,28,16,.22)}
+.progress i.done{background:var(--brown)}
+.progress i.cur{background:var(--stamp)}
+
+.front{background:repeating-linear-gradient(45deg,#c99f68 0 20px,#bd915a 20px 40px);color:var(--brown);border:10px solid var(--paper)}
+.front::before{content:"CONFIDENTIEL";border:4px double var(--stamp);color:var(--stamp);font:900 1.4rem "Courier New",monospace;padding:3px 10px;transform:rotate(-8deg);margin-bottom:10px}
+.face{border-radius:6px}
+
+.c-title,.paused .timer-txt::after{color:var(--stamp)}
+.constraint{border:2px dashed var(--stamp);background:var(--paper)}
+.mini-constraint{background:var(--paper);border-color:var(--stamp)}
+.info-row span{background:var(--paper)}
+.ring-bg{fill:var(--paper);stroke:rgba(42,28,16,.2)}
+.ring-fg{stroke:#2f5a48}
+.ring-fg.warn{stroke:#d9741f}
+.ring-fg.danger{stroke:var(--stamp)}
+.timer-txt.danger,.bad{color:var(--stamp)}
+.good,.delta{color:#1d6b38}
+.word-reveal{background:var(--paper);color:var(--stamp);border:3px double var(--stamp);border-radius:4px;box-shadow:var(--shadow)}
+.verdict{background:var(--paper);border-radius:4px;padding:14px 18px;box-shadow:var(--shadow)}
+.vres{background:var(--paper);border-radius:4px;padding:12px;box-shadow:var(--shadow)}
+.vbar .vt{background:rgba(42,28,16,.12)}
+.vbar .vt b{box-shadow:inset 0 0 0 1px rgba(42,28,16,.45)}
+.pbtn{border-radius:4px}
+.toast{background:var(--brown);color:var(--paper);border-radius:4px}
+.modal{background:rgba(30,18,6,.7)}
+.mbox .btn:not(.ghost){background:#2f5a48;color:#fff4dd;box-shadow:0 5px 0 #16302a}
+/* Prénoms colorés dans le texte : même étiquette sombre que les grands prénoms. */
+b[style*="color"],.pn{background:var(--brown);border-radius:3px;padding:0 6px}
 </style>
 </head>
 <body>

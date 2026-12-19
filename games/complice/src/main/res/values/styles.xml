@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="CompliceTheme" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#120726</item>
-        <item name="android:statusBarColor">#2A0F4F</item>
-        <item name="android:navigationBarColor">#120726</item>
+        <item name="android:windowBackground">#B98F5A</item>
+        <item name="android:statusBarColor">#2A1C10</item>
+        <item name="android:navigationBarColor">#2A1C10</item>
         <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
     </style>
 </resources>
