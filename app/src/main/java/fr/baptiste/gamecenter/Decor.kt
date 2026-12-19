@@ -1,6 +1,9 @@
 package fr.baptiste.gamecenter
 
+import android.os.Build
+import android.view.RoundedCorner
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -60,12 +63,17 @@ fun Background() {
 /** Cadre posé autour de l'écran. */
 @Composable
 fun Frame() {
+    val view = LocalView.current
     Canvas(Modifier.fillMaxSize()) {
+        // En plein écran, le cadre suit l'arrondi des coins du téléphone (connu dès Android 12).
+        val screen = if (Build.VERSION.SDK_INT >= 31) {
+            view.rootWindowInsets?.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius?.toFloat() ?: 0f
+        } else 0f
         fun line(inset: Float, width: Float) = drawRoundRect(
             GoldBrush,
             topLeft = Offset(inset, inset),
             size = Size(size.width - 2 * inset, size.height - 2 * inset),
-            cornerRadius = CornerRadius(18.dp.toPx()),
+            cornerRadius = CornerRadius(maxOf(18.dp.toPx(), screen - inset)),
             style = Stroke(width),
         )
         line(4.dp.toPx(), 2.5.dp.toPx())

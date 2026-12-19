@@ -16,7 +16,7 @@ body{
   color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;overscroll-behavior:none;
 }
-#app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:14px 16px 22px;display:flex;flex-direction:column}
+#app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:calc(14px + var(--notch,0px)) 16px 22px;display:flex;flex-direction:column}
 .screen{flex:1;display:flex;flex-direction:column;gap:14px}
 .screen.anim{animation:pop .35s ease}
 @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
