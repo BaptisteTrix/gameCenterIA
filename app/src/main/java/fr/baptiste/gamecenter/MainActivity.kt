@@ -57,6 +57,16 @@ class MainActivity : ComponentActivity() {
     // Au retour d'une installation ou d'un jeu, l'état des cartes est relu.
     override fun onResume() {
         super.onResume()
+        onInstalled = ::readState
+        readState()
+    }
+
+    override fun onDestroy() {
+        onInstalled = null
+        super.onDestroy()
+    }
+
+    private fun readState() {
         installed = GAMES.map { it.packageName }
             .filter { packageManager.getLaunchIntentForPackage(it) != null }
             .toSet()

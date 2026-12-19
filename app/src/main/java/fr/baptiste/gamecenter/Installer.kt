@@ -83,6 +83,9 @@ fun install(context: Context, apk: File) {
     }
 }
 
+/** L'écran s'y abonne pour relire les badges : la fin d'installation peut arriver après son retour. */
+var onInstalled: (() -> Unit)? = null
+
 class InstallReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
@@ -91,8 +94,10 @@ class InstallReceiver : BroadcastReceiver() {
                 val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
                 context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
-            PackageInstaller.STATUS_SUCCESS ->
+            PackageInstaller.STATUS_SUCCESS -> {
                 Toast.makeText(context, "Installation terminée", Toast.LENGTH_SHORT).show()
+                onInstalled?.invoke()
+            }
             PackageInstaller.STATUS_FAILURE_ABORTED -> Unit
             else -> Toast.makeText(
                 context,
