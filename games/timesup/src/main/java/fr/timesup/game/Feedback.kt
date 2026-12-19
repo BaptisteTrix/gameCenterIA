@@ -1,12 +1,18 @@
 package fr.timesup.game
 
 import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFormat
 import android.media.AudioManager
+import android.media.AudioTrack
 import android.media.ToneGenerator
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import kotlin.math.PI
+import kotlin.math.exp
+import kotlin.math.sin
 
 /** Bips et vibrations du chrono. */
 class Feedback(context: Context, private val soundEnabled: () -> Boolean) {
@@ -23,10 +29,16 @@ class Feedback(context: Context, private val soundEnabled: () -> Boolean) {
         context.getSystemService(Vibrator::class.java)
     }
 
+    private val chime: AudioTrack? = try {
+        chimeTrack()
+    } catch (e: RuntimeException) {
+        null
+    }
+
     fun tick() = play(ToneGenerator.TONE_PROP_BEEP, 100)
 
     fun found() {
-        play(ToneGenerator.TONE_PROP_ACK, 120)
+        playChime()
         vibrate(longArrayOf(0, 30))
     }
 
@@ -39,6 +51,45 @@ class Feedback(context: Context, private val soundEnabled: () -> Boolean) {
 
     fun release() {
         tone?.release()
+        chime?.release()
+    }
+
+    private fun playChime() {
+        val track = chime ?: return
+        if (!soundEnabled()) return
+        // Repart du début, même si la carte précédente sonne encore.
+        track.stop()
+        track.reloadStaticData()
+        track.play()
+    }
+
+    /** Petit carillon doux : deux notes montantes qui s'éteignent d'elles-mêmes. */
+    private fun chimeTrack(): AudioTrack {
+        val rate = 44100
+        val samples = ShortArray(rate * 32 / 100)
+        for ((note, start) in listOf(659.25 to 0.0, 987.77 to 0.08)) {
+            for (i in (start * rate).toInt() until samples.size) {
+                val t = i.toDouble() / rate - start
+                // Attaque progressive (évite le claquement), puis décroissance.
+                val volume = (t / 0.012).coerceAtMost(1.0) * exp(-t * 16)
+                val value = samples[i] + sin(2 * PI * note * t) * volume * 0.22 * Short.MAX_VALUE
+                samples[i] = value.toInt().toShort()
+            }
+        }
+        val track = AudioTrack.Builder()
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).build())
+            .setAudioFormat(
+                AudioFormat.Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(rate)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .build()
+            )
+            .setTransferMode(AudioTrack.MODE_STATIC)
+            .setBufferSizeInBytes(samples.size * 2)
+            .build()
+        track.write(samples, 0, samples.size)
+        return track
     }
 
     private fun play(type: Int, durationMs: Int) {

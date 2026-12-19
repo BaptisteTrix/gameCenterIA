@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -216,7 +217,8 @@ fun SetupScreen(vm: GameViewModel) {
             }
         }
 
-        Surface(tonalElevation = 3.dp, shadowElevation = 8.dp) {
+        HorizontalDivider(thickness = 2.dp, color = Ink)
+        Surface(color = Color.Transparent) {
             Column(Modifier.padding(16.dp)) {
                 val detail = when {
                     customCount == 0 -> "$total cartes"
