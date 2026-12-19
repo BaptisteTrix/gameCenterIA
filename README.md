@@ -1,10 +1,10 @@
 # Game Center IA
 
-Lanceur Android qui regroupe cinq jeux derrière des affiches verticales :
-PokerTraining, Le Complice, Nuit de Loups, Undercover et Time's Up, deux par ligne.
+Une seule appli Android qui contient cinq jeux : PokerTraining, Le Complice, Nuit de Loups,
+Undercover et Time's Up. L'accueil les présente en affiches verticales, deux par ligne.
 
-Toucher un jeu installé le lance. Sinon son APK est téléchargé depuis GitHub puis installé
-(Android demande d'autoriser Game Center IA à installer des applis la première fois).
+Les jeux sont intégrés : rien d'autre à installer. PokerTraining a toujours besoin que son serveur
+soit lancé.
 
 ## Télécharger
 
@@ -13,19 +13,17 @@ recompilé à chaque envoi sur `main`.
 
 ## Mises à jour
 
-Le bouton « Actualiser » compare l'appli et les jeux à ce que GitHub a publié (`versions.txt`),
-puis télécharge ce qui a changé ; il ne reste qu'à confirmer l'installation. Nuit de Loups a sa propre
-recherche de mise à jour.
+Le bouton « Actualiser » installe la dernière version publiée ici, jeux compris.
 
 ## Changer une image
 
 Déposer `app/src/main/assets/images/<id>.jpg` (ou `.png`), avec `<id>` parmi `pokertraining`,
 `lecomplice`, `nuitdeloups`, `undercover`, `timesup`. Format conseillé : portrait 2:3.
 
-## Mettre à jour un jeu
+## Modifier un jeu
 
-Remplacer son APK dans `jeux/` puis pousser. Nuit de Loups vient directement de son propre dépôt.
-Pour ajouter un jeu : `Games.kt` et le bloc `<queries>` du manifeste.
+Chaque jeu est un module dans `games/`. C'est désormais cette copie qui fait foi : les anciens
+dépôts et dossiers ne sont plus lus. Pour ajouter un jeu : un module, puis une ligne dans `Games.kt`.
 
 ## Signature
 

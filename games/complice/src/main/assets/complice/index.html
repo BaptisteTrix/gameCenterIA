@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Le Complice</title>
+<style>
+:root{
+  --ink:#22163d; --yellow:#ffd23f; --pink:#ff4f8b; --teal:#22d3b6; --blue:#4cc9f0;
+  --orange:#ff8a3d; --violet:#8b5cf6; --muted:#c3b4ef; --red:#ff5a5a; --green:#4ade80;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#120726}
+body{
+  background:radial-gradient(circle at 15% -10%,#5b23a8 0%,#2a0f4f 45%,#120726 100%) fixed;
+  color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;overscroll-behavior:none;
+}
+#app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:14px 16px 22px;display:flex;flex-direction:column}
+.screen{flex:1;display:flex;flex-direction:column;gap:14px}
+.screen.anim{animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.spacer{flex:1}
+.center{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.hidden{display:none!important}
+h2{margin:4px 0;font-size:1.55rem;font-weight:900;line-height:1.15}
+h3{margin:0 0 10px;font-size:1.05rem;font-weight:800;display:flex;align-items:center;gap:8px}
+p{margin:0}
+.muted{color:var(--muted)}
+.hint{color:#e9e1ff;line-height:1.45;font-size:1rem}
+.foot{text-align:center;color:var(--muted);font-size:.9rem;margin:4px 0 0}
+
+/* Buttons */
+.btn{display:block;width:100%;border:0;border-radius:18px;padding:16px 14px;font:inherit;font-size:1.15rem;font-weight:900;
+  color:var(--ink);background:var(--yellow);box-shadow:0 5px 0 #c99a00;cursor:pointer;transition:transform .08s,box-shadow .08s,opacity .2s}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #c99a00}
+.btn small{display:block;font-size:.85rem;font-weight:600;opacity:.8;margin-top:2px}
+.btn.pink{background:var(--pink);color:#fff;box-shadow:0 5px 0 #b8245a}
+.btn.pink:active:not(:disabled){box-shadow:0 1px 0 #b8245a}
+.btn.teal{background:var(--teal);box-shadow:0 5px 0 #11907c}
+.btn.teal:active:not(:disabled){box-shadow:0 1px 0 #11907c}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:none;border:2px solid rgba(255,255,255,.18);font-size:1rem;padding:13px}
+.btn.ghost:active{transform:scale(.98)}
+.btn.big{font-size:1.3rem;padding:19px 14px}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:10px}
+.row .btn{flex:1}
+
+/* Top bar */
+.top{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;min-height:44px}
+.top-t{text-align:center;font-weight:800;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon{width:42px;height:42px;border-radius:14px;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:1.15rem;font-weight:900;cursor:pointer}
+.round{font-size:.8rem;font-weight:800;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:99px;color:var(--yellow)}
+
+/* Home */
+.hero{text-align:center}
+.hero-emoji{font-size:5.5rem;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}
+@keyframes float{50%{transform:translateY(-10px) rotate(-4deg)}}
+.logo{margin:6px 0 10px;font-size:3.1rem;line-height:.95;font-weight:900;letter-spacing:-1px}
+.logo span{font-size:3.6rem;background:linear-gradient(90deg,var(--yellow),var(--pink),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{color:#e9e1ff;font-size:1.1rem;line-height:1.4}
+
+/* Panels & chips */
+.panel{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);border-radius:20px;padding:15px}
+.count{background:var(--yellow);color:var(--ink);border-radius:99px;padding:1px 9px;font-size:.85rem}
+.add{display:flex;gap:8px;margin-bottom:12px}
+.add input{flex:1;min-width:0;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:#fff;border-radius:14px;padding:12px;font:inherit;font-size:1.05rem;outline:none;-webkit-user-select:text;user-select:text}
+.add input:focus{border-color:var(--yellow)}
+.add .btn{width:56px;padding:0;font-size:1.6rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{display:inline-flex;align-items:center;gap:8px;background:var(--c);color:var(--ink);font-weight:800;border-radius:99px;padding:7px 8px 7px 13px}
+.pchip b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.18);font-size:.75rem;cursor:pointer}
+.cat{border:2px solid rgba(255,255,255,.2);background:transparent;color:#fff;border-radius:99px;padding:8px 12px;font:inherit;font-weight:700;font-size:.95rem;cursor:pointer}
+.cat.on{background:#fff;color:var(--ink);border-color:#fff}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.seg button{border:0;border-radius:12px;padding:11px 0;font:inherit;font-weight:800;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.seg button.on{background:var(--yellow);color:var(--ink)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-weight:700;cursor:pointer}
+.toggle input{display:none}
+.toggle i{flex:none;width:52px;height:30px;border-radius:99px;background:rgba(255,255,255,.2);position:relative;transition:.2s}
+.toggle i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.toggle input:checked+i{background:var(--teal)}
+.toggle input:checked+i::after{left:25px}
+
+/* Names */
+.big-emoji{font-size:4.6rem;line-height:1.1}
+.name-big{font-size:2.5rem;font-weight:900;color:var(--c,#fff);line-height:1.1;word-break:break-word;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.name-big.sm{font-size:1.7rem}
+.bounce{animation:bounce 1s ease infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.shake{animation:shake .5s ease 2}
+@keyframes shake{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.progress{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.progress i{width:22px;height:7px;border-radius:9px;background:rgba(255,255,255,.18)}
+.progress i.done{background:var(--teal)}
+.progress i.cur{background:var(--yellow)}
+
+/* Role card */
+.flip{perspective:1200px;height:min(60vh,440px);cursor:pointer}
+.flip-in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,1.35,.5,1);transform-style:preserve-3d}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;gap:8px;box-shadow:0 14px 34px rgba(0,0,0,.45);overflow:auto}
+.front{background:repeating-linear-gradient(45deg,#ff4f8b 0 20px,#ff6b9d 20px 40px);color:#fff;font-size:1.25rem}
+.front small{opacity:.85;font-size:.95rem}
+.back{transform:rotateY(180deg);color:var(--ink)}
+.back.master{background:linear-gradient(160deg,#fff8d6,#ffd95a)}
+.back.complice{background:linear-gradient(160deg,#ffe3ee,#ff92b8)}
+.back.enq{background:linear-gradient(160deg,#e0fcf7,#7eeed9)}
+.back p{line-height:1.4;font-size:1rem}
+.role-emoji{font-size:3.6rem}
+.role-t{font-size:1.6rem;font-weight:900}
+.word-label{margin-top:6px;font-size:.8rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:.7}
+.word{font-size:2.3rem;font-weight:900;line-height:1.1;background:#fff;border-radius:16px;padding:8px 16px;box-shadow:0 4px 0 rgba(0,0,0,.12);word-break:break-word}
+.word-cat{font-weight:800;opacity:.85}
+.big-p{font-size:1.25rem!important;font-weight:800}
+.after{display:flex;flex-direction:column;gap:12px}
+
+/* Constraint */
+.c-title{font-size:.85rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--yellow);margin-bottom:6px}
+.c-text{font-size:1.2rem;font-weight:800;line-height:1.35;min-height:3.2em;display:flex;align-items:center;justify-content:center;text-align:center}
+.constraint{text-align:center;border-color:var(--yellow);background:rgba(255,210,63,.1)}
+.c-text.spin{opacity:.6;filter:blur(.6px)}
+.c-text.land{animation:land .45s ease}
+@keyframes land{0%{transform:scale(1.25)}60%{transform:scale(.95)}100%{transform:none}}
+.mini-constraint{background:rgba(255,210,63,.13);border:1px dashed var(--yellow);border-radius:14px;padding:10px 12px;text-align:center;font-weight:700;line-height:1.35}
+
+/* Timer */
+.timer-wrap{position:relative;width:min(72vw,290px);aspect-ratio:1;margin:6px auto 0}
+.timer-wrap.sm{width:min(48vw,190px)}
+.ring{width:100%;height:100%}
+.ring-bg{fill:none;stroke:rgba(255,255,255,.1);stroke-width:14}
+.ring-fg{fill:none;stroke:var(--teal);stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}
+.ring-fg.warn{stroke:var(--orange)}
+.ring-fg.danger{stroke:var(--red)}
+.timer-txt{position:absolute;inset:0;display:grid;place-items:center;font-size:3.6rem;font-weight:900;font-variant-numeric:tabular-nums}
+.timer-wrap.sm .timer-txt{font-size:2.4rem}
+.timer-txt.danger{color:var(--red);animation:pulse .5s ease infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+.paused .timer-txt::after{content:"PAUSE";position:absolute;bottom:22%;font-size:.9rem;letter-spacing:3px;color:var(--yellow)}
+.info-row{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.info-row span{background:rgba(255,255,255,.1);border-radius:99px;padding:7px 13px;font-weight:700}
+
+/* Words & grids */
+.word-reveal{font-size:2.3rem;font-weight:900;color:var(--ink);background:var(--yellow);border-radius:18px;padding:8px 20px;margin:6px 0;box-shadow:0 5px 0 #c99a00;word-break:break-word}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pbtn{border:0;border-radius:16px;padding:16px 8px;font:inherit;font-size:1.1rem;font-weight:900;background:var(--c);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.3);cursor:pointer;word-break:break-word}
+.pbtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+.pbtn small{display:block;font-size:.8rem;opacity:.75}
+.tips ul{margin:8px 0 0;padding-left:20px;line-height:1.55;color:#e9e1ff}
+.drum{font-size:4rem;animation:drum .12s linear infinite alternate;margin-top:10px}
+@keyframes drum{from{transform:rotate(-8deg) scale(1)}to{transform:rotate(8deg) scale(1.1)}}
+.verdict{display:flex;flex-direction:column;align-items:center;gap:6px;animation:pop .4s ease;margin-top:8px}
+.good{color:var(--green)}
+.bad{color:var(--red)}
+.vres{width:100%;margin-top:12px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.vbar{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem}
+.vbar .vn{width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vbar .vt{flex:1;height:14px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.vbar .vt b{display:block;height:100%;background:var(--c);border-radius:9px}
+
+/* Scores */
+.board{display:flex;flex-direction:column;gap:8px}
+.brow{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-left:6px solid var(--c);border-radius:14px;padding:11px 14px;animation:pop .4s ease both}
+.rk{width:30px;text-align:center;font-weight:900;font-size:1.15rem}
+.bn{flex:1;font-weight:800;font-size:1.08rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.delta{color:var(--green);font-weight:900;font-size:.95rem;animation:bounce 1s ease 2}
+.bs{font-weight:900;font-size:1.35rem;min-width:30px;text-align:right}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin-top:6px}
+.pod{flex:1;max-width:130px;text-align:center}
+.pn{font-weight:900;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pb{border-radius:14px 14px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:10px;font-size:1.8rem;color:var(--ink)}
+.pb b{font-size:1.4rem}
+.p1 .pb{height:140px;background:var(--yellow)}
+.p2 .pb{height:105px;background:#d9dce6}
+.p3 .pb{height:80px;background:#f0a868}
+
+/* Rules */
+.rule{display:flex;gap:12px;align-items:flex-start}
+.rule .re{font-size:1.9rem;line-height:1}
+.rule b{display:block;font-size:1.05rem;margin-bottom:2px}
+.rule p{color:#e9e1ff;line-height:1.45;font-size:.97rem}
+.rules{display:flex;flex-direction:column;gap:16px}
+
+/* Modal, toast, confetti */
+.modal{position:fixed;inset:0;background:rgba(10,4,25,.75);display:grid;place-items:center;padding:20px;z-index:40;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.mbox{background:#2d1559;border:1px solid rgba(255,255,255,.18);border-radius:24px;padding:22px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;text-align:center;animation:pop .25s ease}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#fff;color:var(--ink);font-weight:800;padding:12px 18px;border-radius:99px;z-index:60;box-shadow:0 8px 20px rgba(0,0,0,.4);animation:pop .25s ease;white-space:nowrap}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#fx i{position:absolute;top:-24px;width:10px;height:15px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" class="modal hidden"></div>
+<div id="fx"></div>
+<script>
+'use strict';
+
+/* ---------- Contenu ---------- */
+const CATS = {
+  animaux:{l:'Animaux',e:'🐾',w:"chat|chien|éléphant|girafe|lion|tigre|pingouin|dauphin|requin|baleine|crocodile|serpent|tortue|lapin|cheval|vache|cochon|mouton|poule|canard|hibou|aigle|perroquet|chauve-souris|kangourou|koala|panda|singe|gorille|zèbre|hippopotame|rhinocéros|ours polaire|loup|renard|écureuil|hérisson|souris|grenouille|escargot|abeille|papillon|fourmi|araignée|coccinelle|moustique|pieuvre|méduse|crabe|flamant rose|autruche|paon|chameau|lama|castor|taupe|phoque|cygne|dinosaure|licorne|dragon"},
+  bouffe:{l:'À table',e:'🍕',w:"pizza|hamburger|frites|spaghetti|crêpe|gaufre|croissant|baguette|fromage|chocolat|glace|gâteau d'anniversaire|banane|pomme|fraise|ananas|pastèque|citron|carotte|tomate|brocoli|champignon|pomme de terre|œuf|yaourt|miel|confiture|popcorn|bonbon|sucette|barbe à papa|sushi|raclette|fondue|soupe|salade|sandwich|hot-dog|croque-monsieur|tarte aux pommes|macaron|éclair au chocolat|ketchup|cornichon|olive|avocat|noix de coco|cerise|kiwi|raisin|céréales|lait|jus d'orange|poulet rôti|saucisse|couscous|lasagnes|pain au chocolat|nutella|chips"},
+  objets:{l:'Objets',e:'🧸',w:"parapluie|téléphone|télévision|ordinateur|brosse à dents|lunettes|montre|clé|bougie|miroir|lampe|chaise|canapé|lit|oreiller|réveil|ciseaux|crayon|gomme|cartable|livre|ballon|trottinette|vélo|casque|chaussette|chapeau|écharpe|gant|sac à dos|valise|appareil photo|guitare|piano|tambour|micro|télécommande|aspirateur|frigo|four|casserole|fourchette|tasse|bouteille|assiette|savon|serviette|peigne|sèche-cheveux|balai|poubelle|boîte aux lettres|horloge|robot|doudou|puzzle|cerf-volant|baignoire|toboggan|couronne"},
+  metiers:{l:'Métiers',e:'👩‍🚒',w:"pompier|policier|médecin|dentiste|vétérinaire|boulanger|cuisinier|astronaute|pilote d'avion|professeur|coiffeur|facteur|agriculteur|pêcheur|plombier|électricien|maçon|jardinier|chanteur|acteur|magicien|clown|photographe|journaliste|peintre|architecte|infirmier|pharmacien|juge|boucher|fleuriste|caissier|chauffeur de bus|garagiste|détective|pirate|chevalier|roi|sorcière|footballeur|youtubeur|DJ|archéologue|scientifique|maître-nageur|dompteur de lions|espion"},
+  lieux:{l:'Lieux',e:'🏰',w:"plage|montagne|forêt|désert|école|hôpital|piscine|cinéma|supermarché|boulangerie|restaurant|aéroport|gare|zoo|musée|bibliothèque|château|prison|parc d'attractions|cirque|ferme|île déserte|volcan|grotte|igloo|cabane|stade|salle de bain|cuisine|grenier|ascenseur|Tour Eiffel|pyramides|la Lune|fête foraine|camping|port|phare|jungle|banquise|station de ski|maison hantée|aquarium|Disneyland|pôle Nord"},
+  persos:{l:'Personnages',e:'🦸',w:"Père Noël|Harry Potter|Mario|Pikachu|Spider-Man|Batman|Superman|Astérix|Obélix|Tintin|Shrek|la Reine des neiges|Mickey|Cendrillon|Blanche-Neige|Pinocchio|Peter Pan|Capitaine Crochet|Dark Vador|Yoda|Bob l'éponge|Scooby-Doo|Garfield|un Schtroumpf|un Minion|Simba|Stitch|le Petit Prince|Sherlock Holmes|Robin des Bois|Zorro|Dracula|Napoléon|Louis XIV|Jeanne d'Arc|Albert Einstein|la Joconde|Lucky Luke|Hulk|Sonic|Pac-Man|Barbie|Buzz l'Éclair|Nemo|le Grand Méchant Loup|le Petit Chaperon rouge|la Fée Clochette|Aladdin|Tarzan|la Petite Sirène|Kylian Mbappé|un zombie|un fantôme|un extraterrestre|la petite souris"},
+  sports:{l:'Sports & loisirs',e:'⚽',w:"football|tennis|basket|rugby|natation|ski|judo|karaté|boxe|équitation|golf|ping-pong|bowling|surf|skateboard|escalade|danse|gymnastique|cyclisme|course à pied|patin à glace|plongée|pétanque|badminton|volley|handball|tir à l'arc|escrime|yoga|pêche|cache-cache|jeu vidéo|trampoline|karaoké|pique-nique|échecs|colin-maillard|marelle|saut à la corde|château de sable|bonhomme de neige|feu d'artifice|Jeux olympiques|bataille de polochons|chasse au trésor"},
+  transports:{l:'Transports',e:'🚀',w:"voiture|bus|train|avion|bateau|hélicoptère|fusée|sous-marin|moto|tracteur|ambulance|camion de pompiers|taxi|métro|tramway|montgolfière|voilier|kayak|paquebot|soucoupe volante|camping-car|téléphérique|scooter|rollers|pédalo|dirigeable|calèche|tapis volant|traîneau du Père Noël|bulldozer"},
+  nature:{l:'Nature & météo',e:'🌈',w:"soleil|pluie|neige|arc-en-ciel|orage|tornade|nuage|arbre|fleur|rose|tournesol|cactus|étoile|planète|comète|océan|rivière|cascade|glacier|coquillage|sable|caillou|feuille morte|sapin de Noël|citrouille|toile d'araignée|tremblement de terre|brouillard|vent|marée|bonhomme de pain d'épices|flaque d'eau"}
+};
+for (const k in CATS) CATS[k].w = CATS[k].w.split('|');
+
+const CONSTRAINTS = [
+  "Toutes les questions se posent avec une voix de robot 🤖",
+  "Le Maître répond uniquement par gestes : pouce en haut, pouce en bas ou haussement d'épaules 🤷",
+  "Le Maître répond en chantant, comme à l'opéra 🎤",
+  "Chaque question commence par « Ô grand Maître… » 🙇",
+  "Questions et réponses se font en chuchotant 🤫",
+  "Tout le monde parle comme Yoda : à la fin le verbe mettre il faut 🟢",
+  "Interdit de dire « est-ce que » ! Celui qui le dit attend 10 secondes ⛔",
+  "On lève la main et on attend que le Maître nous désigne ✋",
+  "Les questions se posent comme un commentateur de foot surexcité ⚽",
+  "Parlez tous comme des pirates, moussaillons ! 🏴‍☠️",
+  "Le Maître répond « Oui chef ! », « Non chef ! » ou « Mystère chef ! » 🫡",
+  "Chacun son tour, dans le sens des aiguilles d'une montre 🔁",
+  "5 mots maximum par question ! ✋",
+  "Le Maître répond avec l'accent de son choix 🌍",
+  "Celui qui rigole pose sa prochaine question debout sur une jambe 🦩",
+  "Tout le monde parle très, très, très lentement 🐢",
+  "Chaque question se termine par « …s'il vous plaît, Majesté ? » 👑",
+  "Le Maître imite un cri d'animal avant chaque réponse 🐔",
+  "Interdit de sourire en posant sa question 😐",
+  "Questions façon présentateur du journal télé 📺",
+  "Le Maître répond en faisant une danse : danse joyeuse = oui, danse triste = non 💃"
+];
+
+const COLORS = ['#ffd23f','#ff4f8b','#22d3b6','#4cc9f0','#ff8a3d','#a78bfa','#7ee081','#ff7b7b','#f9a8d4','#93c5fd','#fde68a','#5eead4','#fdba74','#c4b5fd','#86efac'];
+
+/* ---------- Outils ---------- */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+const color = i => COLORS[i % COLORS.length];
+const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+const fmt = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+const S = {
+  players: store.get('lc_players', []),
+  settings: Object.assign({duration:180, constraints:true, showCat:true, sound:true, cats:Object.keys(CATS)}, store.get('lc_settings', {})),
+  used: store.get('lc_used', []),
+  scores: {}, round: 0, masterPtr: null, r: null, screen: ''
+};
+S.settings.cats = S.settings.cats.filter(k => CATS[k]);
+function save() { store.set('lc_players', S.players); store.set('lc_settings', S.settings); }
+
+function render(screen, html) {
+  stopTimer();
+  const changed = screen !== S.screen;
+  S.screen = screen;
+  app.innerHTML = '<div class="screen' + (changed ? ' anim' : '') + '">' + html + '</div>';
+  if (changed) window.scrollTo(0, 0);
+}
+const topbar = t => `<div class="top"><button class="icon" onclick="askQuit()">✕</button><div class="top-t">${t}</div><div class="round">Manche ${S.round}</div></div>`;
+
+/* ---------- Sons & vibrations ---------- */
+let AC = null;
+function tone(f, d, type = 'sine', vol = .18, delay = 0) {
+  if (!S.settings.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .02);
+  } catch (e) {}
+}
+const fanfare = () => { [523, 659, 784].forEach((f, i) => tone(f, .16, 'triangle', .2, i * .12)); tone(1047, .55, 'triangle', .22, .36); };
+const buzzer = () => { tone(150, .8, 'sawtooth', .13); tone(110, .8, 'sawtooth', .1); };
+const drumroll = () => { for (let i = 0; i < 22; i++) tone(80 + rnd(50), .05, 'square', .05, i * .09); };
+function vib(ms) { try { if (window.Android && Android.vibrate) Android.vibrate(ms); else if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+
+/* ---------- Chrono ---------- */
+let T = null;
+function startTimer(sec, onTick, onEnd) {
+  stopTimer();
+  T = {total: sec * 1000, end: Date.now() + sec * 1000, remain: sec * 1000, paused: false, onTick, onEnd, last: null};
+  T.iv = setInterval(tick, 200); tick();
+}
+function tick() {
+  if (!T || T.paused) return;
+  const rem = Math.max(0, T.end - Date.now());
+  T.remain = rem; T.onTick(rem);
+  const s = Math.ceil(rem / 1000);
+  if (s <= 10 && s > 0 && s !== T.last) { T.last = s; tone(s <= 3 ? 1100 : 880, .09, 'square', .08); if (s <= 3) vib(60); }
+  if (rem <= 0) { const f = T.onEnd; stopTimer(); f(); }
+}
+function stopTimer() { if (T) clearInterval(T.iv); T = null; }
+function remaining() { return T ? (T.paused ? T.remain : Math.max(0, T.end - Date.now())) : 0; }
+const C = 2 * Math.PI * 88;
+const ringSVG = () => `<svg viewBox="0 0 200 200" class="ring"><circle cx="100" cy="100" r="88" class="ring-bg"/><circle id="ring" cx="100" cy="100" r="88" class="ring-fg" stroke-dasharray="${C}" stroke-dashoffset="0" transform="rotate(-90 100 100)"/></svg>`;
+function drawTimer(rem, total) {
+  const ring = $('#ring'), tt = $('#tt'); if (!ring || !tt) return;
+  const f = rem / total;
+  ring.style.strokeDashoffset = C * (1 - f);
+  ring.classList.toggle('warn', f < .35 && rem > 10000);
+  ring.classList.toggle('danger', rem <= 10000);
+  tt.classList.toggle('danger', rem <= 10000);
+  tt.textContent = fmt(rem);
+}
+
+/* ---------- Modale & toast ---------- */
+function modal(html) { const m = $('#modal'); m.innerHTML = '<div class="mbox">' + html + '</div>'; m.classList.remove('hidden'); }
+function closeModal() { $('#modal').classList.add('hidden'); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+function toast(t) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2000); }
+function confetti(n = 90) {
+  const fx = $('#fx'), cols = ['#ffd23f', '#ff4f8b', '#22d3b6', '#4cc9f0', '#ff8a3d', '#a78bfa'];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('i');
+    c.style.left = Math.random() * 100 + 'vw'; c.style.background = pick(cols);
+    c.style.animationDuration = (1.8 + Math.random() * 1.8) + 's'; c.style.animationDelay = Math.random() * .5 + 's';
+    fx.appendChild(c); setTimeout(() => c.remove(), 4500);
+  }
+}
+function askQuit() {
+  modal(`<div class="big-emoji">🚪</div><h2>Quitter la partie ?</h2><p class="muted">Les scores seront perdus.</p>
+    <button class="btn" onclick="closeModal()">Non, on continue !</button>
+    <button class="btn ghost" onclick="closeModal();home()">Oui, quitter</button>`);
+}
+window.handleBack = function () {
+  if (!$('#modal').classList.contains('hidden')) { closeModal(); return true; }
+  if (S.screen === 'home') return false;
+  if (S.screen === 'setup' || S.screen === 'rules' || S.screen === 'final') { home(); return true; }
+  askQuit(); return true;
+};
+
+/* ---------- Accueil, règles, préparation ---------- */
+function home() {
+  render('home', `
+    <div class="spacer"></div>
+    <div class="hero">
+      <div class="hero-emoji">🕵️</div>
+      <h1 class="logo">Le<br><span>Complice</span></h1>
+      <p class="tagline">Trouvez le mot secret…<br>puis démasquez le traître !</p>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn big" onclick="setup()">🎲 Jouer</button>
+    <button class="btn ghost" onclick="rules()">📖 Comment jouer ?</button>
+    <p class="foot">De 4 à 15 joueurs · dès 7 ans · un seul téléphone</p>`);
+}
+
+function rules() {
+  const R = [
+    ['🎩', 'Le Maître du jeu', "À chaque manche, un joueur devient Maître du jeu (tout le monde le sait). Il découvre le mot secret."],
+    ['🕵️', 'Le Complice', "Un autre joueur, tiré au sort en secret, connaît aussi le mot. Son but : aider les autres à le trouver… sans se faire repérer !"],
+    ['🔎', 'Les Enquêteurs', "Tous les autres. Ils posent des questions au Maître, qui répond seulement par Oui, Non ou Je ne sais pas."],
+    ['⏱️', "L'enquête", "Trouvez le mot avant la fin du chrono. Sinon tout le monde perd… même le Complice !"],
+    ['🗳️', 'Le vote', "Mot trouvé ? Débattez puis votez pour démasquer le Complice. Le temps de débat = le temps mis pour trouver le mot !"],
+    ['🏆', 'Les points', "Complice démasqué : +2 pour tous les autres. Complice pas démasqué : +4 pour lui. Celui qui trouve le mot : +1 bonus."],
+    ['🤪', 'Les contraintes', "En option, une contrainte rigolote pimente chaque manche : voix de robot, réponses chantées, parler comme Yoda…"]
+  ];
+  render('rules', `
+    <div class="top"><button class="icon" onclick="home()">←</button><div class="top-t">Comment jouer ?</div><div></div></div>
+    <div class="panel rules">${R.map(r => `<div class="rule"><div class="re">${r[0]}</div><div><b>${r[1]}</b><p>${r[2]}</p></div></div>`).join('')}</div>
+    <div class="panel"><b>💡 Astuce du Complice :</b> <span class="muted">ne trouvez pas le mot vous-même… c'est bien trop louche !</span></div>
+    <button class="btn" onclick="setup()">🎲 Jouer</button>`);
+}
+
+function setup() {
+  const p = S.players, st = S.settings, missing = 4 - p.length;
+  render('setup', `
+    <div class="top"><button class="icon" onclick="home()">←</button><div class="top-t">Préparation</div><div></div></div>
+    <div class="panel">
+      <h3>👨‍👩‍👧‍👦 Joueurs <span class="count">${p.length}</span></h3>
+      <div class="add"><input id="pname" maxlength="14" placeholder="Prénom du joueur" enterkeyhint="done" autocomplete="off"><button class="btn" onclick="addPlayer()">+</button></div>
+      <div class="chips">${p.map((n, i) => `<span class="pchip" style="--c:${color(i)}">${esc(n)}<b onclick="delPlayer(${i})">✕</b></span>`).join('') || '<p class="muted">Ajoutez au moins 4 joueurs.</p>'}</div>
+    </div>
+    <div class="panel">
+      <h3>⏱️ Durée de l'enquête</h3>
+      <div class="seg">${[120, 180, 240, 300].map(d => `<button class="${st.duration === d ? 'on' : ''}" onclick="setOpt('duration',${d})">${d / 60} min</button>`).join('')}</div>
+      <label class="toggle"><span>🤪 Contraintes rigolotes</span><input type="checkbox" ${st.constraints ? 'checked' : ''} onchange="setOpt('constraints',this.checked)"><i></i></label>
+      <label class="toggle"><span>💡 Montrer la catégorie <span class="muted">(plus facile)</span></span><input type="checkbox" ${st.showCat ? 'checked' : ''} onchange="setOpt('showCat',this.checked)"><i></i></label>
+      <label class="toggle"><span>🔊 Sons</span><input type="checkbox" ${st.sound ? 'checked' : ''} onchange="setOpt('sound',this.checked)"><i></i></label>
+    </div>
+    <div class="panel">
+      <h3>🗂️ Catégories de mots</h3>
+      <div class="chips">${Object.entries(CATS).map(([k, c]) => `<button class="cat ${st.cats.includes(k) ? 'on' : ''}" onclick="toggleCat('${k}')">${c.e} ${c.l}</button>`).join('')}</div>
+    </div>
+    <button class="btn pink big" ${missing > 0 || !st.cats.length ? 'disabled' : ''} onclick="startGame()">${missing > 0 ? 'Encore ' + plural(missing, 'joueur') + ' !' : !st.cats.length ? 'Choisissez une catégorie' : "🚀 C'est parti !"}</button>`);
+  $('#pname').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addPlayer(); } });
+}
+function addPlayer() {
+  const inp = $('#pname'), n = inp.value.trim().replace(/\s+/g, ' ');
+  if (!n) { inp.focus(); return; }
+  if (S.players.length >= 15) return toast('15 joueurs maximum !');
+  if (S.players.some(x => x.toLowerCase() === n.toLowerCase())) return toast('Ce prénom est déjà pris 😉');
+  S.players.push(n); save(); tone(660, .07); setup(); $('#pname').focus();
+}
+function delPlayer(i) { S.players.splice(i, 1); save(); setup(); }
+function setOpt(k, v) { S.settings[k] = v; save(); setup(); }
+function toggleCat(k) { const c = S.settings.cats; c.includes(k) ? c.splice(c.indexOf(k), 1) : c.push(k); save(); setup(); }
+
+/* ---------- Manche ---------- */
+function startGame() {
+  S.scores = {}; S.players.forEach(n => S.scores[n] = 0);
+  S.round = 0; S.masterPtr = null;
+  newRound();
+}
+function newRound() {
+  const n = S.players.length;
+  S.round++;
+  S.masterPtr = S.masterPtr == null ? rnd(n) : (S.masterPtr + 1) % n;
+  const master = S.masterPtr;
+  const complice = pick([...Array(n).keys()].filter(i => i !== master));
+  const order = [...Array(n).keys()].map(k => (master + k) % n);
+  S.r = {master, complice, order, step: 0, rerolls: 2, constraint: S.settings.constraints ? pick(CONSTRAINTS) : null,
+         word: null, cat: null, found: false, finder: null, timeUsed: 0, votes: null, scored: false};
+  drawWord();
+  announce();
+}
+function drawWord() {
+  const r = S.r, pool = [];
+  S.settings.cats.forEach(k => CATS[k].w.forEach(w => pool.push([w, k])));
+  let fresh = pool.filter(([w]) => !S.used.includes(w) && w !== r.word);
+  if (!fresh.length) { S.used = []; fresh = pool.filter(([w]) => w !== r.word); }
+  [r.word, r.cat] = pick(fresh);
+  S.used.push(r.word); S.used = S.used.slice(-450); store.set('lc_used', S.used);
+}
+
+function announce() {
+  const r = S.r;
+  render('announce', `${topbar('Nouvelle manche')}
+    <div class="spacer"></div>
+    <div class="center">
+      <div class="big-emoji bounce">🎩</div>
+      <p class="muted">Le Maître du jeu de cette manche est…</p>
+      <div class="name-big" style="--c:${color(r.master)}">${esc(S.players[r.master])}</div>
+      <p class="hint" style="margin-top:10px">Il connaîtra le mot secret et répondra aux questions.<br>Mais parmi vous se cache… <b>un Complice</b> 🤫</p>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn big" onclick="passPhone()">📱 Distribuer les rôles</button>`);
+  tone(440, .12, 'triangle'); tone(660, .2, 'triangle', .18, .12);
+}
+
+const progress = (len, cur) => `<div class="progress">${Array.from({length: len}, (_, k) => `<i class="${k < cur ? 'done' : k === cur ? 'cur' : ''}"></i>`).join('')}</div>`;
+
+function passPhone() {
+  const r = S.r, i = r.order[r.step];
+  render('pass', `${topbar('Rôles secrets')}
+    ${progress(r.order.length, r.step)}
+    <div class="spacer"></div>
+    <div class="center">
+      <div class="big-emoji">📱</div>
+      <p class="muted">Passe le téléphone à</p>
+      <div class="name-big" style="--c:${color(i)}">${esc(S.players[i])}</div>
+      <p class="hint" style="margin-top:8px">Les autres, on ne regarde pas ! 🙈</p>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn teal big" onclick="showRole()">C'est moi ! 👀</button>`);
+}
+function roleOf(i) { return i === S.r.master ? 'master' : i === S.r.complice ? 'complice' : 'enq'; }
+function roleHTML(role) {
+  const r = S.r, c = CATS[r.cat];
+  if (role === 'master') return `<div class="role-emoji">🎩</div><div class="role-t">Maître du jeu</div>
+    <div class="word-label">Le mot secret</div><div class="word">${esc(r.word)}</div><div class="word-cat">${c.e} ${c.l}</div>
+    <p>Réponds aux questions seulement par <b>Oui</b>, <b>Non</b> ou <b>Je ne sais pas</b>.</p>`;
+  if (role === 'complice') return `<div class="role-emoji">🕵️</div><div class="role-t">Tu es le Complice !</div>
+    <div class="word-label">Le mot secret</div><div class="word">${esc(r.word)}</div><div class="word-cat">${c.e} ${c.l}</div>
+    <p>Guide discrètement les autres vers le mot… sans te faire démasquer ! 🤫</p>`;
+  return `<div class="role-emoji">🔎</div><div class="role-t">Enquêteur</div>
+    <p class="big-p">Tu ne connais pas le mot.</p>
+    ${S.settings.showCat ? `<div class="word-cat">Catégorie : ${c.e} ${c.l}</div>` : ''}
+    <p>Pose des questions au Maître pour trouver le mot, puis démasque le <b>Complice</b> qui le connaît en secret !</p>`;
+}
+function showRole(flipped) {
+  const r = S.r, i = r.order[r.step], role = roleOf(i);
+  render('role', `${topbar(esc(S.players[i]))}
+    <div class="spacer"></div>
+    <div class="flip" id="flip" onclick="flipCard()">
+      <div class="flip-in">
+        <div class="face front"><div class="big-emoji">❓</div><b>Touche pour révéler ton rôle</b><small>Cache bien l'écran !</small></div>
+        <div class="face back ${role}">${roleHTML(role)}</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div id="after" class="after hidden">
+      ${role === 'master' && r.rerolls > 0 ? `<button class="btn ghost" onclick="reroll()">🔄 Je ne connais pas ce mot (encore ${r.rerolls})</button>` : ''}
+      <button class="btn" onclick="nextRole()">✅ J'ai retenu, je cache</button>
+    </div>`);
+  if (flipped) flipCard(true);
+}
+function flipCard(silent) {
+  const f = $('#flip'); if (f.classList.contains('on')) return;
+  f.classList.add('on'); $('#after').classList.remove('hidden');
+  if (!silent) { tone(520, .08); tone(780, .1, 'sine', .15, .08); vib(30); }
+}
+function reroll() { S.r.rerolls--; drawWord(); showRole(true); toast('Nouveau mot !'); }
+function nextRole() { S.r.step++; S.r.step < S.r.order.length ? passPhone() : ready(); }
+
+function ready() {
+  const r = S.r, c = CATS[r.cat];
+  render('ready', `${topbar('Prêts ?')}
+    <div class="center"><div class="big-emoji">🤝</div><h2>Tout le monde connaît son rôle !</h2>
+      <p class="hint">Posez vos questions à <b style="color:${color(r.master)}">${esc(S.players[r.master])}</b> 🎩</p></div>
+    ${r.constraint ? `<div class="panel constraint"><div class="c-title">🤪 Contrainte de la manche</div><div class="c-text" id="ctext">…</div></div>` : ''}
+    ${S.settings.showCat ? `<div class="panel center"><div class="c-title">💡 Catégorie</div><div style="font-size:1.25rem;font-weight:800">${c.e} ${c.l}</div></div>` : ''}
+    <div class="spacer"></div>
+    <button class="btn pink big" id="go" onclick="investigate()">⏱️ Lancer le chrono</button>`);
+  if (r.constraint) spinConstraint();
+}
+function spinConstraint() {
+  const el = $('#ctext'), go = $('#go'); let k = 0; const total = 16;
+  go.disabled = true;
+  const step = () => {
+    if (S.screen !== 'ready') return;
+    if (k < total) { el.textContent = pick(CONSTRAINTS); el.classList.add('spin'); tone(300 + k * 35, .04, 'square', .05); k++; setTimeout(step, 55 + k * 13); }
+    else { el.textContent = S.r.constraint; el.classList.remove('spin'); el.classList.add('land'); tone(880, .1, 'triangle'); tone(1320, .25, 'triangle', .18, .1); vib(80); go.disabled = false; }
+  };
+  step();
+}
+
+/* ---------- Enquête ---------- */
+function investigate() {
+  const r = S.r, dur = S.settings.duration, c = CATS[r.cat];
+  render('investigate', `${topbar('Enquête')}
+    <div class="timer-wrap" id="tw">${ringSVG()}<div class="timer-txt" id="tt">${fmt(dur * 1000)}</div></div>
+    <div class="info-row"><span>🎩 ${esc(S.players[r.master])}</span>${S.settings.showCat ? `<span>${c.e} ${c.l}</span>` : ''}</div>
+    ${r.constraint ? `<div class="mini-constraint">🤪 ${esc(r.constraint)}</div>` : ''}
+    <div class="spacer"></div>
+    <button class="btn teal big" onclick="found()">🎉 Mot trouvé !</button>
+    <div class="row"><button class="btn ghost" id="pz" onclick="togglePause()">⏸️ Pause</button><button class="btn ghost" onclick="peekWord()">🎩 Revoir le mot</button></div>`);
+  tone(660, .1, 'square', .1); tone(990, .25, 'square', .1, .12);
+  startTimer(dur, rem => drawTimer(rem, dur * 1000), timeUp);
+}
+function togglePause() {
+  if (!T) return;
+  if (T.paused) { T.end = Date.now() + T.remain; T.paused = false; } else { T.remain = Math.max(0, T.end - Date.now()); T.paused = true; }
+  $('#pz').textContent = T.paused ? '▶️ Reprendre' : '⏸️ Pause';
+  $('#tw').classList.toggle('paused', T.paused);
+}
+function peekWord() {
+  const r = S.r;
+  modal(`<div class="big-emoji">🎩</div><h2>Réservé au Maître !</h2><p class="muted">Seul·e <b style="color:${color(r.master)}">${esc(S.players[r.master])}</b> a le droit de regarder.</p>
+    <button class="btn" onclick="peekShow()">Je suis le Maître, montrer</button><button class="btn ghost" onclick="closeModal()">Annuler</button>`);
+}
+function peekShow() {
+  modal(`<p class="muted">Le mot secret</p><div class="word-reveal">${esc(S.r.word)}</div><button class="btn" onclick="closeModal()">🙈 Cacher</button>`);
+}
+function timeUp() {
+  const r = S.r; r.found = false;
+  buzzer(); vib(700); closeModal();
+  render('timeup', `${topbar('Temps écoulé')}
+    <div class="spacer"></div>
+    <div class="center">
+      <div class="big-emoji shake">⏰</div><h2>Temps écoulé !</h2>
+      <p class="muted">Le mot secret était…</p><div class="word-reveal">${esc(r.word)}</div>
+      <p class="hint">Personne ne gagne de points cette manche…<br>pas même le Complice ! 😈</p>
+    </div>
+    <div class="panel center"><p class="muted">Le Complice était</p><div class="name-big sm" style="--c:${color(r.complice)}">🕵️ ${esc(S.players[r.complice])}</div></div>
+    <div class="spacer"></div>
+    <button class="btn big" onclick="applyScores()">📊 Voir les scores</button>`);
+}
+function found() {
+  const r = S.r, dur = S.settings.duration * 1000;
+  r.timeUsed = Math.max(1000, dur - remaining()); r.found = true;
+  closeModal(); fanfare(); vib(200);
+  render('whofound', `${topbar('Bravo !')}
+    <div class="center"><div class="big-emoji bounce">🎉</div><h2>Le mot était bien…</h2>
+      <div class="word-reveal">${esc(r.word)}</div><p class="muted">trouvé en ${fmt(r.timeUsed)}</p></div>
+    <div class="panel"><h3>🙋 Qui l'a trouvé ?</h3>
+      <div class="grid">${S.players.map((n, i) => i === r.master ? '' : `<button class="pbtn" style="--c:${color(i)}" onclick="setFinder(${i})">${esc(n)}</button>`).join('')}</div></div>`);
+  confetti(70);
+}
+function setFinder(i) { S.r.finder = i; debate(); }
+
+/* ---------- Débat & vote ---------- */
+function debate() {
+  const r = S.r, sec = Math.min(180, Math.max(30, Math.round(r.timeUsed / 1000)));
+  render('debate', `${topbar('Débat')}
+    <div class="center"><h2>🗣️ Qui est le Complice ?</h2>
+      <p class="hint">Vous avez trouvé en <b>${fmt(r.timeUsed)}</b>… vous avez donc <b>${fmt(sec * 1000)}</b> pour débattre !</p></div>
+    <div class="timer-wrap sm">${ringSVG()}<div class="timer-txt" id="tt">${fmt(sec * 1000)}</div></div>
+    <div class="panel tips"><b>🔍 Indices à chercher</b><ul>
+      <li>Qui posait des questions un peu trop malignes ?</li>
+      <li>Qui a mis le groupe sur la bonne piste ?</li>
+      <li><b style="color:${color(r.finder)}">${esc(S.players[r.finder])}</b> a trouvé le mot… coup de génie ou complicité ? 🤨</li></ul></div>
+    <div class="spacer"></div>
+    <button class="btn pink big" onclick="voteChoice()">🗳️ Passer au vote</button>`);
+  startTimer(sec, rem => drawTimer(rem, sec * 1000), () => { buzzer(); vib(400); voteChoice(); });
+}
+function voteChoice() {
+  render('votechoice', `${topbar('Vote')}
+    <div class="spacer"></div>
+    <div class="center"><div class="big-emoji">🗳️</div><h2>Comment votez-vous ?</h2></div>
+    <div class="spacer"></div>
+    <button class="btn" onclick="startSecretVote()">🤫 Vote secret<small>On se passe le téléphone</small></button>
+    <button class="btn teal" onclick="handVote()">✋ Vote à main levée<small>On compte, puis on désigne l'accusé</small></button>
+    <div class="spacer"></div>`);
+}
+const suspects = () => S.players.map((_, i) => i).filter(i => i !== S.r.master);
+function startSecretVote() { S.r.votes = {}; S.r.vstep = 0; votePass(); }
+function votePass() {
+  const r = S.r, i = r.order[r.vstep];
+  render('votepass', `${topbar('Vote secret')}
+    ${progress(r.order.length, r.vstep)}
+    <div class="spacer"></div>
+    <div class="center"><div class="big-emoji">🤫</div><p class="muted">Passe le téléphone à</p>
+      <div class="name-big" style="--c:${color(i)}">${esc(S.players[i])}</div></div>
+    <div class="spacer"></div>
+    <button class="btn teal big" onclick="voteNow()">C'est moi, je vote ! 🗳️</button>`);
+}
+function voteNow() {
+  const r = S.r, i = r.order[r.vstep];
+  render('votenow', `${topbar(esc(S.players[i]))}
+    <div class="center"><h2>Qui est le Complice ?</h2><p class="muted">Ton vote reste secret 🤐</p></div>
+    <div class="grid">${suspects().filter(k => k !== i).map(k => `<button class="pbtn" style="--c:${color(k)}" onclick="castVote(${k})">${esc(S.players[k])}</button>`).join('')}</div>`);
+}
+function castVote(k) {
+  const r = S.r; r.votes[k] = (r.votes[k] || 0) + 1; tone(600, .06); vib(30);
+  r.vstep++; r.vstep < r.order.length ? votePass() : tally();
+}
+function tally() {
+  const r = S.r, max = Math.max(...Object.values(r.votes));
+  const top = Object.keys(r.votes).filter(k => r.votes[k] === max).map(Number);
+  if (top.length === 1) return accuse(top[0]);
+  render('tie', `${topbar('Égalité !')}
+    <div class="center"><div class="big-emoji">⚖️</div><h2>Égalité !</h2>
+      <p class="hint"><b style="color:${color(r.master)}">${esc(S.players[r.master])}</b>, Maître du jeu 🎩, c'est toi qui tranches :</p></div>
+    <div class="grid">${top.map(k => `<button class="pbtn" style="--c:${color(k)}" onclick="accuse(${k})">${esc(S.players[k])}<small>${plural(max, 'vote')}</small></button>`).join('')}</div>`);
+}
+function handVote() {
+  S.r.votes = null;
+  render('handvote', `${topbar('Main levée')}
+    <div class="center"><h2>✋ Qui le groupe accuse-t-il ?</h2><p class="muted">Comptez les mains levées, puis touchez l'accusé.</p></div>
+    <div class="grid">${suspects().map(k => `<button class="pbtn" style="--c:${color(k)}" onclick="accuse(${k})">${esc(S.players[k])}</button>`).join('')}</div>`);
+}
+function voteBars() {
+  const r = S.r, tot = Object.values(r.votes).reduce((a, b) => a + b, 0);
+  return suspects().filter(k => r.votes[k]).sort((a, b) => r.votes[b] - r.votes[a])
+    .map(k => `<div class="vbar" style="--c:${color(k)}"><span class="vn">${esc(S.players[k])}</span><span class="vt"><b style="width:${r.votes[k] / tot * 100}%"></b></span><span>${r.votes[k]}</span></div>`).join('');
+}
+function accuse(k) {
+  const r = S.r, ok = k === r.complice; r.accused = k; r.caught = ok;
+  render('accuse', `${topbar('Verdict')}
+    <div class="spacer"></div>
+    <div class="center">
+      <p class="muted">Le groupe accuse…</p>
+      <div class="name-big" style="--c:${color(k)}">${esc(S.players[k])}</div>
+      <div id="drum" class="drum">🥁</div>
+      <div id="verdict" class="verdict hidden">${ok
+        ? `<div class="big-emoji bounce">🎯</div><h2 class="good">C'était bien le Complice !</h2><p class="hint">Bien joué les enquêteurs ! 👏</p>`
+        : `<div class="big-emoji shake">😱</div><h2 class="bad">Raté, c'était un innocent !</h2><p class="muted">Le vrai Complice était…</p><div class="name-big sm" style="--c:${color(r.complice)}">🕵️ ${esc(S.players[r.complice])}</div><p class="hint">Le Complice s'en tire ! 😈</p>`}
+      </div>
+      ${r.votes ? `<div id="vres" class="vres hidden">${voteBars()}</div>` : ''}
+    </div>
+    <div class="spacer"></div>
+    <button class="btn big hidden" id="next" onclick="applyScores()">📊 Voir les scores</button>`);
+  drumroll(); vib(150);
+  setTimeout(() => {
+    if (S.screen !== 'accuse') return;
+    $('#drum').remove(); $('#verdict').classList.remove('hidden'); $('#next').classList.remove('hidden');
+    if ($('#vres')) $('#vres').classList.remove('hidden');
+    if (ok) { fanfare(); confetti(); vib(250); } else { buzzer(); vib(600); }
+  }, 2200);
+}
+
+/* ---------- Scores ---------- */
+function applyScores() {
+  const r = S.r, P = S.players;
+  if (r.scored) return scores();
+  const d = {}; P.forEach(n => d[n] = 0);
+  if (r.found) {
+    if (r.finder != null) d[P[r.finder]] += 1;
+    if (r.caught) P.forEach((n, i) => { if (i !== r.complice) d[n] += 2; });
+    else d[P[r.complice]] += 4;
+  }
+  P.forEach(n => S.scores[n] = (S.scores[n] || 0) + d[n]);
+  r.delta = d; r.scored = true;
+  scores();
+}
+function ranked() {
+  const list = S.players.map((n, i) => ({n, i, s: S.scores[n] || 0})).sort((a, b) => b.s - a.s);
+  list.forEach(x => x.rank = list.filter(y => y.s > x.s).length);
+  return list;
+}
+const medal = k => ['🥇', '🥈', '🥉'][k] || (k + 1);
+function scores() {
+  const r = S.r;
+  render('scores', `${topbar('Scores')}
+    <div class="center"><h2>🏆 Classement</h2><p class="muted">Après ${plural(S.round, 'manche')}</p></div>
+    <div class="board">${ranked().map((x, k) => `<div class="brow" style="--c:${color(x.i)};animation-delay:${k * .06}s">
+      <span class="rk">${medal(x.rank)}</span>
+      <span class="bn">${esc(x.n)}${x.i === r.complice ? ' 🕵️' : ''}${x.i === r.master ? ' 🎩' : ''}</span>
+      ${r.delta[x.n] ? `<span class="delta">+${r.delta[x.n]}</span>` : ''}<span class="bs">${x.s}</span></div>`).join('')}</div>
+    <div class="spacer"></div>
+    <button class="btn pink big" onclick="newRound()">▶️ Manche suivante</button>
+    <button class="btn ghost" onclick="finalScreen()">🏁 Terminer la partie</button>`);
+}
+function finalScreen() {
+  const list = ranked(), best = list[0].s, winners = list.filter(x => x.s === best);
+  render('final', `
+    <div class="center" style="margin-top:10px"><div class="big-emoji bounce">👑</div>
+      <h2>${winners.length > 1 ? 'Égalité au sommet !' : 'Grand vainqueur'}</h2>
+      <div class="name-big" style="--c:var(--yellow)">${winners.map(w => esc(w.n)).join(' & ')}</div>
+      <p class="muted">avec ${plural(best, 'point')} en ${plural(S.round, 'manche')}</p></div>
+    <div class="podium">${[1, 0, 2].map(k => list[k] ? `<div class="pod p${k + 1}"><div class="pn" style="color:${color(list[k].i)}">${esc(list[k].n)}</div><div class="pb">${medal(list[k].rank)}<b>${list[k].s}</b></div></div>` : '').join('')}</div>
+    ${list.length > 3 ? `<div class="board">${list.slice(3).map(x => `<div class="brow" style="--c:${color(x.i)}"><span class="rk">${x.rank + 1}</span><span class="bn">${esc(x.n)}</span><span class="bs">${x.s}</span></div>`).join('')}</div>` : ''}
+    <div class="spacer"></div>
+    <button class="btn pink big" onclick="startGame()">🔁 Rejouer</button>
+    <button class="btn ghost" onclick="home()">🏠 Accueil</button>`);
+  fanfare(); confetti(120);
+}
+
+home();
+</script>
+</body>
+</html>

@@ -3,16 +3,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
-    <!-- Sans cette liste, Android 11+ cache les jeux installés au lanceur. -->
-    <queries>
-        <package android:name="fr.pokertraining.app" />
-        <package android:name="fr.famille.complice" />
-        <package android:name="com.nuitdeloups" />
-        <package android:name="fr.undercover.jeu" />
-        <package android:name="fr.timesup.game" />
-    </queries>
-
     <application
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="Game Center IA"
         android:theme="@android:style/Theme.Material.NoActionBar">

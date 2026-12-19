@@ -34,11 +34,11 @@ jobs:
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
           echo "::notice title=Signature::$("$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep -m1 SHA-256)"
-      - name: Publication (le lanceur et les jeux)
+      - name: Publication
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk GameCenterIA.apk
           gh release view latest >/dev/null 2>&1 || gh release create latest --title "Dernière version" --notes "Game Center IA et ses jeux" --target "$GITHUB_SHA"
-          { echo "version ${{ github.run_number }}"; (cd jeux && sha256sum *.apk); } > versions.txt
-          gh release upload latest GameCenterIA.apk jeux/*.apk versions.txt --clobber
+          echo "version ${{ github.run_number }}" > versions.txt
+          gh release upload latest GameCenterIA.apk versions.txt --clobber
