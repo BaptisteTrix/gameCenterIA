@@ -1,5 +1,8 @@
 package com.nuitdeloups
 
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
@@ -22,6 +25,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
         // Le maître du jeu garde le téléphone en main pendant les débats.
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // Plein écran pour que le cadre aille d'un bord à l'autre ; un balayage fait revenir les barres.
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.systemBars())
+        }
         val store = Store(this)
         setContent { App(store) }
     }

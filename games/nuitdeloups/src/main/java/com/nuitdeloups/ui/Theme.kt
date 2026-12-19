@@ -52,7 +52,7 @@ fun NightTheme(day: Boolean, content: @Composable () -> Unit) =
     MaterialTheme(colorScheme = if (day) dayColors else nightColors, content = content)
 
 fun campColor(camp: Camp) = when (camp) {
-    Camp.VILLAGE -> Color(0xFF4F9DA6)
+    Camp.VILLAGE -> Color(0xFFB5743F)
     Camp.LOUPS -> Color(0xFFC0392B)
     Camp.SOLITAIRE -> Color(0xFF8E5BC0)
 }
@@ -103,7 +103,11 @@ fun BigButton(text: String, enabled: Boolean = true, secondary: Boolean = false,
 @Composable
 fun Medallion(text: String, color: Color, size: Int = 42, image: ImageBitmap? = null) {
     if (image != null) {
-        Image(image, contentDescription = null, Modifier.size(size.dp).clip(RoundedCornerShape((size / 6).dp)))
+        val corners = RoundedCornerShape((size / 7).dp)
+        Image(
+            image, contentDescription = null,
+            Modifier.size(size.dp).clip(corners).border(2.dp, Color(0xFF120A06), corners),
+        )
         return
     }
     Box(
@@ -166,7 +170,11 @@ private fun CardFace(role: Role, modifier: Modifier) {
     ) {
         val image = LocalCards.current[role]
         if (image != null) {
-            Image(image, contentDescription = null, Modifier.size(210.dp).clip(RoundedCornerShape(18.dp)))
+            val corners = RoundedCornerShape(18.dp)
+            Image(
+                image, contentDescription = null,
+                Modifier.size(210.dp).clip(corners).border(5.dp, Color(0xFF120A06), corners),
+            )
         } else {
             Box(
                 Modifier.size(150.dp).background(Brush.radialGradient(listOf(Color(0xCCF6E7B0), Color.Transparent)), CircleShape),
