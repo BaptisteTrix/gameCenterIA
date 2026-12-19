@@ -131,7 +131,7 @@ private fun Home(canResume: Boolean, onNew: () -> Unit, onResume: () -> Unit, on
             Modifier.fillMaxWidth().align(Alignment.TopCenter).padding(top = maxHeight * 0.47f),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Title("Nuit de Loups", size = 42)
+            Title("Loups-Garous", size = 42)
             Text("Le village s'endort…", fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontSize = 18.sp)
         }
         Column(Modifier.fillMaxWidth().align(Alignment.BottomCenter), Arrangement.spacedBy(10.dp)) {

@@ -16,7 +16,7 @@ data class Game(
 val GAMES = listOf(
     Game("pokertraining", "PokerTraining", fr.pokertraining.app.MainActivity::class.java, 0xFF0F6B46 to 0xFF052A1C, "♠️"),
     Game("lecomplice", "Le Complice", fr.famille.complice.MainActivity::class.java, 0xFFB4541F to 0xFF3D1608, "🤝"),
-    Game("nuitdeloups", "Nuit de Loups", com.nuitdeloups.MainActivity::class.java, 0xFF2C3F8F to 0xFF0A0F2B, "🐺"),
+    Game("nuitdeloups", "Loups-Garous", com.nuitdeloups.MainActivity::class.java, 0xFF2C3F8F to 0xFF0A0F2B, "🐺"),
     Game("undercover", "Undercover", fr.undercover.jeu.MainActivity::class.java, 0xFF5B2A86 to 0xFF160826, "🕵️"),
     Game("timesup", "Time's Up", fr.timesup.game.MainActivity::class.java, 0xFFC2275A to 0xFF420A1E, "⏳"),
 )

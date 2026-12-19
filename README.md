@@ -1,6 +1,6 @@
 # Game Center IA
 
-Une seule appli Android qui contient cinq jeux : PokerTraining, Le Complice, Nuit de Loups,
+Une seule appli Android qui contient cinq jeux : PokerTraining, Le Complice, Loups-Garous,
 Undercover et Time's Up. L'accueil les présente en affiches verticales, deux par ligne.
 
 Les jeux sont intégrés : rien d'autre à installer. PokerTraining a toujours besoin que son serveur
