@@ -57,11 +57,14 @@ fun App(store: Store) {
         if ((screen == Screen.GAME && game == null) || screen == Screen.DEAL || screen == Screen.ROLES) screen = Screen.HOME
     }
 
+    val context = LocalContext.current
+    val cards = remember { CardArt.load(context) }
+
     val day = screen == Screen.GAME && run { version; game?.prompt?.night == false }
     NightTheme(day) {
         Box(Modifier.fillMaxSize()) {
             Scenery(day, hero = screen == Screen.HOME, Modifier.fillMaxSize())
-            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground, LocalCards provides cards) {
                 Box(Modifier.safeDrawingPadding().padding(16.dp)) {
                     BackHandler(screen != Screen.HOME) {
                         screen = when (screen) {
@@ -161,7 +164,7 @@ private fun Rules(onBack: () -> Unit) {
                 items(Role.entries.filter { it.camp == camp }) { role ->
                     Panel(Modifier.fillMaxWidth(), edge = campColor(camp).copy(alpha = 0.7f)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Medallion(role.icon, campColor(camp))
+                            Medallion(role.icon, campColor(camp), size = 56, image = LocalCards.current[role])
                             Column {
                                 Text(role.label, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, fontSize = 17.sp)
                                 Text(role.description)
@@ -251,7 +254,7 @@ private fun Roles(
                     edge = if (count > 0) MaterialTheme.colorScheme.primary else color.copy(alpha = 0.45f),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Medallion(role.icon, color, size = 38)
+                        Medallion(role.icon, color, size = 44, image = LocalCards.current[role])
                         Text(
                             role.label, Modifier.weight(1f).padding(horizontal = 10.dp),
                             fontFamily = FontFamily.Serif, fontWeight = if (count > 0) FontWeight.Bold else null,

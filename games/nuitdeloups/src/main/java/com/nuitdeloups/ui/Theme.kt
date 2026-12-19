@@ -1,5 +1,7 @@
 package com.nuitdeloups.ui
 
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -99,7 +101,11 @@ fun BigButton(text: String, enabled: Boolean = true, secondary: Boolean = false,
 
 /** Médaillon rond : emoji d'un rôle ou numéro d'une place. */
 @Composable
-fun Medallion(text: String, color: Color, size: Int = 42) {
+fun Medallion(text: String, color: Color, size: Int = 42, image: ImageBitmap? = null) {
+    if (image != null) {
+        Image(image, contentDescription = null, Modifier.size(size.dp).clip(RoundedCornerShape((size / 6).dp)))
+        return
+    }
     Box(
         Modifier.size(size.dp).clip(CircleShape)
             .background(Brush.radialGradient(listOf(color.copy(alpha = 0.75f), color.copy(alpha = 0.2f))))
@@ -158,10 +164,15 @@ private fun CardFace(role: Role, modifier: Modifier) {
             .verticalScroll(rememberScrollState()),
         Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally,
     ) {
-        Box(
-            Modifier.size(150.dp).background(Brush.radialGradient(listOf(Color(0xCCF6E7B0), Color.Transparent)), CircleShape),
-            Alignment.Center,
-        ) { Text(role.icon, fontSize = 72.sp) }
+        val image = LocalCards.current[role]
+        if (image != null) {
+            Image(image, contentDescription = null, Modifier.size(210.dp).clip(RoundedCornerShape(18.dp)))
+        } else {
+            Box(
+                Modifier.size(150.dp).background(Brush.radialGradient(listOf(Color(0xCCF6E7B0), Color.Transparent)), CircleShape),
+                Alignment.Center,
+            ) { Text(role.icon, fontSize = 72.sp) }
+        }
         Title(role.label, size = 26)
         Text("Camp : ${role.camp.label}", color = Parchment, fontWeight = FontWeight.Bold)
         Text(role.description, color = Parchment, textAlign = TextAlign.Center, fontSize = 16.sp)
