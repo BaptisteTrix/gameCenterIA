@@ -129,19 +129,20 @@ private fun Home(
     onOpen: (Game) -> Unit,
 ) {
     Background()
-    Box(Modifier.fillMaxSize().safeDrawingPadding()) { Frame() }
+    // Le cadre va d'un bord à l'autre ; seul le contenu évite la caméra.
+    Frame()
     Box(
         Modifier
             .fillMaxSize()
             .safeDrawingPadding()
-            .padding(12.dp),
+            .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
         contentAlignment = Alignment.TopCenter,
     ) {
         // Toujours deux affiches par ligne ; la largeur est bornée pour qu'elles tiennent à l'écran sur tablette.
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier.widthIn(max = 720.dp),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
@@ -157,7 +158,7 @@ private fun Home(
 
 @Composable
 private fun Header(download: Float?, checking: Boolean, onRefresh: () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         // Le médaillon de l'icône : son dessin occupe les deux tiers de l'image.
         Image(
             painterResource(R.drawable.ic_launcher_foreground),
