@@ -66,7 +66,7 @@ fun App(store: Store) {
             Village(day, hero = screen == Screen.HOME)
             WoodFrame()
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground, LocalCards provides cards) {
-                Box(Modifier.safeDrawingPadding().padding(horizontal = 34.dp, vertical = 46.dp)) {
+                Box(Modifier.safeDrawingPadding().padding(horizontal = 31.dp, vertical = 46.dp)) {
                     BackHandler(screen != Screen.HOME) {
                         screen = when (screen) {
                             Screen.ROLES -> Screen.PLAYERS
@@ -219,6 +219,15 @@ private fun Players(names: MutableList<String>, onNext: () -> Unit) {
     }
 }
 
+/** Bouton « − » ou « + », plus étroit qu'un bouton texte pour laisser la place au nom du rôle. */
+@Composable
+private fun Step(sign: String, enabled: Boolean, onClick: () -> Unit) {
+    val color = MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 1f else 0.35f)
+    Box(Modifier.size(38.dp).clickable(enabled, onClick = onClick), Alignment.Center) {
+        Text(sign, color = color, fontSize = 22.sp)
+    }
+}
+
 @Composable
 private fun Roles(
     names: List<String>,
@@ -255,17 +264,17 @@ private fun Roles(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Medallion(role.icon, color, size = 44, image = LocalCards.current[role])
-                        Text(
-                            role.label, Modifier.weight(1f).padding(horizontal = 10.dp),
-                            fontFamily = FontFamily.Serif, fontWeight = if (count > 0) FontWeight.Bold else null,
-                        )
-                        TextButton({ if (count - role.step <= 0) roles.remove(role) else roles[role] = count - role.step }, enabled = count > 0) {
-                            Text("−", fontSize = 22.sp)
+                        Box(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+                            OneLine(
+                                role.label,
+                                style = LocalTextStyle.current.copy(
+                                    fontFamily = FontFamily.Serif, fontWeight = if (count > 0) FontWeight.Bold else null,
+                                ),
+                            )
                         }
+                        Step("−", count > 0) { if (count - role.step <= 0) roles.remove(role) else roles[role] = count - role.step }
                         Text("$count", fontWeight = FontWeight.Bold)
-                        TextButton({ roles[role] = count + role.step }, enabled = count + role.step <= role.max) {
-                            Text("+", fontSize = 22.sp)
-                        }
+                        Step("+", count + role.step <= role.max) { roles[role] = count + role.step }
                     }
                     if (details) Text(role.description, Modifier.padding(top = 8.dp))
                 }

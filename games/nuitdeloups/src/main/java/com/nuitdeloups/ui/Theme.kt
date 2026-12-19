@@ -1,5 +1,6 @@
 package com.nuitdeloups.ui
 
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.animation.core.animateFloatAsState
@@ -92,11 +93,34 @@ fun BigButton(text: String, enabled: Boolean = true, secondary: Boolean = false,
             .heightIn(min = 56.dp).padding(horizontal = 22.dp, vertical = 10.dp),
         Alignment.Center,
     ) {
-        Text(
-            text, color = Parchment, textAlign = TextAlign.Center,
-            fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 18.sp,
+        OneLine(
+            text, color = Parchment,
+            style = LocalTextStyle.current.copy(
+                textAlign = TextAlign.Center, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 18.sp,
+            ),
         )
     }
+}
+
+/** Texte qui rétrécit au besoin pour tenir sur une seule ligne. */
+@Composable
+fun OneLine(
+    text: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = LocalTextStyle.current,
+    color: Color = Color.Unspecified,
+) {
+    var scale by remember(text) { mutableFloatStateOf(1f) }
+    var fits by remember(text) { mutableStateOf(false) }
+    Text(
+        text,
+        modifier.drawWithContent { if (fits) drawContent() },
+        color = color,
+        maxLines = 1,
+        softWrap = false,
+        style = style.copy(fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale),
+        onTextLayout = { if (it.didOverflowWidth && scale > 0.55f) scale *= 0.92f else fits = true },
+    )
 }
 
 /** Médaillon rond : emoji d'un rôle ou numéro d'une place. */

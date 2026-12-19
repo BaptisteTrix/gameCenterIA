@@ -1,5 +1,15 @@
 package com.nuitdeloups.ui
 
+import android.graphics.Bitmap
+import android.graphics.Paint
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import android.os.Build
 import android.view.RoundedCorner
 import androidx.compose.ui.platform.LocalView
@@ -71,61 +81,108 @@ fun Village(day: Boolean, hero: Boolean) {
 }
 
 /**
- * Cadre de bois sculpté, d'un bord à l'autre de l'écran. Les coins (têtes de loup) gardent leurs
- * proportions ; la moulure entre deux coins est répétée autant de fois qu'il le faut.
+ * Cadre de bois sculpté qui suit le contour de l'écran : la moulure est courbée le long des coins
+ * arrondis du téléphone, avec une tête de loup dans chacun.
  */
 @Composable
 fun WoodFrame() {
     val frame = ImageBitmap.imageResource(R.drawable.loups_cadre)
-    // Arrondi des coins propre à chaque téléphone (connu à partir d'Android 12).
+    // Un morceau de moulure droite, répété et déformé le long du contour.
+    val strip = remember(frame) { Bitmap.createBitmap(frame.asAndroidBitmap(), 200, 0, frame.width - 400, 98) }
+    val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG) }
     val view = LocalView.current
     Canvas(Modifier.fillMaxSize()) {
-        val source = frame.width
-        val cornerSource = 200
-        val edgeSource = source - 2 * cornerSource
-        val corner = 54.dp.roundToPx()
-        val scale = corner.toFloat() / cornerSource
-
-        fun part(x: Int, y: Int, w: Int, h: Int, left: Int, top: Int, width: Int, height: Int) =
-            drawImage(frame, IntOffset(x, y), IntSize(w, h), IntOffset(left, top), IntSize(width, height))
-
-        val right = size.width.toInt() - corner
-        val bottom = size.height.toInt() - corner
-        val far = source - cornerSource
-
-        fun repeats(length: Int) = (length / (edgeSource * scale)).roundToInt().coerceAtLeast(1)
-        val across = right - corner
-        repeat(repeats(across)) { i ->
-            val from = corner + across * i / repeats(across)
-            val to = corner + across * (i + 1) / repeats(across)
-            part(cornerSource, 0, edgeSource, cornerSource, from, 0, to - from, corner)
-            part(cornerSource, far, edgeSource, cornerSource, from, bottom, to - from, corner)
-        }
-        val down = bottom - corner
-        repeat(repeats(down)) { i ->
-            val from = corner + down * i / repeats(down)
-            val to = corner + down * (i + 1) / repeats(down)
-            part(0, cornerSource, cornerSource, edgeSource, 0, from, corner, to - from)
-            part(far, cornerSource, cornerSource, edgeSource, right, from, corner, to - from)
-        }
-        part(0, 0, cornerSource, cornerSource, 0, 0, corner, corner)
-        part(far, 0, cornerSource, cornerSource, right, 0, corner, corner)
-        part(0, far, cornerSource, cornerSource, 0, bottom, corner, corner)
-        part(far, far, cornerSource, cornerSource, right, bottom, corner, corner)
-
-        val radius = if (Build.VERSION.SDK_INT >= 31) {
+        val screenRadius = if (Build.VERSION.SDK_INT >= 31) {
             view.rootWindowInsets?.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius?.toFloat() ?: 0f
         } else 0f
-        if (radius > 0f) {
-            // Le bord extérieur du cadre suit le contour de l'écran.
-            val screen = RoundRect(0f, 0f, size.width, size.height, CornerRadius(radius))
-            val outside = Path().apply {
-                fillType = PathFillType.EvenOdd
-                addRect(Rect(0f, 0f, size.width, size.height))
-                addRoundRect(screen)
+        val thick = 26.dp.toPx()
+        val radius = screenRadius.coerceAtLeast(30.dp.toPx())
+        val w = size.width
+        val h = size.height
+        val flatX = w - 2 * radius
+        val flatY = h - 2 * radius
+        val arc = radius * PI.toFloat() / 2
+        val perimeter = 2 * flatX + 2 * flatY + 4 * arc
+
+        /** Écrit en [out] le point du bord extérieur puis celui du bord intérieur, à la distance [s]. */
+        fun edge(s: Float, out: FloatArray, outer: Int, inner: Int) {
+            var d = s
+            fun put(x: Float, y: Float, nx: Float, ny: Float) {
+                out[outer] = x; out[outer + 1] = y
+                out[inner] = x + nx * thick; out[inner + 1] = y + ny * thick
             }
-            drawPath(outside, Ink)
-            drawPath(Path().apply { addRoundRect(screen) }, Ink, style = Stroke(5.dp.toPx()))
+            fun turn(cx: Float, cy: Float, start: Float) {
+                val angle = start + d / radius
+                put(cx + radius * cos(angle), cy + radius * sin(angle), -cos(angle), -sin(angle))
+            }
+            val half = PI.toFloat() / 2
+            if (d <= flatX) return put(radius + d, 0f, 0f, 1f)
+            d -= flatX
+            if (d <= arc) return turn(w - radius, radius, -half)
+            d -= arc
+            if (d <= flatY) return put(w, radius + d, -1f, 0f)
+            d -= flatY
+            if (d <= arc) return turn(w - radius, h - radius, 0f)
+            d -= arc
+            if (d <= flatX) return put(w - radius - d, h, 0f, -1f)
+            d -= flatX
+            if (d <= arc) return turn(radius, h - radius, half)
+            d -= arc
+            if (d <= flatY) return put(0f, h - radius - d, 1f, 0f)
+            d -= flatY
+            turn(radius, radius, 2 * half)
+        }
+
+        // Ce qui dépasse de l'arrondi reste sombre.
+        val screen = RoundRect(0f, 0f, w, h, CornerRadius(radius))
+        drawPath(
+            Path().apply {
+                fillType = PathFillType.EvenOdd
+                addRect(Rect(0f, 0f, w, h))
+                addRoundRect(screen)
+            },
+            Ink,
+        )
+
+        val length = strip.width * thick / strip.height
+        val tiles = (perimeter / length).roundToInt().coerceAtLeast(1)
+        val columns = 48
+        val row = (columns + 1) * 2
+        val mesh = FloatArray(row * 2)
+        drawIntoCanvas { canvas ->
+            for (tile in 0 until tiles) {
+                for (i in 0..columns) {
+                    val s = perimeter * (tile + i.toFloat() / columns) / tiles
+                    edge(s.coerceAtMost(perimeter), mesh, 2 * i, row + 2 * i)
+                }
+                canvas.nativeCanvas.drawBitmapMesh(strip, columns, 1, mesh, 0, null, 0, paint)
+            }
+        }
+        drawPath(Path().apply { addRoundRect(screen) }, Ink, style = Stroke(3.dp.toPx()))
+
+        // Les têtes de loup, découpées dans les coins de l'image, posées sur l'arrondi.
+        val head = 21.dp.toPx()
+        val inward = radius - (radius - thick) * 0.7071f
+        val source = 72
+        val near = 80
+        val farX = frame.width - 80
+        val farY = frame.height - 78
+        for ((from, to) in listOf(
+            IntOffset(near, 78) to Offset(inward, inward),
+            IntOffset(farX, 78) to Offset(w - inward, inward),
+            IntOffset(near, farY) to Offset(inward, h - inward),
+            IntOffset(farX, farY) to Offset(w - inward, h - inward),
+        )) {
+            clipPath(Path().apply { addOval(Rect(to, head)) }) {
+                drawImage(
+                    frame,
+                    IntOffset(from.x - source, from.y - source), IntSize(2 * source, 2 * source),
+                    IntOffset((to.x - head).roundToInt(), (to.y - head).roundToInt()),
+                    IntSize((2 * head).roundToInt(), (2 * head).roundToInt()),
+                )
+            }
+            drawCircle(Ink, head, to, style = Stroke(3.dp.toPx()))
+            drawCircle(Color(0xFFD9915A), head - 2.dp.toPx(), to, style = Stroke(1.dp.toPx()))
         }
     }
 }
