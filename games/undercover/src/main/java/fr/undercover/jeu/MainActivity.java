@@ -6,7 +6,13 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.DisplayCutout;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.widget.FrameLayout;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
@@ -15,6 +21,11 @@ import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private int notch;
+
+    private void applyNotch() {
+        web.evaluateJavascript("document.documentElement.style.setProperty('--notch','" + notch + "px')", null);
+    }
 
     /** Pont exposé au jeu sous le nom window.AndroidStore. */
     public static class Store {
@@ -86,9 +97,56 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
         web.addJavascriptInterface(new Store(getApplicationContext()), "AndroidStore");
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                applyNotch();
+            }
+        });
         web.loadUrl("file:///android_asset/undercover/index.html");
-        setContentView(web);
+        // Le décor monte jusqu'au bord ; le contenu seul descend sous la caméra. La fenêtre n'étant
+        // plus réduite par Android, on réserve nous-mêmes la place du clavier.
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(color);
+        root.addView(web);
+        if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
+        root.setOnApplyWindowInsetsListener((view, insets) -> {
+            DisplayCutout cutout = Build.VERSION.SDK_INT >= 28 ? insets.getDisplayCutout() : null;
+            notch = cutout == null ? 0 : Math.round(cutout.getSafeInsetTop() / getResources().getDisplayMetrics().density);
+            if (Build.VERSION.SDK_INT >= 30) {
+                view.setPadding(cutout == null ? 0 : cutout.getSafeInsetLeft(), 0,
+                        cutout == null ? 0 : cutout.getSafeInsetRight(), insets.getInsets(WindowInsets.Type.ime()).bottom);
+            }
+            applyNotch();
+            return insets;
+        });
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams params = getWindow().getAttributes();
+            params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(params);
+        }
+        setContentView(root);
+        fullScreen();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) fullScreen();
+    }
+
+    /** Masque les informations du haut et les boutons du bas ; un balayage les fait revenir un instant. */
+    @SuppressWarnings("deprecation")
+    private void fullScreen() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController bars = getWindow().getInsetsController();
+            if (bars == null) return;
+            bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            bars.hide(WindowInsets.Type.systemBars());
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
+        }
     }
 
     @Override
