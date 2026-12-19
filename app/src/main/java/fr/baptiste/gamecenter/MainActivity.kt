@@ -13,10 +13,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.SystemBarStyle
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -26,6 +27,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -104,11 +110,13 @@ private fun Home(
     onRefresh: () -> Unit,
     onOpen: (Game) -> Unit,
 ) {
+    Background()
+    Box(Modifier.fillMaxSize().safeDrawingPadding()) { Frame() }
     Box(
         Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF1B1740), Color(0xFF08070F))))
-            .safeDrawingPadding(),
+            .safeDrawingPadding()
+            .padding(12.dp),
         contentAlignment = Alignment.TopCenter,
     ) {
         // Toujours deux affiches par ligne ; la largeur est bornée pour qu'elles tiennent à l'écran sur tablette.
@@ -120,27 +128,58 @@ private fun Home(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Column(Modifier.padding(vertical = 8.dp)) {
-                    Text("Game Center IA", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Black)
-                    Text("Choisis ton jeu", color = Color(0xFFB9B4E0), fontSize = 16.sp)
-                    Button(
-                        onClick = onRefresh,
-                        enabled = !checking && download == null,
-                        modifier = Modifier.padding(top = 12.dp),
-                    ) {
-                        Text(
-                            when {
-                                download != null -> "Mise à jour ${(download * 100).toInt()} %"
-                                checking -> "Vérification…"
-                                else -> "⟳ Actualiser"
-                            }
-                        )
-                    }
-                }
+                Header(download, checking, onRefresh)
             }
             items(GAMES, key = { it.id }) { game ->
                 GameCard(game) { onOpen(game) }
             }
+        }
+    }
+}
+
+@Composable
+private fun Header(download: Float?, checking: Boolean, onRefresh: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        // Le médaillon de l'icône : son dessin occupe les deux tiers de l'image.
+        Image(
+            painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = null,
+            modifier = Modifier
+                .size(132.dp)
+                .border(3.dp, GoldBrush, CircleShape)
+                .padding(3.dp)
+                .clip(CircleShape)
+                .graphicsLayer(scaleX = 1.5f, scaleY = 1.5f),
+        )
+        Text(
+            "Game Center IA",
+            style = TextStyle(brush = GoldBrush),
+            fontFamily = FontFamily.Serif,
+            fontSize = 32.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        Divider()
+        Text("Choisis ton jeu", color = Cream, fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontSize = 16.sp)
+        Button(
+            onClick = onRefresh,
+            enabled = !checking && download == null,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Ruby,
+                contentColor = Cream,
+                disabledContainerColor = Navy,
+                disabledContentColor = Gold,
+            ),
+            modifier = Modifier.padding(top = 10.dp).border(2.dp, GoldBrush, CircleShape),
+        ) {
+            Text(
+                when {
+                    download != null -> "Mise à jour ${(download * 100).toInt()} %"
+                    checking -> "Vérification…"
+                    else -> "⟳ Actualiser"
+                },
+                fontFamily = FontFamily.Serif,
+            )
         }
     }
 }
@@ -163,7 +202,7 @@ private fun GameCard(game: Game, onClick: () -> Unit) {
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
-                .clip(RoundedCornerShape(24.dp))
+                .goldFrame()
                 .background(Brush.linearGradient(listOf(Color(game.colors.first), Color(game.colors.second))))
         ) {
             if (image != null) {
@@ -174,8 +213,9 @@ private fun GameCard(game: Game, onClick: () -> Unit) {
         }
         Text(
             game.title,
-            color = Color.White,
-            fontSize = 16.sp,
+            color = LightGold,
+            fontFamily = FontFamily.Serif,
+            fontSize = 17.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             modifier = Modifier.padding(top = 8.dp),
