@@ -4,7 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Paint
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import kotlin.math.PI
@@ -87,6 +87,7 @@ fun Village(day: Boolean, hero: Boolean) {
 @Composable
 fun WoodFrame() {
     val frame = ImageBitmap.imageResource(R.drawable.loups_cadre)
+    val head = ImageBitmap.imageResource(R.drawable.loups_tete)
     // Un morceau de moulure droite, répété et déformé le long du contour.
     val strip = remember(frame) { Bitmap.createBitmap(frame.asAndroidBitmap(), 200, 0, frame.width - 400, 98) }
     val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG) }
@@ -160,29 +161,19 @@ fun WoodFrame() {
         }
         drawPath(Path().apply { addRoundRect(screen) }, Ink, style = Stroke(3.dp.toPx()))
 
-        // Les têtes de loup, découpées dans les coins de l'image, posées sur l'arrondi.
-        val head = 21.dp.toPx()
+        // Une tête de loup détourée dans chaque coin, en miroir, tournée vers le centre.
+        val width = 48.dp.toPx()
+        val height = width * head.height / head.width
         val inward = radius - (radius - thick) * 0.7071f
-        val source = 72
-        val near = 80
-        val farX = frame.width - 80
-        val farY = frame.height - 78
-        for ((from, to) in listOf(
-            IntOffset(near, 78) to Offset(inward, inward),
-            IntOffset(farX, 78) to Offset(w - inward, inward),
-            IntOffset(near, farY) to Offset(inward, h - inward),
-            IntOffset(farX, farY) to Offset(w - inward, h - inward),
-        )) {
-            clipPath(Path().apply { addOval(Rect(to, head)) }) {
+        for (right in listOf(false, true)) for (bottom in listOf(false, true)) {
+            val at = Offset(if (right) w - inward else inward, if (bottom) h - inward else inward)
+            scale(if (right) -1f else 1f, if (bottom) -1f else 1f, pivot = at) {
                 drawImage(
-                    frame,
-                    IntOffset(from.x - source, from.y - source), IntSize(2 * source, 2 * source),
-                    IntOffset((to.x - head).roundToInt(), (to.y - head).roundToInt()),
-                    IntSize((2 * head).roundToInt(), (2 * head).roundToInt()),
+                    head,
+                    dstOffset = IntOffset((at.x - width / 2).roundToInt(), (at.y - height / 2).roundToInt()),
+                    dstSize = IntSize(width.roundToInt(), height.roundToInt()),
                 )
             }
-            drawCircle(Ink, head, to, style = Stroke(3.dp.toPx()))
-            drawCircle(Color(0xFFD9915A), head - 2.dp.toPx(), to, style = Stroke(1.dp.toPx()))
         }
     }
 }
