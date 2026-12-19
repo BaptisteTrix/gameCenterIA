@@ -25,13 +25,23 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
         // Le maître du jeu garde le téléphone en main pendant les débats.
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        // Plein écran pour que le cadre aille d'un bord à l'autre ; un balayage fait revenir les barres.
+        fullScreen()
+        val store = Store(this)
+        setContent { App(store) }
+    }
+
+    // Le clavier ou une autre fenêtre peuvent faire revenir les barres : on les masque de nouveau.
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) fullScreen()
+    }
+
+    /** Plein écran pour que le cadre aille d'un bord à l'autre ; un balayage fait revenir les barres. */
+    private fun fullScreen() {
         WindowCompat.getInsetsController(window, window.decorView).apply {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             hide(WindowInsetsCompat.Type.systemBars())
         }
-        val store = Store(this)
-        setContent { App(store) }
     }
 }
 

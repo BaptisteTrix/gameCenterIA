@@ -49,7 +49,10 @@ fun Background() {
         repeat(45) {
             val at = Offset(random.nextFloat() * size.width, random.nextFloat() * size.height)
             val radius = (2 + random.nextFloat() * 5).dp.toPx()
-            sparkle(at, radius, LightGold.copy(alpha = 0.25f + random.nextFloat() * 0.45f))
+            // Tirées même quand on ne les dessine pas, pour que les autres étoiles ne bougent pas.
+            val color = LightGold.copy(alpha = 0.25f + random.nextFloat() * 0.45f)
+            val corner = at.x > size.width * 0.85f && at.y > size.height * 0.88f
+            if (!corner) sparkle(at, radius, color)
         }
     }
 }

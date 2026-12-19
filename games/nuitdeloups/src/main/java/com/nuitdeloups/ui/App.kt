@@ -64,8 +64,9 @@ fun App(store: Store) {
     NightTheme(day) {
         Box(Modifier.fillMaxSize()) {
             Village(day, hero = screen == Screen.HOME)
+            WoodFrame()
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground, LocalCards provides cards) {
-                Box(Modifier.safeDrawingPadding().padding(22.dp)) {
+                Box(Modifier.safeDrawingPadding().padding(horizontal = 34.dp, vertical = 46.dp)) {
                     BackHandler(screen != Screen.HOME) {
                         screen = when (screen) {
                             Screen.ROLES -> Screen.PLAYERS
