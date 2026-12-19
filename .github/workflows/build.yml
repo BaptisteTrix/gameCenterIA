@@ -40,4 +40,5 @@ jobs:
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk GameCenterIA.apk
           gh release view latest >/dev/null 2>&1 || gh release create latest --title "Dernière version" --notes "Game Center IA et ses jeux" --target "$GITHUB_SHA"
-          gh release upload latest GameCenterIA.apk jeux/*.apk --clobber
+          { echo "version ${{ github.run_number }}"; (cd jeux && sha256sum *.apk); } > versions.txt
+          gh release upload latest GameCenterIA.apk jeux/*.apk versions.txt --clobber

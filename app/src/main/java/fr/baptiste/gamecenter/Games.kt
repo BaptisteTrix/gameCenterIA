@@ -1,6 +1,6 @@
 package fr.baptiste.gamecenter
 
-private const val RELEASE = "https://github.com/BaptisteTrix/gameCenterIA/releases/download/latest"
+const val RELEASE = "https://github.com/BaptisteTrix/gameCenterIA/releases/download/latest"
 
 /** [id] est aussi le nom de l'image : assets/images/<id>.jpg (ou .png, .webp). */
 data class Game(
@@ -27,6 +27,3 @@ val GAMES = listOf(
     Game("timesup", "Time's Up", "Faites deviner avant la fin du temps",
         "fr.timesup.game", "$RELEASE/TimesUp.apk", 0xFFC2275A to 0xFF420A1E, "⏳"),
 )
-
-/** Un téléphone en portrait a une colonne ; dès la largeur tablette, au moins deux. */
-fun columnsFor(widthDp: Int): Int = if (widthDp < 600) 1 else maxOf(2, widthDp / 420)

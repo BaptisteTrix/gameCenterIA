@@ -11,15 +11,37 @@ import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 
-/** Télécharge l'APK dans le cache. [onProgress] reçoit 0..1. */
-fun download(context: Context, game: Game, onProgress: (Float) -> Unit): File {
-    val target = File(context.cacheDir, "${game.id}.apk")
-    val connection = URL(game.apkUrl).openConnection() as HttpURLConnection
+private fun open(url: String): HttpURLConnection {
+    val connection = URL(url).openConnection() as HttpURLConnection
     connection.connectTimeout = 15_000
     connection.readTimeout = 30_000
+    connection.useCaches = false
+    if (connection.responseCode != 200) throw IOException("HTTP ${connection.responseCode}")
+    return connection
+}
+
+fun fetchText(url: String): String = open(url).inputStream.bufferedReader().use { it.readText() }
+
+fun sha256(file: File): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    file.inputStream().use { input ->
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            digest.update(buffer, 0, read)
+        }
+    }
+    return digest.digest().joinToString("") { "%02x".format(it) }
+}
+
+/** Télécharge l'APK dans le cache. [onProgress] reçoit 0..1. */
+fun download(context: Context, url: String, packageName: String, onProgress: (Float) -> Unit): File {
+    val target = File(context.cacheDir, "$packageName.apk")
+    val connection = open(url)
     try {
-        if (connection.responseCode != 200) throw IOException("HTTP ${connection.responseCode}")
         val total = connection.contentLengthLong
         connection.inputStream.use { input ->
             target.outputStream().use { output ->
@@ -38,7 +60,7 @@ fun download(context: Context, game: Game, onProgress: (Float) -> Unit): File {
         connection.disconnect()
     }
     val name = context.packageManager.getPackageArchiveInfo(target.path, 0)?.packageName
-    if (name != game.packageName) throw IOException("fichier inattendu")
+    if (name != packageName) throw IOException("fichier inattendu")
     return target
 }
 
@@ -70,7 +92,7 @@ class InstallReceiver : BroadcastReceiver() {
                 context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
             PackageInstaller.STATUS_SUCCESS ->
-                Toast.makeText(context, "Jeu installé", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Installation terminée", Toast.LENGTH_SHORT).show()
             PackageInstaller.STATUS_FAILURE_ABORTED -> Unit
             else -> Toast.makeText(
                 context,

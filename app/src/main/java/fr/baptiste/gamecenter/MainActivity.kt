@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.io.File
 import java.util.concurrent.Executors
 
 private val worker = Executors.newCachedThreadPool()
@@ -38,6 +39,9 @@ private val worker = Executors.newCachedThreadPool()
 class MainActivity : ComponentActivity() {
     private var installed by mutableStateOf(emptySet<String>())
     private val progress = mutableStateMapOf<String, Float>()
+    private var outdated by mutableStateOf(emptySet<String>())
+    private var checking by mutableStateOf(false)
+    private var versions: Versions? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,7 +49,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(bars, bars)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
-                Home(installed, progress, ::open)
+                Home(installed, outdated, progress, checking, ::refresh, ::open)
             }
         }
     }
@@ -56,32 +60,89 @@ class MainActivity : ComponentActivity() {
         installed = GAMES.map { it.packageName }
             .filter { packageManager.getLaunchIntentForPackage(it) != null }
             .toSet()
+        findOutdated()
+    }
+
+    /** Compare les jeux installés à ceux publiés, hors du fil d'affichage. */
+    private fun findOutdated(onDone: (Set<String>) -> Unit = {}) {
+        val published = versions ?: return
+        val present = GAMES.filter { it.packageName in installed }
+        worker.execute {
+            val result = present.filter { game ->
+                runCatching {
+                    val apk = File(packageManager.getApplicationInfo(game.packageName, 0).sourceDir)
+                    isOutdated(game, sha256(apk), published)
+                }.getOrDefault(false)
+            }.map { it.packageName }.toSet()
+            runOnUiThread {
+                outdated = result
+                onDone(result)
+            }
+        }
+    }
+
+    /** Bouton « Actualiser » : le lanceur d'abord, puis les jeux. */
+    private fun refresh() {
+        if (checking) return
+        checking = true
+        worker.execute {
+            try {
+                val published = parseVersions(fetchText(VERSIONS_URL))
+                runOnUiThread {
+                    versions = published
+                    @Suppress("DEPRECATION")
+                    val current = packageManager.getPackageInfo(packageName, 0).versionCode.toLong()
+                    if (published.launcher > current) {
+                        checking = false
+                        toast("Nouvelle version du game center : téléchargement")
+                        fetchAndInstall("self", SELF_APK_URL, packageName, "Game Center IA")
+                    } else {
+                        findOutdated { late ->
+                            checking = false
+                            toast(
+                                if (late.isEmpty()) "Tout est à jour"
+                                else "Touche les jeux marqués « Mettre à jour »"
+                            )
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    checking = false
+                    toast("Actualisation impossible (${e.message})")
+                }
+            }
+        }
     }
 
     private fun open(game: Game) {
         val launch = packageManager.getLaunchIntentForPackage(game.packageName)
-        if (launch != null) {
+        if (launch != null && game.packageName !in outdated) {
             startActivity(launch)
             return
         }
-        if (game.id in progress) return
+        fetchAndInstall(game.id, game.apkUrl, game.packageName, game.title)
+    }
+
+    private fun fetchAndInstall(key: String, url: String, target: String, title: String) {
+        if (key in progress) return
         if (!packageManager.canRequestPackageInstalls()) {
-            toast("Autorise Game Center IA à installer des applis, puis touche à nouveau le jeu")
+            toast("Autorise Game Center IA à installer des applis, puis recommence")
             startActivity(
                 Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
             )
             return
         }
-        progress[game.id] = 0f
+        progress[key] = 0f
         val app = applicationContext
         worker.execute {
             try {
-                val apk = download(app, game) { p -> runOnUiThread { progress[game.id] = p } }
+                val apk = download(app, url, target) { p -> runOnUiThread { progress[key] = p } }
                 install(app, apk)
             } catch (e: Exception) {
-                runOnUiThread { toast("Téléchargement de ${game.title} impossible (${e.message})") }
+                runOnUiThread { toast("Téléchargement de $title impossible (${e.message})") }
             } finally {
-                runOnUiThread { progress.remove(game.id) }
+                runOnUiThread { progress.remove(key) }
             }
         }
     }
@@ -90,28 +151,51 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun Home(installed: Set<String>, progress: Map<String, Float>, onOpen: (Game) -> Unit) {
-    BoxWithConstraints(
+private fun Home(
+    installed: Set<String>,
+    outdated: Set<String>,
+    progress: Map<String, Float>,
+    checking: Boolean,
+    onRefresh: () -> Unit,
+    onOpen: (Game) -> Unit,
+) {
+    Box(
         Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(Color(0xFF1B1740), Color(0xFF08070F))))
-            .safeDrawingPadding()
+            .safeDrawingPadding(),
+        contentAlignment = Alignment.TopCenter,
     ) {
-        val columns = columnsFor(maxWidth.value.toInt())
+        // Toujours deux affiches par ligne ; la largeur est bornée pour qu'elles tiennent à l'écran sur tablette.
         LazyVerticalGrid(
-            columns = GridCells.Fixed(columns),
+            columns = GridCells.Fixed(2),
+            modifier = Modifier.widthIn(max = 720.dp),
             contentPadding = PaddingValues(16.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column(Modifier.padding(vertical = 8.dp)) {
                     Text("Game Center IA", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Black)
                     Text("Choisis ton jeu", color = Color(0xFFB9B4E0), fontSize = 16.sp)
+                    val self = progress["self"]
+                    Button(
+                        onClick = onRefresh,
+                        enabled = !checking && self == null,
+                        modifier = Modifier.padding(top = 12.dp),
+                    ) {
+                        Text(
+                            when {
+                                self != null -> "Mise à jour ${(self * 100).toInt()} %"
+                                checking -> "Vérification…"
+                                else -> "⟳ Actualiser"
+                            }
+                        )
+                    }
                 }
             }
             items(GAMES, key = { it.id }) { game ->
-                GameCard(game, game.packageName in installed, progress[game.id]) { onOpen(game) }
+                GameCard(game, game.packageName in installed, game.packageName in outdated, progress[game.id]) { onOpen(game) }
             }
         }
     }
@@ -124,52 +208,58 @@ private fun loadImage(context: Context, id: String): ImageBitmap? {
 }
 
 @Composable
-private fun GameCard(game: Game, installed: Boolean, progress: Float?, onClick: () -> Unit) {
+private fun GameCard(game: Game, installed: Boolean, outdated: Boolean, progress: Float?, onClick: () -> Unit) {
     val context = LocalContext.current
     val image = remember(game.id) { loadImage(context, game.id) }
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .aspectRatio(4f / 3f)
-            .clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(Color(game.colors.first), Color(game.colors.second))))
-            .clickable(onClickLabel = if (installed) "Jouer" else "Installer", onClick = onClick)
+    Column(
+        Modifier.clickable(onClickLabel = if (!installed) "Installer" else if (outdated) "Mettre à jour" else "Jouer", onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (image != null) {
-            Image(image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        } else {
-            Text(game.emoji, fontSize = 96.sp, modifier = Modifier.align(Alignment.Center))
-        }
-        Column(
+        Box(
             Modifier
-                .align(Alignment.BottomStart)
                 .fillMaxWidth()
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE6000000))))
-                .padding(start = 18.dp, end = 18.dp, top = 36.dp, bottom = 16.dp)
+                .aspectRatio(2f / 3f)
+                .clip(RoundedCornerShape(24.dp))
+                .background(Brush.linearGradient(listOf(Color(game.colors.first), Color(game.colors.second))))
         ) {
-            Text(game.title, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Text(game.tagline, color = Color(0xFFDAD8EA), fontSize = 14.sp)
+            if (image != null) {
+                Image(image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            } else {
+                Text(game.emoji, fontSize = 64.sp, modifier = Modifier.align(Alignment.Center))
+            }
+            if (!installed || outdated) {
+                Text(
+                    when {
+                        progress != null -> "Téléchargement…"
+                        installed -> "⟳ Mettre à jour"
+                        else -> "⬇ Installer"
+                    },
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color(0xB3000000))
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                )
+            }
             if (progress != null) {
                 LinearProgressIndicator(
                     progress = { progress },
-                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp),
                     color = Color.White,
                 )
             }
         }
-        if (!installed) {
-            Text(
-                if (progress != null) "Téléchargement…" else "⬇ Installer",
-                color = Color.White,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(12.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(Color(0xB3000000))
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-            )
-        }
+        Text(
+            game.title,
+            color = Color.White,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            modifier = Modifier.padding(top = 8.dp),
+        )
     }
 }
