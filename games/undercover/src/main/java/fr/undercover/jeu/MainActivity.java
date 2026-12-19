@@ -36,6 +36,29 @@ public class MainActivity extends Activity {
             prefs.edit().putString("state", json).apply();
         }
 
+        /** Thème affiché (1 à 3), partagé avec le menu du Game Center. */
+        @JavascriptInterface
+        public int theme() {
+            return look().getInt("current", 1);
+        }
+
+        /** 0 : un thème au hasard à chaque retour au menu ; 1 à 3 : thème fixé. */
+        @JavascriptInterface
+        public int themeChoice() {
+            return look().getInt("choice", 0);
+        }
+
+        @JavascriptInterface
+        public void setTheme(int choice) {
+            SharedPreferences.Editor edit = look().edit().putInt("choice", choice);
+            if (choice > 0) edit.putInt("current", choice);
+            edit.apply();
+        }
+
+        private SharedPreferences look() {
+            return ctx.getSharedPreferences("undercover_look", MODE_PRIVATE);
+        }
+
         @JavascriptInterface
         public void copy(String text) {
             ClipboardManager cm = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
@@ -50,7 +73,12 @@ public class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#0E2A22"));
+        // Couleurs de fond et des barres assorties au thème en cours.
+        int theme = getSharedPreferences("undercover_look", MODE_PRIVATE).getInt("current", 1);
+        int color = Color.parseColor(theme == 2 ? "#22160B" : theme == 3 ? "#1B1008" : "#240A0F");
+        getWindow().setStatusBarColor(color);
+        getWindow().setNavigationBarColor(color);
+        web.setBackgroundColor(color);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);

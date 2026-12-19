@@ -51,6 +51,7 @@ class MainActivity : ComponentActivity() {
     /** Avance à chaque lancement et à chaque retour d'un jeu : les affiches multiples tournent. */
     private var turn by mutableIntStateOf(0)
     private var playing = false
+    private var look by mutableIntStateOf(1)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,10 +62,11 @@ class MainActivity : ComponentActivity() {
         turn = prefs.getInt("turn", -1)
         playing = savedInstanceState?.getBoolean("playing") ?: false
         // Une rotation de l'écran recrée l'activité sans que ce soit un nouveau démarrage.
+        look = looks().getInt("current", 1)
         if (savedInstanceState == null) nextTurn()
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
-                Home(download, checking, turn, ::update) {
+                Home(download, checking, turn, look, ::update) {
                     playing = true
                     startActivity(Intent(this, it.activity))
                 }
@@ -88,7 +90,12 @@ class MainActivity : ComponentActivity() {
     private fun nextTurn() {
         turn++
         getSharedPreferences("hub", MODE_PRIVATE).edit().putInt("turn", turn).apply()
+        // Le jeu lit ce même réglage pour prendre le thème de l'image montrée ici.
+        look = nextLook(looks().getInt("current", 0), looks().getInt("choice", 0))
+        looks().edit().putInt("current", look).apply()
     }
+
+    private fun looks() = getSharedPreferences("undercover_look", MODE_PRIVATE)
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
@@ -155,6 +162,7 @@ private fun Home(
     download: Float?,
     checking: Boolean,
     turn: Int,
+    look: Int,
     onRefresh: () -> Unit,
     onOpen: (Game) -> Unit,
 ) {
@@ -180,7 +188,7 @@ private fun Home(
                 Header(download, checking, onRefresh)
             }
             items(GAMES, key = { it.id }) { game ->
-                GameCard(game, turn) { onOpen(game) }
+                GameCard(game, if (game.id == "undercover") look - 1 else turn) { onOpen(game) }
             }
         }
     }

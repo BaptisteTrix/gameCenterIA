@@ -305,6 +305,37 @@ input::placeholder, textarea::placeholder { color: #6E8D80; }
 
 .rules p { margin: 0; }
 .rules h3 { font: 800 17px/1.2 var(--display); text-transform: uppercase; letter-spacing: .03em; margin-top: 6px; }
+/* ---------- Trois thèmes, tirés des décors : bal, dossier secret, train de nuit ---------- */
+html.t1 { --felt:#240a0f; --felt-2:#43131a; --felt-3:#5a1b23; --line:#8a4f36; --brass:#e8bd5a; --brass-ink:#2a0b0f; --ink:#fbeedd; --muted:#dcbba2; --art:url(theme1.jpg); --display:Georgia,"Noto Serif",serif; }
+html.t2 { --felt:#22160b; --felt-2:#382515; --felt-3:#4a321c; --line:#8a6a40; --brass:#c4382a; --brass-ink:#fff2df; --ink:#f6ead0; --muted:#d8c29a; --art:url(theme2.jpg); --display:"Courier New","Droid Sans Mono",monospace; }
+html.t3 { --felt:#1b1008; --felt-2:#2f1c0f; --felt-3:#1f3d2d; --line:#8d6b2f; --brass:#dcb05a; --brass-ink:#241504; --ink:#f7ead2; --muted:#d5bd97; --art:url(theme3.jpg); --display:Georgia,"Noto Serif",serif; }
+body { background: transparent; }
+body::before { background: linear-gradient(rgba(10,5,3,.80), rgba(10,5,3,.90)), var(--art) center / cover no-repeat, var(--felt); }
+.panel, .order li, .vote-btn, .results li { box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+
+/* Page de garde : le décor en grand */
+body.cover::before { background: linear-gradient(rgba(8,4,2,.45), rgba(8,4,2,0) 28%, rgba(8,4,2,0) 60%, rgba(8,4,2,.88)), var(--art) center / cover no-repeat, var(--felt); }
+.cover #app { height: 100%; }
+.cover-title { text-align: center; font: 900 clamp(40px, 13.5vw, 64px)/1 var(--display); color: var(--brass); letter-spacing: .01em; text-shadow: 0 3px 0 #1a0a05, 0 0 18px rgba(0,0,0,.8); margin-top: 8px; }
+.cover-actions { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+.cover-actions .btn { min-height: 60px; font-family: var(--display); text-transform: none; font-size: 20px; }
+.themes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.themes .chip { background: rgba(12,6,3,.75); color: var(--ink); padding: 8px 12px; font-size: 13px; }
+.themes .chip[aria-pressed=true] { background: var(--brass); color: var(--brass-ink); }
+
+/* Bal : velours et double filet doré */
+.t1 .cover-actions .btn.primary { background: linear-gradient(#8c2230, #5c111c); color: #ffe9b8; border: 3px double #e8bd5a; box-shadow: 0 5px 0 #2a060c; }
+.t1 .cover-actions .btn.ghost { background: linear-gradient(#f3d891, #c99a45); color: #3a0d12; border: 3px double #6d1a22; }
+
+/* Dossier secret : titre sur bande tamponnée, chemise cartonnée */
+.t2 .cover-title { background: #f1e2bf; color: #b02a26; text-shadow: none; text-transform: uppercase; font-size: clamp(32px, 10vw, 48px); padding: 14px 8px; border: 4px double #b02a26; transform: rotate(-2deg); box-shadow: 0 10px 24px rgba(0,0,0,.45); }
+.t2 .cover-actions .btn { border-radius: 4px; }
+.t2 .cover-actions .btn.primary { background: #b02a26; color: #fff2df; box-shadow: 0 5px 0 #5f1210; }
+.t2 .cover-actions .btn.ghost { background: #e6cd97; color: #3a2410; border: 2px solid #7a5b36; box-shadow: 0 5px 0 #7a5b36; }
+
+/* Train de nuit : plaque de laiton et étiquette de valise */
+.t3 .cover-actions .btn.primary { background: linear-gradient(#f4d995, #b98a35); color: #2a1804; border: 2px solid #6b4a17; border-radius: 6px; box-shadow: inset 0 0 0 3px #f4d995, inset 0 0 0 4px #8d6b2f, 0 5px 0 #4a320f; }
+.t3 .cover-actions .btn.ghost { background: #3a2414; color: #f7ead2; border: 2px dashed #dcb05a; border-radius: 30px 8px 8px 30px; }
 </style>
 </head>
 <body>
@@ -545,6 +576,29 @@ function nextRound() {
 /* ---------- Écrans ---------- */
 const screens = {};
 
+/* Le thème est partagé avec le menu du Game Center, qui montre l'image assortie. */
+const themeStore = window.AndroidStore && window.AndroidStore.theme ? window.AndroidStore : null;
+const THEMES = ["Aléatoire", "Bal masqué", "Dossier secret", "Train de nuit"];
+function applyTheme() {
+  const n = themeStore ? themeStore.theme() : +(localStorage.getItem("uc.theme") || 1);
+  document.documentElement.className = "t" + n;
+}
+
+screens.cover = () => {
+  const resume = S.game && !S.game.winner;
+  const choice = themeStore ? themeStore.themeChoice() : 0;
+  return `
+  <h1 class="cover-title">Undercover</h1>
+  <div class="cover-actions">
+    ${resume ? `<button class="btn ghost" data-act="resume">Reprendre la partie</button>` : ""}
+    <button class="btn primary" data-act="home">▶ Nouvelle partie</button>
+    <button class="btn ghost" data-act="rules">Règles du jeu</button>
+    <div class="themes" role="group" aria-label="Thème">
+      ${THEMES.map((t, i) => `<button class="chip" data-act="theme" data-v="${i}" aria-pressed="${i === choice}">${t}</button>`).join("")}
+    </div>
+  </div>`;
+};
+
 screens.home = () => {
   const n = S.players.length;
   const civ = n - S.nbUnder - S.nbWhite;
@@ -552,6 +606,7 @@ screens.home = () => {
   const pool = wordPool().length;
   const resume = S.game && !S.game.winner;
   return `
+  <div class="topbar"><button class="icon-btn" data-act="cover" aria-label="Retour">‹</button><span class="grow"></span></div>
   <header class="stack" style="gap:6px">
     <span class="eyebrow">Jeu d'ambiance · ${n} joueurs</span>
     <h1 class="title">Under<em>cover</em></h1>
@@ -663,7 +718,7 @@ screens.words = () => `
 
 screens.rules = () => `
   <div class="topbar">
-    <button class="icon-btn" data-act="home" aria-label="Retour">‹</button>
+    <button class="icon-btn" data-act="back" aria-label="Retour">‹</button>
     <h1 class="h2">Règles</h1>
   </div>
   <section class="panel rules">
@@ -680,7 +735,7 @@ screens.rules = () => `
     <h3>Points</h3>
     <p>Victoire des civils : 2 points par civil. Victoire des imposteurs : 10 points par Undercover, 6 points à Mister White s'il est encore en jeu. Mister White qui devine le mot : 6 points.</p>
   </section>
-  <div class="footer-actions"><button class="btn primary" data-act="home">Compris</button></div>`;
+  <div class="footer-actions"><button class="btn primary" data-act="back">Compris</button></div>`;
 
 screens.pass = () => {
   const g = S.game;
@@ -895,6 +950,7 @@ screens.end = () => {
 function render() {
   const fn = screens[S.screen] || screens.home;
   $app.innerHTML = fn();
+  document.body.classList.toggle("cover", S.screen === "cover");
   $app.classList.toggle("fit", S.screen === "pass" || S.screen === "show");
   if (S.screen === "white") { const el = document.getElementById("guess"); el && el.focus(); }
 }
@@ -957,7 +1013,14 @@ const actions = {
   "white+"() { readPlayers(); S.nbWhite = Math.min(S.players.length, S.nbWhite + 1); saveStore(); render(); },
   src(el) { readPlayers(); S.source = el.dataset.v; saveStore(); render(); },
   words() { readPlayers(); go("words"); },
-  rules() { readPlayers(); go("rules"); },
+  rules() { readPlayers(); S.back = S.screen; go("rules"); },
+  back() { go(S.back || "cover"); },
+  cover() { readPlayers(); go("cover"); },
+  theme(el) {
+    if (themeStore) themeStore.setTheme(+el.dataset.v);
+    else localStorage.setItem("uc.theme", el.dataset.v || 1);
+    applyTheme(); render();
+  },
   home() { go("home"); },
   resume() { readPlayers(); const g = S.game; go(g.reveal < g.seats.length ? "pass" : "table"); },
   "reset-scores"() {
@@ -1066,17 +1129,19 @@ $app.addEventListener("keydown", e => {
 window.appBack = function () {
   const sheet = document.getElementById("sheet");
   if (!sheet.hidden) { sheet.hidden = true; sheet.innerHTML = ""; return true; }
-  const map = { words: "home", rules: "home", vote: "table", peekpick: "table" };
+  const map = { home: "cover", words: "home", rules: S.back || "cover", vote: "table", peekpick: "table" };
   if (map[S.screen]) { go(map[S.screen]); return true; }
   if (S.screen === "show" && S.game && S.game.peek !== null) { S.game.peek = null; go("table"); return true; }
   if (S.screen === "pass" && S.game && S.game.peek !== null) { S.game.peek = null; go("table"); return true; }
   if (S.screen === "end") { S.game = null; go("home"); return true; }
-  if (S.screen !== "home") { if (S.game && !S.game.winner) { go("home"); return true; } }
+  if (S.screen !== "cover") { if (S.game && !S.game.winner) { go("cover"); return true; } }
   return false;
 };
 
 // Ne jamais rouvrir l'appli sur un mot affiché
-if (S.screen === "show") S.screen = "pass";
+// On ouvre toujours sur la page de garde : une partie en cours se reprend d'un bouton.
+S.screen = "cover";
+applyTheme();
 render();
 </script>
 </body>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="UndercoverTheme" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#0E2A22</item>
+        <item name="android:windowBackground">#1B1008</item>
         <item name="android:statusBarColor">#0E2A22</item>
         <item name="android:navigationBarColor">#0E2A22</item>
         <item name="android:colorAccent">#F0B43C</item>

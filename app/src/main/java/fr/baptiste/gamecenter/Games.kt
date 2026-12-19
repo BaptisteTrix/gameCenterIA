@@ -1,6 +1,7 @@
 package fr.baptiste.gamecenter
 
 import android.app.Activity
+import kotlin.random.Random
 
 const val RELEASE = "https://github.com/BaptisteTrix/gameCenterIA/releases/download/latest"
 
@@ -32,3 +33,11 @@ fun pickImage(files: List<String>, id: String, turn: Int): String? {
     }.sorted()
     return if (own.isEmpty()) null else own[turn.mod(own.size)]
 }
+
+/** Thèmes d'Undercover : 1 bal masqué, 2 dossier secret, 3 train de nuit. */
+const val UNDERCOVER_THEMES = 3
+
+/** Thème à montrer : [choice] s'il est fixé (1 à 3), sinon un autre que [previous], au hasard. */
+fun nextLook(previous: Int, choice: Int, random: Random = Random.Default): Int =
+    if (choice in 1..UNDERCOVER_THEMES) choice
+    else (1..UNDERCOVER_THEMES).filter { it != previous }.random(random)

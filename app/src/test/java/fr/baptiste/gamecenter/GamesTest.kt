@@ -10,6 +10,16 @@ class GamesTest {
     }
 
     @Test
+    fun leThemeFixeResteSinonIlChange() {
+        assertEquals(2, nextLook(previous = 1, choice = 2))
+        assertEquals(3, nextLook(previous = 3, choice = 3))
+        repeat(50) { seed ->
+            val drawn = nextLook(previous = 2, choice = 0, random = kotlin.random.Random(seed))
+            assert(drawn == 1 || drawn == 3)
+        }
+    }
+
+    @Test
     fun lesAffichesMultiplesTournent() {
         val files = listOf("undercover_2.jpg", "timesup.jpg", "undercover_1.jpg", "undercover_3.jpg")
         assertEquals(
