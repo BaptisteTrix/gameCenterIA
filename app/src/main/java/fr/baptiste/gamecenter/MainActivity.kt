@@ -48,17 +48,46 @@ private val worker = Executors.newCachedThreadPool()
 class MainActivity : ComponentActivity() {
     private var download by mutableStateOf<Float?>(null)
     private var checking by mutableStateOf(false)
+    /** Avance à chaque lancement et à chaque retour d'un jeu : les affiches multiples tournent. */
+    private var turn by mutableIntStateOf(0)
+    private var playing = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val bars = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         enableEdgeToEdge(bars, bars)
         fullScreen()
+        val prefs = getSharedPreferences("hub", MODE_PRIVATE)
+        turn = prefs.getInt("turn", -1)
+        playing = savedInstanceState?.getBoolean("playing") ?: false
+        // Une rotation de l'écran recrée l'activité sans que ce soit un nouveau démarrage.
+        if (savedInstanceState == null) nextTurn()
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
-                Home(download, checking, ::update) { startActivity(Intent(this, it.activity)) }
+                Home(download, checking, turn, ::update) {
+                    playing = true
+                    startActivity(Intent(this, it.activity))
+                }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (playing) {
+            playing = false
+            nextTurn()
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("playing", playing)
+    }
+
+    private fun nextTurn() {
+        turn++
+        getSharedPreferences("hub", MODE_PRIVATE).edit().putInt("turn", turn).apply()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -125,6 +154,7 @@ class MainActivity : ComponentActivity() {
 private fun Home(
     download: Float?,
     checking: Boolean,
+    turn: Int,
     onRefresh: () -> Unit,
     onOpen: (Game) -> Unit,
 ) {
@@ -150,7 +180,7 @@ private fun Home(
                 Header(download, checking, onRefresh)
             }
             items(GAMES, key = { it.id }) { game ->
-                GameCard(game) { onOpen(game) }
+                GameCard(game, turn) { onOpen(game) }
             }
         }
     }
@@ -204,16 +234,15 @@ private fun Header(download: Float?, checking: Boolean, onRefresh: () -> Unit) {
     }
 }
 
-private fun loadImage(context: Context, id: String): ImageBitmap? {
-    val name = context.assets.list("images")?.firstOrNull { it.substringBeforeLast('.') == id }
-        ?: return null
+private fun loadImage(context: Context, id: String, turn: Int): ImageBitmap? {
+    val name = pickImage(context.assets.list("images").orEmpty().toList(), id, turn) ?: return null
     return context.assets.open("images/$name").use { BitmapFactory.decodeStream(it) }?.asImageBitmap()
 }
 
 @Composable
-private fun GameCard(game: Game, onClick: () -> Unit) {
+private fun GameCard(game: Game, turn: Int, onClick: () -> Unit) {
     val context = LocalContext.current
-    val image = remember(game.id) { loadImage(context, game.id) }
+    val image = remember(game.id, turn) { loadImage(context, game.id, turn) }
     Column(
         Modifier.clickable(onClickLabel = "Jouer", onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,

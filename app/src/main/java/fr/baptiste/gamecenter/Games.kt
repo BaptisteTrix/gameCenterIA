@@ -20,3 +20,15 @@ val GAMES = listOf(
     Game("undercover", "Undercover", fr.undercover.jeu.MainActivity::class.java, 0xFF5B2A86 to 0xFF160826, "🕵️"),
     Game("timesup", "Time's Up", fr.timesup.game.MainActivity::class.java, 0xFFC2275A to 0xFF420A1E, "⏳"),
 )
+
+/**
+ * Affiche à montrer pour le jeu [id] parmi [files]. Un jeu peut en avoir plusieurs, nommées <id>_1,
+ * <id>_2… : [turn] fait défiler la suivante.
+ */
+fun pickImage(files: List<String>, id: String, turn: Int): String? {
+    val own = files.filter {
+        val name = it.substringBeforeLast('.')
+        name == id || name.substringBeforeLast('_') == id
+    }.sorted()
+    return if (own.isEmpty()) null else own[turn.mod(own.size)]
+}
