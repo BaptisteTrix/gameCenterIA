@@ -1,5 +1,7 @@
 package fr.timesup.game.ui
 
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -114,11 +116,8 @@ fun RoundIntroScreen(vm: GameViewModel) {
 fun TurnReadyScreen(vm: GameViewModel) {
     val color = teamColor(vm.currentTeam)
     LightStatusBarIcons()
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(color)
-    ) {
+    Box(Modifier.fillMaxSize()) {
+        Cadran(base = color, ring = Color.White.copy(alpha = 0.08f).compositeOver(color), ticks = Color.White.copy(alpha = 0.45f))
         Column(
             Modifier
                 .fillMaxSize()
@@ -166,12 +165,15 @@ fun TurnReadyScreen(vm: GameViewModel) {
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.White,
                     contentColor = color,
-                    disabledContainerColor = Color.White.copy(alpha = 0.6f),
+                    disabledContainerColor = Color(0xFFEDEDED),
                     disabledContentColor = color.copy(alpha = 0.6f),
                 ),
+                shape = RoundedCornerShape(18.dp),
+                border = InkBorder,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(72.dp),
+                    .height(72.dp)
+                    .inkShadow(18.dp),
             ) {
                 Text("▶  Lancer le chrono", fontSize = 22.sp, fontWeight = FontWeight.Black)
             }
@@ -198,7 +200,15 @@ fun PlayingScreen(vm: GameViewModel, onQuit: () -> Unit) {
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .inkShadow(16.dp, 4.dp)
+                .background(Color.White, RoundedCornerShape(16.dp))
+                .border(InkBorder, RoundedCornerShape(16.dp))
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Box(
                 Modifier
                     .size(14.dp)
@@ -225,7 +235,13 @@ fun PlayingScreen(vm: GameViewModel, onQuit: () -> Unit) {
         }
 
         Spacer(Modifier.height(16.dp))
-        Box(contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .size(148.dp)
+                .background(Color.White, CircleShape)
+                .border(InkBorder, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
             CircularProgressIndicator(
                 progress = { vm.timeLeftMs / totalMs },
                 modifier = Modifier.size(132.dp),
@@ -243,18 +259,23 @@ fun PlayingScreen(vm: GameViewModel, onQuit: () -> Unit) {
         }
         Spacer(Modifier.height(12.dp))
         Text(
-            "✅ ${vm.turnFound.size} trouvée${if (vm.turnFound.size > 1) "s" else ""}   ·   🃏 ${vm.remainingCount} restante${if (vm.remainingCount > 1) "s" else ""}",
+            fontWeight = FontWeight.Bold,
+            text = "✅ ${vm.turnFound.size} trouvée${if (vm.turnFound.size > 1) "s" else ""}   ·   🃏 ${vm.remainingCount} restante${if (vm.remainingCount > 1) "s" else ""}",
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = Ink,
+            modifier = Modifier
+                .background(Color.White, CircleShape)
+                .padding(horizontal = 14.dp, vertical = 4.dp),
         )
         Spacer(Modifier.height(16.dp))
 
         Card(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .inkShadow(28.dp, 8.dp),
             shape = RoundedCornerShape(28.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+            border = InkBorder,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         ) {
             Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -297,18 +318,23 @@ fun PlayingScreen(vm: GameViewModel, onQuit: () -> Unit) {
                 enabled = vm.canSkip && !vm.paused,
                 modifier = Modifier
                     .weight(1f)
-                    .height(84.dp),
+                    .height(84.dp)
+                    .inkShadow(20.dp),
                 shape = RoundedCornerShape(20.dp),
+                colors = whiteButtonColors(),
+                border = InkBorder,
             ) {
                 Text("Passer", fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
             Button(
                 onClick = vm::found,
                 enabled = !vm.paused,
-                colors = ButtonDefaults.buttonColors(containerColor = FoundGreen, contentColor = Color.White),
+                colors = redButtonColors(),
+                border = InkBorder,
                 modifier = Modifier
                     .weight(1.6f)
-                    .height(84.dp),
+                    .height(84.dp)
+                    .inkShadow(20.dp),
                 shape = RoundedCornerShape(20.dp),
             ) {
                 Text("Trouvé !", fontSize = 26.sp, fontWeight = FontWeight.Black)
@@ -352,7 +378,14 @@ fun TurnSummaryScreen(vm: GameViewModel) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(12.dp))
-        LazyColumn(Modifier.weight(1f)) {
+        LazyColumn(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .background(Color.White, RoundedCornerShape(16.dp))
+                .border(InkBorder, RoundedCornerShape(16.dp))
+                .padding(horizontal = 8.dp),
+        ) {
             if (vm.turnFound.isEmpty()) {
                 item {
                     Text(
@@ -382,8 +415,11 @@ fun TurnSummaryScreen(vm: GameViewModel) {
             "+$points point${if (points > 1) "s" else ""}",
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Black,
-            color = FoundGreen,
-            modifier = Modifier.align(Alignment.CenterHorizontally),
+            color = Ink,
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .background(Color.White, CircleShape)
+                .padding(horizontal = 18.dp, vertical = 2.dp),
         )
         Spacer(Modifier.height(12.dp))
         BigButton("Valider", onClick = vm::confirmSummary, guarded = true)
@@ -500,7 +536,10 @@ fun GameEndScreen(vm: GameViewModel) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-        ) { Text("Accueil", fontSize = 18.sp) }
+            shape = RoundedCornerShape(16.dp),
+            colors = whiteButtonColors(),
+            border = InkBorder,
+        ) { Text("Accueil", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
     }
 }
 
@@ -510,6 +549,7 @@ fun Scoreboard(vm: GameViewModel, upToRound: Int, sorted: Boolean = false) {
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
+        border = InkBorder,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp)) {

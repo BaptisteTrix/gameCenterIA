@@ -1,8 +1,13 @@
 package fr.timesup.game.ui
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.shape.RoundedCornerShape
+import fr.timesup.game.R
 import android.app.Activity
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalView
@@ -79,6 +84,8 @@ fun TimesUpApp(vm: GameViewModel) {
     }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        // Pas de graduations derrière les longues listes, pour rester lisible.
+        Cadran(ticks = if (vm.screen == Screen.SETUP || vm.screen == Screen.RULES) null else Red)
         AnimatedContent(
             targetState = vm.screen,
             transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(200)) },
@@ -120,13 +127,6 @@ fun TimesUpApp(vm: GameViewModel) {
 
 @Composable
 fun HomeScreen(vm: GameViewModel) {
-    val transition = rememberInfiniteTransition(label = "hourglass")
-    val angle by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 180f,
-        animationSpec = infiniteRepeatable(tween(1400, delayMillis = 1600, easing = FastOutSlowInEasing), RepeatMode.Restart),
-        label = "angle",
-    )
     Column(
         Modifier
             .fillMaxSize()
@@ -135,22 +135,16 @@ fun HomeScreen(vm: GameViewModel) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Box(
-            Modifier
-                .size(150.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text("⏳", fontSize = 80.sp, modifier = Modifier.rotate(angle))
-        }
-        Spacer(Modifier.height(28.dp))
-        Text(
-            "TIME'S UP!",
-            style = MaterialTheme.typography.displayMedium,
-            fontWeight = FontWeight.Black,
-            color = MaterialTheme.colorScheme.primary,
+        Image(
+            painterResource(R.drawable.timesup_medal),
+            contentDescription = null,
+            modifier = Modifier
+                .size(190.dp)
+                .border(5.dp, Ink, CircleShape)
+                .clip(CircleShape),
         )
+        Spacer(Modifier.height(28.dp))
+        OutlinedTitle("TIME'S UP!")
         Spacer(Modifier.height(8.dp))
         Text(
             "Décrire, un mot, mimer :\nle jeu d'ambiance en 3 manches",
@@ -165,8 +159,12 @@ fun HomeScreen(vm: GameViewModel) {
             onClick = vm::openRules,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp),
-        ) { Text("Règles du jeu", fontSize = 18.sp) }
+                .height(56.dp)
+                .inkShadow(16.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = whiteButtonColors(),
+            border = InkBorder,
+        ) { Text("Règles du jeu", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
     }
 }
 
@@ -259,12 +257,11 @@ fun rememberTapGuard(delayMs: Long = 1000): Boolean {
 @Composable
 fun LightStatusBarIcons() {
     val view = LocalView.current
-    val darkTheme = isSystemInDarkTheme()
     DisposableEffect(view) {
         val window = (view.context as? Activity)?.window
         val controller = window?.let { WindowCompat.getInsetsController(it, view) }
         controller?.isAppearanceLightStatusBars = false
-        onDispose { controller?.isAppearanceLightStatusBars = !darkTheme }
+        onDispose { controller?.isAppearanceLightStatusBars = true }
     }
 }
 
@@ -275,16 +272,19 @@ fun BigButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     guarded: Boolean = false,
-    colors: ButtonColors = ButtonDefaults.buttonColors(),
+    colors: ButtonColors = redButtonColors(),
 ) {
     val ready = if (guarded) rememberTapGuard() else true
     Button(
         onClick = onClick,
         enabled = enabled && ready,
         colors = colors,
+        shape = RoundedCornerShape(16.dp),
+        border = InkBorder,
         modifier = modifier
             .fillMaxWidth()
-            .height(60.dp),
+            .height(60.dp)
+            .inkShadow(16.dp),
     ) {
         Text(text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
     }
