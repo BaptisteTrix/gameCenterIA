@@ -63,9 +63,10 @@ fun App(store: Store) {
     val day = screen == Screen.GAME && run { version; game?.prompt?.night == false }
     NightTheme(day) {
         Box(Modifier.fillMaxSize()) {
-            Scenery(day, hero = screen == Screen.HOME, Modifier.fillMaxSize())
+            Village(day, hero = screen == Screen.HOME)
+            Box(Modifier.safeDrawingPadding()) { WoodFrame() }
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground, LocalCards provides cards) {
-                Box(Modifier.safeDrawingPadding().padding(16.dp)) {
+                Box(Modifier.safeDrawingPadding().padding(22.dp)) {
                     BackHandler(screen != Screen.HOME) {
                         screen = when (screen) {
                             Screen.ROLES -> Screen.PLAYERS
@@ -129,13 +130,12 @@ fun App(store: Store) {
 
 @Composable
 private fun Home(canResume: Boolean, onNew: () -> Unit, onResume: () -> Unit, onRules: () -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize()) {
         Column(
-            Modifier.fillMaxWidth().align(Alignment.TopCenter).padding(top = maxHeight * 0.47f),
+            Modifier.fillMaxWidth().align(Alignment.TopCenter).padding(top = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Title("Loups-Garous", size = 42)
-            Text("Le village s'endort…", fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontSize = 18.sp)
+            HeroTitle("LOUPS-\nGAROUS")
         }
         Column(Modifier.fillMaxWidth().align(Alignment.BottomCenter), Arrangement.spacedBy(10.dp)) {
             BigButton("Nouvelle partie", onClick = onNew)

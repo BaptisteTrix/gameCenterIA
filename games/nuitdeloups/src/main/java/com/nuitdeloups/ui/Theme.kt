@@ -37,14 +37,14 @@ import com.nuitdeloups.engine.Role
 private val Parchment = Color(0xFFF2EAD3)
 
 private val nightColors = darkColorScheme(
-    primary = Color(0xFFF1D98C), onPrimary = Color(0xFF1A1206),
-    background = Color(0xFF0D1230), onBackground = Parchment,
-    surface = Color(0xFF171C40), onSurface = Parchment, surfaceContainerHigh = Color(0xFF171C40),
-    onSurfaceVariant = Color(0xFFC9C3DA), outline = Color(0xFF8D86A8), error = Color(0xFFFF8A7A),
+    primary = Color(0xFFF2C48A), onPrimary = Color(0xFF2B1208),
+    background = Color(0xFF1A0F0A), onBackground = Parchment,
+    surface = Color(0xFF2B1810), onSurface = Parchment, surfaceContainerHigh = Color(0xFF2B1810),
+    onSurfaceVariant = Color(0xFFDCC3A8), outline = Color(0xFFB5743F), error = Color(0xFFFF8A7A),
 )
 private val dayColors = nightColors.copy(
-    primary = Color(0xFFFFCB72), background = Color(0xFF3A1F2E),
-    surface = Color(0xFF3A2032), surfaceContainerHigh = Color(0xFF3A2032),
+    primary = Color(0xFFFFCB72), background = Color(0xFF3A1D10),
+    surface = Color(0xFF43210F), surfaceContainerHigh = Color(0xFF43210F),
 )
 
 @Composable
@@ -81,19 +81,19 @@ fun Panel(
 @Composable
 fun BigButton(text: String, enabled: Boolean = true, secondary: Boolean = false, onClick: () -> Unit) {
     val gold = MaterialTheme.colorScheme.primary
-    val shape = RoundedCornerShape(14.dp)
-    val fill = if (secondary) Brush.verticalGradient(listOf(Color(0xCC1C2148), Color(0xCC11152F)))
-    else Brush.verticalGradient(listOf(gold, Color(0xFFC99A45)))
+    val shape = SignShape
+    val fill = if (secondary) Brush.verticalGradient(listOf(Color(0xFF6E3320), Color(0xFF431D0F)))
+    else Brush.verticalGradient(listOf(Color(0xFFC0602F), Color(0xFF80301A)))
     Box(
         Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.45f)
             .shadow(if (secondary) 0.dp else 8.dp, shape).clip(shape).background(fill)
-            .border(BorderStroke(1.dp, if (secondary) gold.copy(alpha = 0.6f) else Color(0x66FFFFFF)), shape)
+            .border(BorderStroke(2.dp, gold), shape)
             .clickable(enabled, onClick = onClick)
-            .heightIn(min = 54.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+            .heightIn(min = 56.dp).padding(horizontal = 22.dp, vertical = 10.dp),
         Alignment.Center,
     ) {
         Text(
-            text, color = if (secondary) gold else MaterialTheme.colorScheme.onPrimary, textAlign = TextAlign.Center,
+            text, color = Parchment, textAlign = TextAlign.Center,
             fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 18.sp,
         )
     }
@@ -136,12 +136,12 @@ fun RoleCard(role: Role?, modifier: Modifier = Modifier) {
 @Composable
 private fun CardBack() {
     val gold = MaterialTheme.colorScheme.primary
-    Canvas(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1B2152), Color(0xFF080A1C))))) {
+    Canvas(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF8A3520), Color(0xFF2B1208))))) {
         val r = size.width * 0.3f
         val center = Offset(size.width / 2, size.height * 0.45f)
         drawCircle(Brush.radialGradient(listOf(Color(0x66F6E7B0), Color.Transparent), center, r * 1.8f), r * 1.8f, center)
         drawCircle(Color(0xFFEFDC9A), r, center)
-        wolf(Offset(center.x - r * 0.72f, center.y - r * 0.68f), r * 1.45f, Color(0xFF0B0E26))
+        wolf(Offset(center.x - r * 0.72f, center.y - r * 0.68f), r * 1.45f, Color(0xFF241008))
         val inset = 12.dp.toPx()
         drawRoundRect(
             gold.copy(alpha = 0.7f), Offset(inset, inset),
@@ -157,7 +157,7 @@ private fun CardFace(role: Role, modifier: Modifier) {
     val color = campColor(role.camp)
     Column(
         modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(color.copy(alpha = 0.9f), Color(0xFF12142E), Color(0xFF0A0B1C))))
+            .background(Brush.verticalGradient(listOf(color.copy(alpha = 0.9f), Color(0xFF2B1810), Color(0xFF140A06))))
             .padding(12.dp)
             .border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
             .padding(14.dp)
