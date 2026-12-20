@@ -58,6 +58,7 @@ class MainActivity : ComponentActivity() {
         val bars = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         enableEdgeToEdge(bars, bars)
         fullScreen()
+        applySplash(this, currentIcon(this))
         val prefs = getSharedPreferences("hub", MODE_PRIVATE)
         turn = prefs.getInt("turn", -1)
         playing = savedInstanceState?.getBoolean("playing") ?: false

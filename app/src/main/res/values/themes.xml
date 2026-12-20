@@ -3,4 +3,9 @@
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/icon_background</item>
     </style>
+
+    <!-- Un écran de démarrage par icône ; l'image n'est ajoutée qu'à partir d'Android 13. -->
+    <style name="Splash2" parent="AppTheme" />
+    <style name="Splash4" parent="AppTheme" />
+    <style name="Splash5" parent="AppTheme" />
 </resources>
