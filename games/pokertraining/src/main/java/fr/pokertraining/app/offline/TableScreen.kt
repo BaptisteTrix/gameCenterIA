@@ -62,9 +62,12 @@ internal fun TableScreen(vm: OfflineViewModel) {
             Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton({ leaving = true }) { Text("\u2715", color = BrassHi, fontSize = 20.sp) }
-                    Column(Modifier.weight(1f).padding(end = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         Title(tr("Main", "Hand") + " ${g.handNumber} · ${g.street.label}", 16)
                         Text("Blinds ${g.smallBlind} / ${g.bigBlind}", color = Muted, fontSize = 12.sp)
+                    }
+                    TextButton(Sounds::toggle) {
+                        Text(if (Sounds.enabled) "\uD83D\uDD0A" else "\uD83D\uDD07", fontSize = 20.sp)
                     }
                 }
                 PotAndBoard(vm, g, anchors)

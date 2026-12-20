@@ -53,6 +53,7 @@ internal fun Flights(flights: List<Flight>, anchors: Map<Int, Offset>, onDone: (
             val progress = remember { Animatable(0f) }
             LaunchedEffect(Unit) {
                 delay(flight.delay.toLong())
+                if (flight.card) Sounds.card() else Sounds.chips()
                 progress.animateTo(1f, tween(if (flight.card) 380 else 700, easing = LinearEasing))
                 onDone(flight)
             }
@@ -104,6 +105,7 @@ internal fun rememberArrival(fresh: Boolean, order: Int): Float {
     LaunchedEffect(Unit) {
         if (fresh) {
             delay(order * 160L)
+            Sounds.card()
             progress.animateTo(1f, tween(320))
         }
     }

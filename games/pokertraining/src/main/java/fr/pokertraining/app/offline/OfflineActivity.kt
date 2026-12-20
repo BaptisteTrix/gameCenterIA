@@ -46,6 +46,7 @@ class OfflineActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Lang.english = getSharedPreferences("poker", MODE_PRIVATE).getString("lang", "fr") == "en"
+        Sounds.init(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         fullScreen()
         setContent {
@@ -65,6 +66,11 @@ class OfflineActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) Sounds.release()
+        super.onDestroy()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

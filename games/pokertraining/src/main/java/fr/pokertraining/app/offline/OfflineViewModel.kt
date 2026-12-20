@@ -50,6 +50,9 @@ class OfflineViewModel(app: Application) : AndroidViewModel(app) {
     private var flightId = 0L
     private var bots: Job? = null
     private val random = Random.Default
+    /** Jetons de chacun avant la main : qui a gagné, pour la fanfare (et les statistiques). */
+    private var before = emptyList<Int>()
+    private var celebrated = 0
 
     val humans: Int get() = game?.seats?.count { it.bot == null } ?: 0
 
@@ -86,6 +89,7 @@ class OfflineViewModel(app: Application) : AndroidViewModel(app) {
         dealt = ""
         newBoardFrom = 0
         flights.clear()
+        before = g.seats.map { it.stack }
         g.startHand()
         if (!g.config.realCards) {
             // on distribue en commençant à gauche du donneur, une carte chacun puis la seconde
@@ -128,7 +132,10 @@ class OfflineViewModel(app: Application) : AndroidViewModel(app) {
 
     private inline fun step(g: Game, move: () -> Unit) {
         newBoardFrom = g.board.size
+        val i = g.actor
+        val wasAllIn = i >= 0 && g.seats[i].allIn
         move()
+        if (i >= 0 && !wasAllIn && g.seats[i].allIn) Sounds.allIn()
         flyChips(g)
     }
 
@@ -190,6 +197,14 @@ class OfflineViewModel(app: Application) : AndroidViewModel(app) {
     /** Fin de main : on garde les jetons ; un tournoi gagné ne se reprend pas. */
     private fun handOver(g: Game) {
         if (g.street != Street.DONE || g.handNumber == 0) return
+        if (celebrated != g.handNumber && before.size == g.seats.size) {
+            celebrated = g.handNumber
+            val humanWon = g.seats.indices.any { g.seats[it].bot == null && g.seats[it].stack > before[it] }
+            if (humanWon) {
+                Sounds.win()
+                Haptics.play(getApplication(), Haptics.WIN)
+            }
+        }
         if (g.winner != null) save.clear() else save.store(g, adviceAllowed)
     }
 }

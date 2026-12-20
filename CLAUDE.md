@@ -45,4 +45,4 @@ avec une autre clé, les mises à jour ne s'installent plus sans désinstaller l
 
 ## Restes possibles (non demandés)
 
-Pas de son au poker ; initiales à la place des portraits des joueurs.
+Initiales à la place des portraits des joueurs.
