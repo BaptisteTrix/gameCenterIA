@@ -1,0 +1,49 @@
+# Game Center IA : reprise de la maintenance
+
+Appli Android unique regroupant cinq jeux. Lis aussi `README.md`.
+
+## Parler avec l'utilisateur
+
+- En français, tutoiement. Il lit souvent depuis son téléphone : réponses courtes.
+- Poser les questions qui changent la conception avant de coder.
+- Pour un nouveau style : proposer plusieurs maquettes en image, attendre son choix, puis appliquer.
+  Il n'aime pas les maquettes dessinées en CSS ; il préfère des images générées par Gemini.
+  Sur le cloud, Gemini n'est pas accessible : écris-lui le prompt, il te joindra l'image.
+- Après chaque changement : pousser et vérifier que la compilation GitHub réussit.
+
+## Publier
+
+- Un envoi sur `main` lance `.github/workflows/build.yml` : tests, APK, publication dans la release
+  `latest`. Le bouton « Actualiser » de l'appli installe cette version.
+- **Un travail resté sur une autre branche n'arrive pas sur son téléphone** : propose-lui de le
+  fusionner dans `main`.
+- Compiler et tester : `bash gradlew testDebugUnitTest assembleDebug` (JDK 17, SDK Android 35).
+  Sans SDK dans l'environnement cloud, pousse et lis le résultat de la compilation GitHub.
+- Sans émulateur, dis clairement que le rendu à l'écran n'a pas été vérifié.
+
+## Signature (ne pas casser)
+
+La clé est dans le secret GitHub `KEYSTORE_BASE64`, jamais dans le dépôt. Ne la remplace pas :
+avec une autre clé, les mises à jour ne s'installent plus sans désinstaller l'appli.
+
+## Où est quoi
+
+| Dossier | Contenu |
+|---|---|
+| `app/` | Accueil (Compose) : `Games.kt` liste les jeux, `Icons.kt` les trois icônes au choix, `Decor.kt` le décor. Affiches dans `assets/images/` |
+| `games/pokertraining/` | En ligne : WebView du site (`MainActivity.java`, réglages dans son `gradle.properties`). Hors ligne : `offline/` (moteur `Game.kt`, `Bot.kt`, table `TableScreen.kt`, `Animations.kt`, langues `Lang.kt`) |
+| `games/complice/`, `games/undercover/` | WebView : `assets/<jeu>/index.html` |
+| `games/nuitdeloups/` | « Loups-Garous », Compose, cartes dans `assets/loups_cartes/` |
+| `games/timesup/` | Compose, thème « Le cadran » |
+
+## À respecter
+
+- Les jeux s'ouvrent dans l'appli, jamais comme des applis séparées.
+- Poker : tout nouveau texte hors ligne passe par `tr("français", "english")`.
+- Clavier : le fond ne doit pas bouger quand il s'ouvre (voir `keepBackdrop` dans Undercover et Le Complice).
+- Loups-Garous : dessins originaux seulement (dépôt public), pas de bouton d'importation de cartes.
+
+## Restes possibles (non demandés)
+
+Time's Up et PokerTraining gardent les barres système ; une partie de poker quittée n'est pas
+sauvegardée ; pas de son au poker ; initiales à la place des portraits des joueurs.
