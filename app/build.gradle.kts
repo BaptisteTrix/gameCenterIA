@@ -39,33 +39,63 @@ android {
 }
 
 /**
- * Écran « Quoi de neuf » : les derniers messages de commit, avec leur date, rangés dans les assets
- * (changelog.txt, une ligne « horodatage|message » par envoi).
+ * « Quoi de neuf » et notes de version : les derniers messages de commit, rangés dans les assets
+ * (changelog.txt, une ligne « horodatage|version|message »). Sur GitHub, RUNS_FILE liste les
+ * compilations déjà publiées (« numéro sha ») : chaque commit est rattaché à la version qui l'a apporté.
+ * En local, la version reste vide.
  */
 abstract class Changelog : DefaultTask() {
     @get:OutputDirectory abstract val outputDir: DirectoryProperty
     @get:Internal abstract val repo: DirectoryProperty
+    @get:Internal abstract val runsFile: Property<String>
+    @get:Internal abstract val current: Property<String>
     @get:Inject abstract val exec: ExecOperations
 
-    @TaskAction
-    fun write() {
+    private fun log(vararg args: String): List<String> {
         val out = ByteArrayOutputStream()
         runCatching {
             exec.exec {
                 workingDir = repo.get().asFile
-                commandLine("git", "log", "-60", "--format=%ct|%s")
+                commandLine(listOf("git", "log", "--format=%ct|%s") + args)
                 standardOutput = out
+                errorOutput = ByteArrayOutputStream()
                 isIgnoreExitValue = true
             }
         }
+        return out.toString(Charsets.UTF_8).lines().filter { it.contains('|') }
+    }
+
+    @TaskAction
+    fun write() {
+        val number = current.getOrElse("").toIntOrNull()
+        val published = runsFile.getOrElse("").takeIf { it.isNotEmpty() }?.let { File(it) }?.takeIf { it.exists() }
+            ?.readLines()?.mapNotNull { line ->
+                val parts = line.trim().split(' ')
+                parts.getOrNull(0)?.toIntOrNull()?.let { it to parts.getOrElse(1) { "" } }
+            }.orEmpty()
+        val lines = mutableListOf<String>()
+        if (number != null) {
+            // de la plus récente à la plus ancienne : cette compilation, puis celles déjà publiées
+            val versions = listOf(number to "HEAD") + published.filter { it.first < number && it.second.isNotEmpty() }
+            for (k in versions.indices) {
+                val (version, sha) = versions[k]
+                val range = versions.getOrNull(k + 1)?.let { arrayOf("${it.second}..$sha") } ?: arrayOf("-1", sha)
+                log(*range).forEach { lines += "${it.substringBefore('|')}|$version|${it.substringAfter('|')}" }
+                if (lines.size >= 60) break
+            }
+        } else {
+            log("-60").forEach { lines += "${it.substringBefore('|')}||${it.substringAfter('|')}" }
+        }
         val file = outputDir.get().file("changelog.txt").asFile
         file.parentFile.mkdirs()
-        file.writeText(out.toString(Charsets.UTF_8))
+        file.writeText(lines.joinToString("\n"))
     }
 }
 
 val changelog = tasks.register<Changelog>("changelog") {
     repo.set(rootProject.layout.projectDirectory)
+    runsFile.set(System.getenv("RUNS_FILE") ?: "")
+    current.set(System.getenv("BUILD_NUMBER") ?: "")
     outputs.upToDateWhen { false }
 }
 

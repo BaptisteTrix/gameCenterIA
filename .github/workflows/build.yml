@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   apk:
@@ -28,6 +29,13 @@ jobs:
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
             echo "KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
           fi
+      - name: Versions déjà publiées (pour les notes de version)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run list --workflow build.yml --branch main --status success --limit 6 \
+            --json number,headSha --jq '.[] | "\(.number) \(.headSha)"' > "$RUNNER_TEMP/runs.txt" || true
+          echo "RUNS_FILE=$RUNNER_TEMP/runs.txt" >> "$GITHUB_ENV"
       - name: Tests et compilation
         env:
           BUILD_NUMBER: ${{ github.run_number }}

@@ -3,15 +3,28 @@ package fr.baptiste.gamecenter
 const val SELF_APK_URL = "$RELEASE/GameCenterIA.apk"
 const val VERSIONS_URL = "$RELEASE/versions.txt"
 
-/** Un envoi sur GitHub : sa date (secondes) et son message. */
-data class Change(val time: Long, val text: String)
+/** Un envoi sur GitHub : sa date (secondes), son message et la version qui l'a publié (null en local). */
+data class Change(val time: Long, val text: String, val version: Int? = null)
 
-/** Lit changelog.txt ; les notes de maintenance (CLAUDE.md, README) ne regardent pas le joueur. */
+/** Lit changelog.txt (« horodatage|version|message ») ; les notes de maintenance ne regardent pas le joueur. */
 fun parseChangelog(text: String): List<Change> = text.lines().mapNotNull { line ->
-    val time = line.substringBefore('|').toLongOrNull() ?: return@mapNotNull null
-    val message = line.substringAfter('|').trim()
-    if (message.isEmpty() || "CLAUDE.md" in message || "README" in message) null else Change(time, message)
+    val parts = line.split('|', limit = 3)
+    if (parts.size < 3) return@mapNotNull null
+    val time = parts[0].toLongOrNull() ?: return@mapNotNull null
+    val message = parts[2].trim()
+    if (message.isEmpty() || "CLAUDE.md" in message || "README" in message) null
+    else Change(time, message, parts[1].toIntOrNull())
 }
+
+/** Une version publiée et ce qu'elle apporte. */
+data class PatchNote(val version: Int?, val time: Long, val changes: List<String>)
+
+/** Les [count] dernières versions, de la plus récente à la plus ancienne. */
+fun patchNotes(changes: List<Change>, count: Int = 3): List<PatchNote> =
+    changes.groupBy { it.version }.entries
+        .map { (version, list) -> PatchNote(version, list.maxOf { it.time }, list.map { it.text }) }
+        .sortedByDescending { it.time }
+        .take(count)
 
 /**
  * Nouveautés à montrer depuis la version vue la dernière fois ([seen], 0 : jamais).

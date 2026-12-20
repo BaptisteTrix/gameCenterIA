@@ -112,7 +112,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun loadNews() {
-        val text = runCatching { assets.open("changelog.txt").bufferedReader().use { it.readText() } }.getOrDefault("")
+        val text = readChangelog(this)
         val head = text.lineSequence().firstOrNull()?.substringBefore('|')?.toLongOrNull() ?: return
         val prefs = getSharedPreferences("hub", MODE_PRIVATE)
         news = newChanges(parseChangelog(text), head, prefs.getLong("seenBuild", 0))
@@ -194,6 +194,8 @@ private fun Home(
     val context = LocalContext.current
     var icon by remember { mutableStateOf(currentIcon(context)) }
     var picking by remember { mutableStateOf(false) }
+    var notes by remember { mutableStateOf<List<PatchNote>?>(null) }
+    notes?.let { PatchNotesDialog(it) { notes = null } }
     if (picking) {
         IconDialog(icon, onDismiss = { picking = false }) {
             chooseIcon(context, it)
@@ -220,7 +222,7 @@ private fun Home(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Header(download, checking, icon, onRefresh) { picking = true }
+                Header(download, checking, icon, onRefresh, onNotes = { notes = patchNotes(parseChangelog(readChangelog(context))) }) { picking = true }
             }
             items(GAMES, key = { it.id }) { game ->
                 GameCard(game, if (game.id == "undercover") look - 1 else turn, recent = game.id == last) { onOpen(game) }
@@ -230,7 +232,7 @@ private fun Home(
 }
 
 @Composable
-private fun Header(download: Float?, checking: Boolean, icon: AppIcon, onRefresh: () -> Unit, onIcon: () -> Unit) {
+private fun Header(download: Float?, checking: Boolean, icon: AppIcon, onRefresh: () -> Unit, onNotes: () -> Unit, onIcon: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         // Le médaillon reprend l'icône choisie : son dessin occupe les deux tiers de l'image.
         Image(
@@ -275,8 +277,13 @@ private fun Header(download: Float?, checking: Boolean, icon: AppIcon, onRefresh
                 fontFamily = FontFamily.Serif,
             )
         }
-        TextButton(onClick = onIcon) {
-            Text("Changer l'icône", color = LightGold, fontFamily = FontFamily.Serif)
+        Row {
+            TextButton(onClick = onIcon) {
+                Text("Changer l'icône", color = LightGold, fontFamily = FontFamily.Serif)
+            }
+            TextButton(onClick = onNotes) {
+                Text("Notes de version", color = LightGold, fontFamily = FontFamily.Serif)
+            }
         }
     }
 }
@@ -308,6 +315,41 @@ private fun IconDialog(current: AppIcon, onDismiss: () -> Unit, onChoose: (AppIc
             }
                 // Android ferme une appli dont on change l'icône : mieux vaut le dire avant.
                 Text("L'appli se fermera. Rouvre-la depuis ton téléphone.", color = Gold, fontSize = 13.sp, modifier = Modifier.padding(top = 16.dp))
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Fermer", color = LightGold) } },
+    )
+}
+
+private fun readChangelog(context: Context): String =
+    runCatching { context.assets.open("changelog.txt").bufferedReader().use { it.readText() } }.getOrDefault("")
+
+/** Les trois dernières versions publiées, avec leur date. */
+@Composable
+private fun PatchNotesDialog(notes: List<PatchNote>, onDismiss: () -> Unit) {
+    val format = remember { java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale.FRENCH) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = DeepGreen,
+        title = { Text("Notes de version", color = LightGold, fontFamily = FontFamily.Serif) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                if (notes.isEmpty()) Text("Aucune note pour l'instant.", color = Cream)
+                notes.forEach { note ->
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            (note.version?.let { "Version 1.$it" } ?: "Dernières nouveautés") +
+                                " · " + format.format(java.util.Date(note.time * 1000)),
+                            color = Gold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                        )
+                        note.changes.forEach { change ->
+                            Row {
+                                Text("✦", color = Gold, modifier = Modifier.padding(end = 8.dp))
+                                Text(change, color = Cream, fontSize = 15.sp)
+                            }
+                        }
+                    }
+                }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Fermer", color = LightGold) } },
