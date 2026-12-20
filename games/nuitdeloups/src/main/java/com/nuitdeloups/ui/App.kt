@@ -358,6 +358,8 @@ private fun GameScreen(
     onFinish: () -> Unit,
 ) {
     val prompt = remember(game, version) { game.prompt }
+    val context = LocalContext.current
+    LaunchedEffect(game, version) { Buzz.pattern(prompt)?.let { Buzz.play(context, it) } }
     val selected = remember(game, version) { mutableStateListOf<Int>() }
     var showBoard by remember { mutableStateOf(false) }
     val speak = rememberSpeaker()

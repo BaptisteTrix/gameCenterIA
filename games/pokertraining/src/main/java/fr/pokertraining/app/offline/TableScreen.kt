@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +47,14 @@ internal fun TableScreen(vm: OfflineViewModel) {
     val g = vm.game ?: return
     // en dehors de key(version) : les positions et les vols durent d'un coup à l'autre
     val anchors = remember { mutableMapOf<Int, Offset>() }
+    // le téléphone vibre quand la parole arrive à un joueur (pas à un bot)
+    val context = LocalContext.current
+    var lastActor by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(version) {
+        val actor = g.actor
+        if (actor >= 0 && actor != lastActor && g.seats[actor].bot == null) Haptics.play(context, Haptics.TURN)
+        lastActor = actor
+    }
 
     Box(Modifier.fillMaxSize()) {
         Backdrop()

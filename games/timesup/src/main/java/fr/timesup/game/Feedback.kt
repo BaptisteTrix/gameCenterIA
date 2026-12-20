@@ -35,7 +35,11 @@ class Feedback(context: Context, private val soundEnabled: () -> Boolean) {
         null
     }
 
-    fun tick() = play(ToneGenerator.TONE_PROP_BEEP, 100)
+    /** Cinq dernières secondes : un bip et une petite secousse, pour qui ne regarde pas le chrono. */
+    fun tick() {
+        play(ToneGenerator.TONE_PROP_BEEP, 100)
+        vibrate(longArrayOf(0, 40))
+    }
 
     fun found() {
         playChime()
