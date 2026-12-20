@@ -74,6 +74,7 @@ androidComponents {
 }
 
 dependencies {
+    implementation(project(":games:shared"))
     implementation(project(":games:undercover"))
     implementation(project(":games:complice"))
     implementation(project(":games:timesup"))

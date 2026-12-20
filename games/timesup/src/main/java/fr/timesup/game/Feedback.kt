@@ -15,7 +15,10 @@ import kotlin.math.exp
 import kotlin.math.sin
 
 /** Bips et vibrations du chrono. */
-class Feedback(context: Context, private val soundEnabled: () -> Boolean) {
+class Feedback(private val context: Context, private val gameSound: () -> Boolean) {
+    /** Son du jeu, et réglage commun à tous les jeux (panneau du bord droit). */
+    private fun soundEnabled() = gameSound() && fr.gamecenter.reglages.Reglages.son(context)
+
     private val tone: ToneGenerator? = try {
         ToneGenerator(AudioManager.STREAM_MUSIC, 90)
     } catch (e: RuntimeException) {
@@ -101,6 +104,8 @@ class Feedback(context: Context, private val soundEnabled: () -> Boolean) {
     }
 
     private fun vibrate(pattern: LongArray) {
-        if (vibrator?.hasVibrator() == true) vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1))
+        if (fr.gamecenter.reglages.Reglages.vibration(context) && vibrator?.hasVibrator() == true) {
+            vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1))
+        }
     }
 }

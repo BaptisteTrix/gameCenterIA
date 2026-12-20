@@ -326,7 +326,7 @@ private fun rememberSpeaker(): (String) -> Unit {
     val tts = remember { TextToSpeech(context) { ready = it == TextToSpeech.SUCCESS } }
     DisposableEffect(Unit) { onDispose { tts.shutdown() } }
     return { text ->
-        if (ready) {
+        if (ready && fr.gamecenter.reglages.Reglages.son(context)) {
             tts.language = Locale.FRENCH
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "narration")
         }

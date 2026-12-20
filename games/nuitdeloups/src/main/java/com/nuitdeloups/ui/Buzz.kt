@@ -18,13 +18,5 @@ object Buzz {
         else -> null
     }
 
-    fun play(context: Context, pattern: LongArray) {
-        val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            context.getSystemService(VibratorManager::class.java)?.defaultVibrator
-        } else {
-            @Suppress("DEPRECATION")
-            context.getSystemService(Vibrator::class.java)
-        }
-        if (vibrator?.hasVibrator() == true) vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1))
-    }
+    fun play(context: Context, pattern: LongArray) = fr.gamecenter.reglages.Reglages.vibrate(context, pattern)
 }

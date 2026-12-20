@@ -87,6 +87,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        fr.gamecenter.reglages.EdgePanel.attach(this)
     }
 
     override fun onResume() {

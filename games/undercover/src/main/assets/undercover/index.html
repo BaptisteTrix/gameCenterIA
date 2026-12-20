@@ -450,7 +450,9 @@ function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function norm(s) { return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
 function pairKey(p) { return [norm(p[0]), norm(p[1])].sort().join("|"); }
-function vibrate(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
+function vibrate(ms) {
+  try { if (window.Reglages && !Reglages.vibration()) return; navigator.vibrate && navigator.vibrate(ms); } catch (e) {}
+}
 let toastTimer;
 function toast(msg) {
   const t = document.getElementById("toast");

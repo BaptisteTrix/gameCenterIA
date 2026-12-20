@@ -97,6 +97,7 @@ public class MainActivity extends Activity {
 
         applyInsets();
         fullScreen();
+        fr.gamecenter.reglages.EdgePanel.attach(this);
         fbHint.setText(FeedbackSender.hasEndpoint() ? R.string.offline_hint_direct : R.string.offline_hint_mail);
 
         findViewById(R.id.setupSave).setOnClickListener(v -> saveServer());

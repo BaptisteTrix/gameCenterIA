@@ -67,6 +67,7 @@ class OfflineActivity : ComponentActivity() {
                 }
             }
         }
+        fr.gamecenter.reglages.EdgePanel.attach(this)
     }
 
     override fun onDestroy() {

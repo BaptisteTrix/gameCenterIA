@@ -29,6 +29,7 @@ class MainActivity : ComponentActivity() {
                 TimesUpApp(vm)
             }
         }
+        fr.gamecenter.reglages.EdgePanel.attach(this)
     }
 
     // Le clavier ou une autre fenêtre peuvent faire revenir les barres : on les masque de nouveau.

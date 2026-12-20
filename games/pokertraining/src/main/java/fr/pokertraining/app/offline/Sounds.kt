@@ -10,27 +10,31 @@ import androidx.compose.runtime.setValue
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
+import fr.gamecenter.reglages.Reglages
 import kotlin.random.Random
 
 /**
  * Bruitages de la table, fabriqués à la volée (aucun fichier son) : jetons, carte distribuée,
- * tapis, pot gagné. Le bouton 🔊 de la table les coupe ; le réglage est gardé.
+ * tapis, pot gagné. Le bouton 🔊 de la table les coupe, pour tous les jeux.
  */
 object Sounds {
     private const val RATE = 22050
-    private var prefs: android.content.SharedPreferences? = null
+    private var app: Context? = null
+    private val refresh: () -> Unit = { app?.let { enabled = Reglages.son(it) } }
     private val tracks = mutableMapOf<String, AudioTrack>()
 
     var enabled by mutableStateOf(true); private set
 
+    /** Le son suit le réglage commun à tous les jeux (bouton 🔊 ou panneau du bord droit). */
     fun init(context: Context) {
-        prefs = context.getSharedPreferences("poker", Context.MODE_PRIVATE)
-        enabled = prefs?.getBoolean("sound", true) ?: true
+        app = context.applicationContext
+        Reglages.unlisten(refresh)
+        Reglages.listen(refresh)
+        refresh()
     }
 
     fun toggle() {
-        enabled = !enabled
-        prefs?.edit()?.putBoolean("sound", enabled)?.apply()
+        app?.let { Reglages.setSon(it, !enabled) }
     }
 
     fun chips() = play("chips") { clinks(3, 0.045) }

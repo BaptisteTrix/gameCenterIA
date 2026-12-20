@@ -49,6 +49,7 @@ public class MainActivity extends Activity {
             }
         });
         web.addJavascriptInterface(new Bridge(), "Android");
+        web.addJavascriptInterface(new fr.gamecenter.reglages.Reglages.Js(this), "Reglages");
         // Le fond monte jusqu'au bord ; le contenu seul descend sous la caméra. La fenêtre n'étant
         // plus réduite par Android, on réserve nous-mêmes la place du clavier.
         FrameLayout root = new FrameLayout(this);
@@ -72,6 +73,7 @@ public class MainActivity extends Activity {
         }
         setContentView(root);
         fullScreen();
+        fr.gamecenter.reglages.EdgePanel.attach(this);
 
         if (state != null) web.restoreState(state);
         else web.loadUrl("file:///android_asset/complice/index.html");
@@ -138,6 +140,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface
         public void vibrate(int ms) {
+            if (!fr.gamecenter.reglages.Reglages.vibration(MainActivity.this)) return;
             Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
             if (v == null || !v.hasVibrator()) return;
             if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));

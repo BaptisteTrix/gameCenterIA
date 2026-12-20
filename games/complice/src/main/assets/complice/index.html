@@ -342,6 +342,7 @@ const topbar = t => `<div class="top"><button class="icon" onclick="askQuit()">â
 /* ---------- Sons & vibrations ---------- */
 let AC = null;
 function tone(f, d, type = 'sine', vol = .18, delay = 0) {
+  try { if (window.Reglages && !Reglages.son()) return; } catch (e) {}
   if (!S.settings.sound) return;
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();

@@ -111,6 +111,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
         web.addJavascriptInterface(new Store(getApplicationContext()), "AndroidStore");
+        web.addJavascriptInterface(new fr.gamecenter.reglages.Reglages.Js(this), "Reglages");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
@@ -141,6 +142,7 @@ public class MainActivity extends Activity {
         }
         setContentView(root);
         fullScreen();
+        fr.gamecenter.reglages.EdgePanel.attach(this);
     }
 
     @Override

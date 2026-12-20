@@ -28,6 +28,7 @@ class MainActivity : ComponentActivity() {
         fullScreen()
         val store = Store(this)
         setContent { App(store) }
+        fr.gamecenter.reglages.EdgePanel.attach(this)
     }
 
     // Le clavier ou une autre fenêtre peuvent faire revenir les barres : on les masque de nouveau.
