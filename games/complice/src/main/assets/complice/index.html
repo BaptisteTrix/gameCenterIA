@@ -192,7 +192,8 @@ p{margin:0}
 /* ---------- Thème « Dossier confidentiel » ---------- */
 :root{--muted:#4a3520;--paper:#f4ead2;--brown:#2a1c10;--stamp:#b02a26;--shadow:5px 6px 0 rgba(60,35,10,.35)}
 html,body{background:#b98f5a}
-body{background:repeating-linear-gradient(7deg,rgba(90,55,20,.07) 0 2px,transparent 2px 6px),radial-gradient(circle at 50% 30%,#d6b27c,#a57c48) fixed;color:var(--brown)}
+body{background:transparent;color:var(--brown)}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--screen,100vh);z-index:-1;background:repeating-linear-gradient(7deg,rgba(90,55,20,.07) 0 2px,transparent 2px 6px),radial-gradient(circle at 50% 30%,#d6b27c,#a57c48)}
 h2,h3,.logo,.top-t,.btn,.tagline,.role-t,.c-title{font-family:"Courier New",Courier,monospace}
 
 .hero{background:var(--paper);padding:18px 14px;border-radius:4px;box-shadow:var(--shadow);position:relative;transform:rotate(1.2deg)}
@@ -789,6 +790,15 @@ function finalScreen() {
 }
 
 home();
+// Le clavier réduit la page : le décor garde sa hauteur plein écran au lieu de se recadrer.
+let screenWidth = 0, screenHeight = 0;
+function keepBackdrop() {
+  if (window.innerWidth !== screenWidth) { screenWidth = window.innerWidth; screenHeight = 0; }
+  screenHeight = Math.max(screenHeight, window.innerHeight);
+  document.documentElement.style.setProperty("--screen", screenHeight + "px");
+}
+window.addEventListener("resize", keepBackdrop);
+keepBackdrop();
 </script>
 </body>
 </html>

@@ -38,7 +38,8 @@ body {
 body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto 0;
+  height: var(--screen, 100vh);
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(120% 80% at 50% 0%, var(--felt-2) 0%, var(--felt) 70%);
@@ -1139,6 +1140,15 @@ window.appBack = function () {
 };
 
 // Ne jamais rouvrir l'appli sur un mot affiché
+// Le clavier réduit la page : le décor garde sa hauteur plein écran au lieu de se recadrer.
+let screenWidth = 0, screenHeight = 0;
+function keepBackdrop() {
+  if (window.innerWidth !== screenWidth) { screenWidth = window.innerWidth; screenHeight = 0; }
+  screenHeight = Math.max(screenHeight, window.innerHeight);
+  document.documentElement.style.setProperty("--screen", screenHeight + "px");
+}
+window.addEventListener("resize", keepBackdrop);
+keepBackdrop();
 // On ouvre toujours sur la page de garde : une partie en cours se reprend d'un bouton.
 S.screen = "cover";
 applyTheme();
