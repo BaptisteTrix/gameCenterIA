@@ -166,6 +166,16 @@ private fun Home(
     onRefresh: () -> Unit,
     onOpen: (Game) -> Unit,
 ) {
+    val context = LocalContext.current
+    var icon by remember { mutableStateOf(currentIcon(context)) }
+    var picking by remember { mutableStateOf(false) }
+    if (picking) {
+        IconDialog(icon, onDismiss = { picking = false }) {
+            chooseIcon(context, it)
+            icon = it
+            picking = false
+        }
+    }
     Background()
     // Le cadre va d'un bord à l'autre ; seul le contenu évite la caméra.
     Frame()
@@ -185,7 +195,7 @@ private fun Home(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Header(download, checking, onRefresh)
+                Header(download, checking, icon, onRefresh) { picking = true }
             }
             items(GAMES, key = { it.id }) { game ->
                 GameCard(game, if (game.id == "undercover") look - 1 else turn) { onOpen(game) }
@@ -195,13 +205,14 @@ private fun Home(
 }
 
 @Composable
-private fun Header(download: Float?, checking: Boolean, onRefresh: () -> Unit) {
+private fun Header(download: Float?, checking: Boolean, icon: AppIcon, onRefresh: () -> Unit, onIcon: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        // Le médaillon de l'icône : son dessin occupe les deux tiers de l'image.
+        // Le médaillon reprend l'icône choisie : son dessin occupe les deux tiers de l'image.
         Image(
-            painterResource(R.drawable.ic_launcher_foreground),
-            contentDescription = null,
+            painterResource(icon.picture),
+            contentDescription = "Changer l'icône de l'appli",
             modifier = Modifier
+                .clickable(onClick = onIcon)
                 .size(132.dp)
                 .border(3.dp, GoldBrush, CircleShape)
                 .padding(3.dp)
@@ -239,7 +250,43 @@ private fun Header(download: Float?, checking: Boolean, onRefresh: () -> Unit) {
                 fontFamily = FontFamily.Serif,
             )
         }
+        TextButton(onClick = onIcon) {
+            Text("Changer l'icône", color = LightGold, fontFamily = FontFamily.Serif)
+        }
     }
+}
+
+@Composable
+private fun IconDialog(current: AppIcon, onDismiss: () -> Unit, onChoose: (AppIcon) -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = DeepGreen,
+        title = { Text("Icône de l'appli", color = LightGold, fontFamily = FontFamily.Serif) },
+        text = {
+            Column {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                ICONS.forEach { icon ->
+                    Column(Modifier.clickable { onChoose(icon) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Image(
+                            painterResource(icon.picture),
+                            contentDescription = icon.label,
+                            modifier = Modifier
+                                .size(76.dp)
+                                .border(if (icon == current) 4.dp else 1.dp, if (icon == current) Ruby else Gold, CircleShape)
+                                .padding(4.dp)
+                                .clip(CircleShape)
+                                .graphicsLayer(scaleX = 1.5f, scaleY = 1.5f),
+                        )
+                        Text(icon.label, color = Cream, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+                    }
+                }
+            }
+                // Android ferme une appli dont on change l'icône : mieux vaut le dire avant.
+                Text("L'appli se fermera. Rouvre-la depuis ton téléphone.", color = Gold, fontSize = 13.sp, modifier = Modifier.padding(top = 16.dp))
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Fermer", color = LightGold) } },
+    )
 }
 
 private fun loadImage(context: Context, id: String, turn: Int): ImageBitmap? {
