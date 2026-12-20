@@ -444,14 +444,27 @@ function rules() {
     <button class="btn" onclick="setup()">🎲 Jouer</button>`);
 }
 
+/* ---------- Prénoms communs aux jeux du Game Center ---------- */
+function roster() {
+  try { return window.Android && window.Android.roster ? window.Android.roster().split("\n").map(x => x.trim()).filter(Boolean) : []; }
+  catch (e) { return []; }
+}
+function saveRoster(names) {
+  try { if (window.Android && window.Android.setRoster) window.Android.setRoster(names.map(x => x.trim()).filter(Boolean).join("\n")); } catch (e) {}
+}
+function rosterPreview(names) { return names.slice(0, 4).join(", ") + (names.length > 4 ? "…" : ""); }
+function useRoster() { const r = roster().slice(0, 15); if (r.length) { S.players = r; save(); setup(); } }
+
 function setup() {
   const p = S.players, st = S.settings, missing = 4 - p.length;
+  const usual = roster(), offer = usual.length && usual.join("\n") !== p.join("\n");
   render('setup', `
     <div class="top"><button class="icon" onclick="home()">←</button><div class="top-t">Préparation</div><div></div></div>
     <div class="panel">
       <h3>👨‍👩‍👧‍👦 Joueurs <span class="count">${p.length}</span></h3>
       <div class="add"><input id="pname" maxlength="14" placeholder="Prénom du joueur" enterkeyhint="done" autocomplete="off"><button class="btn" onclick="addPlayer()">+</button></div>
       <div class="chips">${p.map((n, i) => `<span class="pchip" style="--c:${color(i)}">${esc(n)}<b onclick="delPlayer(${i})">✕</b></span>`).join('') || '<p class="muted">Ajoutez au moins 4 joueurs.</p>'}</div>
+      ${offer ? `<button class="btn ghost" style="width:100%;margin-top:10px" onclick="useRoster()">👥 Joueurs habituels : ${esc(rosterPreview(usual))}</button>` : ''}
     </div>
     <div class="panel">
       <h3>⏱️ Durée de l'enquête</h3>
@@ -480,6 +493,7 @@ function toggleCat(k) { const c = S.settings.cats; c.includes(k) ? c.splice(c.in
 
 /* ---------- Manche ---------- */
 function startGame() {
+  saveRoster(S.players);
   S.scores = {}; S.players.forEach(n => S.scores[n] = 0);
   S.round = 0; S.masterPtr = null;
   newRound();

@@ -26,6 +26,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nuitdeloups.Roster
 import com.nuitdeloups.Store
 import com.nuitdeloups.engine.*
 import java.util.Locale
@@ -83,6 +84,7 @@ fun App(store: Store) {
                         Screen.RULES -> Rules { screen = Screen.HOME }
                         Screen.PLAYERS -> Players(names) {
                             store.saveNames(names)
+                            Roster.save(context, names)
                             roles.clear(); roles.putAll(Setups.suggest(names.size))
                             screen = Screen.ROLES
                         }
@@ -191,6 +193,11 @@ private fun Players(names: MutableList<String>, onNext: () -> Unit) {
     Column(Modifier.fillMaxSize().imePadding(), Arrangement.spacedBy(10.dp)) {
         Title("Les villageois (${names.size})")
         Text("Ajoutez-les dans l'ordre autour de la table, en tournant vers la gauche.")
+        val context = LocalContext.current
+        val roster = remember { Roster.load(context) }
+        if (roster.isNotEmpty() && roster != names.toList()) TextButton({ names.clear(); names.addAll(roster) }) {
+            Text("\uD83D\uDC65 Joueurs habituels : ${Roster.preview(roster)}")
+        }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 input, { input = it.take(20) }, Modifier.weight(1f), label = { Text("Prénom") }, singleLine = true,

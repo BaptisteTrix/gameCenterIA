@@ -124,6 +124,18 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        /** Prénoms communs à tous les jeux du Game Center, un par ligne. */
+        @JavascriptInterface
+        public String roster() {
+            return MainActivity.this.getSharedPreferences("joueurs_communs", MODE_PRIVATE).getString("names", "");
+        }
+
+        @JavascriptInterface
+        public void setRoster(String names) {
+            int count = 0;
+            for (String n : names.split("\n")) if (!n.trim().isEmpty()) count++;
+            if (count >= 2) MainActivity.this.getSharedPreferences("joueurs_communs", MODE_PRIVATE).edit().putString("names", names.trim()).apply();
+        }
         @JavascriptInterface
         public void vibrate(int ms) {
             Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);

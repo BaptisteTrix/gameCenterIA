@@ -20,6 +20,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -130,6 +131,8 @@ private fun Hint(text: String) = Text(text, color = Muted, fontSize = 13.sp)
 @Composable
 private fun SetupScreen(vm: OfflineViewModel, onBack: () -> Unit) {
     val humans = vm.realCards || vm.entries.any { it.level == null }
+    var showStats by remember { mutableStateOf(false) }
+    if (showStats) StatsDialog(vm) { showStats = false }
     Column(Modifier.fillMaxSize()) {
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
@@ -148,6 +151,15 @@ private fun SetupScreen(vm: OfflineViewModel, onBack: () -> Unit) {
                         Brassy(tr("Reprendre", "Resume"), Modifier.weight(1f)) { vm.resume() }
                         Ghost(tr("Abandonner", "Discard"), Modifier.weight(1f)) { vm.forget() }
                     }
+                }
+            }
+            if (vm.records.isNotEmpty()) Block {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Title(tr("Statistiques", "Statistics"), 18)
+                        Hint(tr("${vm.records.size} joueur(s) suivis", "${vm.records.size} player(s) tracked"))
+                    }
+                    Ghost(tr("Voir", "Show"), Modifier.width(96.dp)) { showStats = true }
                 }
             }
             Block {
@@ -172,6 +184,12 @@ private fun SetupScreen(vm: OfflineViewModel, onBack: () -> Unit) {
             }
             Block {
                 Title(tr("La table (${vm.entries.size})", "Table (${vm.entries.size})"), 18)
+                val context = LocalContext.current
+                val roster = remember { Roster.load(context) }
+                val people = vm.entries.filter { vm.realCards || it.level == null }.map { it.name.trim() }
+                if (roster.isNotEmpty() && roster != people) TextButton({ vm.useRoster(roster) }) {
+                    Text(tr("\uD83D\uDC65 Joueurs habituels : ", "\uD83D\uDC65 Usual players: ") + Roster.preview(roster), color = BrassHi)
+                }
                 vm.entries.forEachIndexed { i, entry ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         OutlinedTextField(
@@ -209,4 +227,42 @@ private fun SetupScreen(vm: OfflineViewModel, onBack: () -> Unit) {
             Modifier.fillMaxWidth().padding(16.dp), enabled = humans,
         ) { vm.start() }
     }
+}
+
+/** Tableau des joueurs, du meilleur bilan au moins bon. */
+@Composable
+private fun StatsDialog(vm: OfflineViewModel, onClose: () -> Unit) {
+    var confirm by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Title(tr("Statistiques", "Statistics"), 20) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                vm.records.entries.sortedByDescending { it.value.net }.forEach { (name, r) ->
+                    Column {
+                        Text(name, color = BrassHi, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, fontSize = 17.sp)
+                        Text(
+                            tr("${r.hands} mains · ${r.rate} % gagnées", "${r.hands} hands · ${r.rate}% won"),
+                            color = Ink, fontSize = 14.sp,
+                        )
+                        Text(
+                            tr("Plus gros pot : ${r.bestPot} · Bilan : ", "Biggest pot: ${r.bestPot} · Balance: ") +
+                                (if (r.net > 0) "+" else "") + r.net,
+                            color = if (r.net >= 0) Ink else Danger, fontSize = 14.sp,
+                        )
+                        if (r.tournaments > 0) Text(
+                            tr("\uD83C\uDFC6 ${r.tournaments} tournoi(s) gagné(s)", "\uD83C\uDFC6 ${r.tournaments} tournament(s) won"),
+                            color = BrassHi, fontSize = 14.sp,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClose) { Text(tr("Fermer", "Close")) } },
+        dismissButton = {
+            TextButton({ if (confirm) { vm.clearStats(); onClose() } else confirm = true }) {
+                Text(if (confirm) tr("Confirmer l'effacement", "Confirm reset") else tr("Tout effacer", "Reset all"), color = Danger)
+            }
+        },
+    )
 }

@@ -37,6 +37,20 @@ public class MainActivity extends Activity {
             this.prefs = ctx.getSharedPreferences("undercover", MODE_PRIVATE);
         }
 
+
+        /** Prénoms communs à tous les jeux du Game Center, un par ligne. */
+        @JavascriptInterface
+        public String roster() {
+            return ctx.getSharedPreferences("joueurs_communs", MODE_PRIVATE).getString("names", "");
+        }
+
+        @JavascriptInterface
+        public void setRoster(String names) {
+            int count = 0;
+            for (String n : names.split("\n")) if (!n.trim().isEmpty()) count++;
+            if (count >= 2) ctx.getSharedPreferences("joueurs_communs", MODE_PRIVATE).edit().putString("names", names.trim()).apply();
+        }
+
         @JavascriptInterface
         public String load() {
             return prefs.getString("state", null);

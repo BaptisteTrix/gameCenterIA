@@ -392,6 +392,16 @@ const BUILTIN = (function () {
   });
 })();
 
+/* ---------- Prénoms communs aux jeux du Game Center ---------- */
+function roster() {
+  try { return window.AndroidStore && window.AndroidStore.roster ? window.AndroidStore.roster().split("\n").map(x => x.trim()).filter(Boolean) : []; }
+  catch (e) { return []; }
+}
+function saveRoster(names) {
+  try { if (window.AndroidStore && window.AndroidStore.setRoster) window.AndroidStore.setRoster(names.map(x => x.trim()).filter(Boolean).join("\n")); } catch (e) {}
+}
+function rosterPreview(names) { return names.slice(0, 4).join(", ") + (names.length > 4 ? "…" : ""); }
+
 /* ---------- Stockage (SharedPreferences sous Android, localStorage sinon) ---------- */
 const STORE_KEY = "undercover.v1";
 function loadStore() {
@@ -626,6 +636,8 @@ screens.home = () => {
         </div>`).join("")}
     </div>
     <button class="btn ghost sm" style="width:100%" data-act="add-player">+ Ajouter un joueur</button>
+    ${(() => { const r = roster(); return r.length && r.join("\n") !== S.players.map(p => p.name.trim()).join("\n")
+      ? `<button class="btn ghost sm" style="width:100%" data-act="roster">👥 Joueurs habituels : ${esc(rosterPreview(r))}</button>` : ""; })()}
   </section>
 
   <section class="panel">
@@ -1007,6 +1019,12 @@ const actions = {
     saveStore(); render();
     const el = document.getElementById("pl-" + (S.players.length - 1)); el && el.focus();
   },
+  roster() {
+    const r = roster();
+    if (!r.length) return;
+    S.players = r.map(name => ({ name, score: (S.players.find(p => p.name.trim() === name) || {}).score || 0 }));
+    saveStore(); render();
+  },
   "del-player"(el) { readPlayers(); S.players.splice(+el.dataset.i, 1); saveStore(); render(); },
   "under-"() { readPlayers(); S.nbUnder = Math.max(0, S.nbUnder - 1); saveStore(); render(); },
   "under+"() { readPlayers(); S.nbUnder = Math.min(S.players.length, S.nbUnder + 1); saveStore(); render(); },
@@ -1032,7 +1050,7 @@ const actions = {
   start() {
     readPlayers();
     if (setupProblem()) { render(); return; }
-    const launch = () => { S.voteSel = null; startGame(); };
+    const launch = () => { S.voteSel = null; saveRoster(S.players.map(p => p.name)); startGame(); };
     if (S.game && !S.game.winner) confirmSheet("Nouvelle partie ?", "La partie en cours sera abandonnée.", "Distribuer", launch);
     else launch();
   },

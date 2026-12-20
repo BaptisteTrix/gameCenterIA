@@ -19,6 +19,9 @@ data class Entry(val name: String, val level: Level?)
 
 class OfflineViewModel(app: Application) : AndroidViewModel(app) {
     private val save = Save(app)
+    private val stats = Stats(app)
+    /** Statistiques des joueurs, relues à chaque fin de main. */
+    var records by mutableStateOf(stats.all()); private set
     /** Partie laissée en cours, qu'on peut reprendre depuis l'écran de préparation. */
     var saved by mutableStateOf(save.summary()); private set
 
@@ -59,7 +62,17 @@ class OfflineViewModel(app: Application) : AndroidViewModel(app) {
     /** Vrai paquet : moment où il faut distribuer avant de parler. */
     val dealKey: String get() = game?.let { "${it.handNumber}-${it.street}" } ?: ""
 
+    /** Prénoms communs aux jeux, mis aux places des joueurs ; les bots gardent les leurs. */
+    fun useRoster(names: List<String>) {
+        val bots = if (realCards) emptyList() else entries.filter { it.level != null }
+        val people = names.take(9).map { Entry(it.take(14), null) }
+        entries.clear()
+        entries.addAll(people + bots.take(maxOf(0, 9 - people.size)))
+        if (entries.size < 2) entries.add(Entry("", Level.MEDIUM))
+    }
+
     fun start() {
+        Roster.save(getApplication(), entries.filter { realCards || it.level == null }.map { it.name })
         val seats = entries.mapIndexed { i, e ->
             Seat(e.name.trim().ifEmpty { tr("Joueur ${i + 1}", "Player ${i + 1}") }, stack, if (realCards) null else e.level)
         }
@@ -72,6 +85,23 @@ class OfflineViewModel(app: Application) : AndroidViewModel(app) {
         adviceAllowed = advice
         game = restored
         nextHand()
+    }
+
+    fun clearStats() {
+        stats.clear()
+        records = emptyMap()
+    }
+
+    private fun record(g: Game) {
+        val changes = mutableMapOf<String, (Record) -> Record>()
+        g.seats.forEachIndexed { i, s ->
+            if (s.bot != null || before[i] == 0) return@forEachIndexed
+            val gain = s.stack - before[i]
+            val champion = g.winner === s
+            changes[s.name] = { r -> r.hand(gain).let { if (champion) it.copy(tournaments = it.tournaments + 1) else it } }
+        }
+        stats.update(changes)
+        records = stats.all()
     }
 
     fun forget() {
@@ -199,6 +229,7 @@ class OfflineViewModel(app: Application) : AndroidViewModel(app) {
         if (g.street != Street.DONE || g.handNumber == 0) return
         if (celebrated != g.handNumber && before.size == g.seats.size) {
             celebrated = g.handNumber
+            record(g)
             val humanWon = g.seats.indices.any { g.seats[it].bot == null && g.seats[it].stack > before[it] }
             if (humanWon) {
                 Sounds.win()
