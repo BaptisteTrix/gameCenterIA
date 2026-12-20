@@ -2,13 +2,19 @@ package fr.pokertraining.app.offline
 
 import kotlin.random.Random
 
-enum class Level(val label: String) { EASY("Bot facile"), MEDIUM("Bot moyen"), HARD("Bot fort") }
+enum class Level(private val french: String, private val english: String) {
+    EASY("Bot facile", "Easy bot"), MEDIUM("Bot moyen", "Medium bot"), HARD("Bot fort", "Hard bot");
 
-enum class Street(val label: String) {
-    PREFLOP("Avant le flop"), FLOP("Flop"), TURN("Turn"), RIVER("River"),
+    val label: String get() = tr(french, english)
+}
+
+enum class Street(private val french: String, private val english: String) {
+    PREFLOP("Avant le flop", "Pre-flop"), FLOP("Flop", "Flop"), TURN("Turn", "Turn"), RIVER("River", "River"),
     /** Vrai paquet : on attend qu'on désigne les gagnants. */
-    SHOWDOWN("Abattage"),
-    DONE("Fin de la main"),
+    SHOWDOWN("Abattage", "Showdown"),
+    DONE("Fin de la main", "Hand over");
+
+    val label: String get() = tr(french, english)
 }
 
 sealed interface Action {
@@ -130,9 +136,9 @@ class Game(val config: Config, val seats: List<Seat>, private val random: Random
         check(i >= 0) { "Personne n'a la parole." }
         val s = seats[i]
         when (action) {
-            Action.Fold -> { s.folded = true; s.last = "Se couche" }
-            Action.Check -> { require(toCall(i) == 0) { "Impossible de checker." }; s.last = "Parole" }
-            Action.Call -> { put(i, toCall(i)); s.last = if (s.allIn) "Tapis" else "Suit" }
+            Action.Fold -> { s.folded = true; s.last = tr("Se couche", "Folds") }
+            Action.Check -> { require(toCall(i) == 0) { "Impossible de checker." }; s.last = tr("Parole", "Check") }
+            Action.Call -> { put(i, toCall(i)); s.last = if (s.allIn) tr("Tapis", "All-in") else tr("Suit", "Calls") }
             is Action.Raise -> {
                 require(canRaise(i)) { "Relance impossible." }
                 val to = action.to.coerceIn(minRaiseTo(i), maxRaiseTo(i))
@@ -141,7 +147,7 @@ class Game(val config: Config, val seats: List<Seat>, private val random: Random
                 put(i, to - s.bet)
                 if (increase >= minRaise) minRaise = increase
                 currentBet = to
-                s.last = if (s.allIn) "Tapis" else if (opening) "Mise" else "Relance"
+                s.last = if (s.allIn) tr("Tapis", "All-in") else if (opening) tr("Mise", "Bet") else tr("Relance", "Raise")
             }
         }
         s.acted = true
@@ -186,7 +192,7 @@ class Game(val config: Config, val seats: List<Seat>, private val random: Random
         val amount = pot
         seats[w].stack += amount
         moves += ChipMove(w, amount, toPot = false)
-        results += "${seats[w].name} remporte $amount (tout le monde s'est couché)"
+        results += tr("${seats[w].name} remporte $amount (tout le monde s'est couché)", "${seats[w].name} takes $amount (everyone folded)")
         end()
     }
 
@@ -241,8 +247,8 @@ class Game(val config: Config, val seats: List<Seat>, private val random: Random
                 seats[i].stack += gain
                 moves += ChipMove(i, gain, toPot = false)
                 val how = handName(i).let { if (it.isEmpty()) "" else " ($it)" }
-                results += if (p.eligible.size == 1) "${seats[i].name} récupère $gain (mise non suivie)"
-                else "${seats[i].name} gagne $gain$how"
+                results += if (p.eligible.size == 1) tr("${seats[i].name} récupère $gain (mise non suivie)", "${seats[i].name} gets $gain back (uncalled bet)")
+                else tr("${seats[i].name} gagne $gain$how", "${seats[i].name} wins $gain$how")
             }
         }
         end()

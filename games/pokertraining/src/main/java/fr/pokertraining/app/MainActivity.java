@@ -61,6 +61,21 @@ public class MainActivity extends Activity {
     private final Runnable healthTask = this::healthTick;
 
     // ------------------------------------------------------------------ cycle de vie
+    /** La langue choisie à l'accueil s'applique aux textes du jeu, quelle que soit celle du téléphone. */
+    @Override
+    protected void attachBaseContext(Context base) {
+        boolean english = "en".equals(base.getSharedPreferences("poker", MODE_PRIVATE).getString("lang", "fr"));
+        fr.pokertraining.app.offline.Lang.INSTANCE.setEnglish(english);
+        android.content.res.Configuration config = new android.content.res.Configuration(base.getResources().getConfiguration());
+        config.setLocale(english ? java.util.Locale.ENGLISH : java.util.Locale.FRENCH);
+        super.attachBaseContext(base.createConfigurationContext(config));
+    }
+
+    private void chooseLanguage(String language) {
+        getSharedPreferences("poker", MODE_PRIVATE).edit().putString("lang", language).apply();
+        recreate();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -95,6 +110,11 @@ public class MainActivity extends Activity {
             showPanel(Panel.SETUP);
         });
 
+        boolean english = fr.pokertraining.app.offline.Lang.INSTANCE.getEnglish();
+        findViewById(R.id.langFr).setAlpha(english ? 0.65f : 1f);
+        findViewById(R.id.langEn).setAlpha(english ? 1f : 0.65f);
+        findViewById(R.id.langFr).setOnClickListener(v -> chooseLanguage("fr"));
+        findViewById(R.id.langEn).setOnClickListener(v -> chooseLanguage("en"));
         findViewById(R.id.homeOnline).setOnClickListener(v -> startFlow(false));
         findViewById(R.id.homeOffline).setOnClickListener(v -> playOffline());
         findViewById(R.id.fbOffline).setOnClickListener(v -> playOffline());

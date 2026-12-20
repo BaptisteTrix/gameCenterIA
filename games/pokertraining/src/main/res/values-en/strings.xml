@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loading">Connecting to the server…</string>
+    <string name="setup_title">Server address</string>
+    <string name="setup_message">Enter the address of the poker site (e.g. 192.168.1.50:3000 or poker.example.com). Accounts are the same as on the site.</string>
+    <string name="setup_hint">192.168.1.50:3000</string>
+    <string name="setup_save">Save and play</string>
+    <string name="setup_invalid">Invalid address. Example: 192.168.1.50:3000</string>
+    <string name="offline_title">The servers are not running</string>
+    <string name="offline_message">The poker server is off or unreachable for now.\n\nWant to play? Leave a comment: the owner will be told by e-mail.</string>
+    <string name="offline_name_hint">Your nickname or contact (optional)</string>
+    <string name="offline_comment_hint">Your comment</string>
+    <string name="offline_send">Send the comment</string>
+    <string name="offline_retry">Try again now</string>
+    <string name="offline_change_server">Change the server address</string>
+    <string name="offline_auto_retry">Retrying automatically every 15 seconds.</string>
+    <string name="offline_hint_mail">An e-mail window will open: tap “Send” so the message gets through.</string>
+    <string name="offline_hint_direct">Your message is sent automatically.</string>
+    <string name="offline_sending">Sending…</string>
+    <string name="offline_sent">Thanks! Your message has been sent.</string>
+    <string name="offline_sent_mail">Thanks! Remember to tap “Send” in your e-mail app.</string>
+    <string name="offline_no_mail_app">No e-mail app found: the message was copied, paste it in an e-mail to %1$s.</string>
+    <string name="offline_empty_comment">Write a short comment first.</string>
+    <string name="offline_server_back">The server is back!</string>
+    <string name="mail_subject">Poker Training: someone wants to play</string>
+    <string name="mail_body_intro">Someone wants to play, but the servers are not running.</string>
+    <string name="home_online">Play online</string>
+    <string name="home_offline">Play offline</string>
+    <string name="home_hint">Offline: against bots, with friends on this phone, or with a real deck of cards.</string>
+</resources>

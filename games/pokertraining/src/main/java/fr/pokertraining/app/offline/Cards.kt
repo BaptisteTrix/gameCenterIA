@@ -4,7 +4,7 @@ import kotlin.random.Random
 
 /** rank : 2..14 (as = 14), suit : 0 pique, 1 cœur, 2 carreau, 3 trèfle. */
 data class Card(val rank: Int, val suit: Int) {
-    val label: String get() = when (rank) { 14 -> "A"; 13 -> "R"; 12 -> "D"; 11 -> "V"; else -> rank.toString() }
+    val label: String get() = when (rank) { 14 -> "A"; 13 -> tr("R", "K"); 12 -> tr("D", "Q"); 11 -> tr("V", "J"); else -> rank.toString() }
     val symbol: String get() = listOf("\u2660", "\u2665", "\u2666", "\u2663")[suit] + "\uFE0E"
     val red: Boolean get() = suit == 1 || suit == 2
 }
@@ -19,7 +19,12 @@ object Hands {
         "Couleur", "Full", "Carré", "Quinte flush",
     )
 
-    fun name(score: Int): String = NAMES[score shr 20]
+    private val ENGLISH = listOf(
+        "High card", "Pair", "Two pair", "Three of a kind", "Straight",
+        "Flush", "Full house", "Four of a kind", "Straight flush",
+    )
+
+    fun name(score: Int): String = (if (Lang.english) ENGLISH else NAMES)[score shr 20]
 
     /** Valeur de la meilleure main de 5 cartes parmi 5 à 7 cartes : plus grand = meilleur. */
     fun score(cards: List<Card>): Int {

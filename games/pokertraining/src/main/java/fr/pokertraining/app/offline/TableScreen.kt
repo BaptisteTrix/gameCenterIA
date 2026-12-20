@@ -54,7 +54,7 @@ internal fun TableScreen(vm: OfflineViewModel) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton({ leaving = true }) { Text("\u2715", color = BrassHi, fontSize = 20.sp) }
                     Column(Modifier.weight(1f).padding(end = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Title("Main ${g.handNumber} · ${g.street.label}", 16)
+                        Title(tr("Main", "Hand") + " ${g.handNumber} · ${g.street.label}", 16)
                         Text("Blinds ${g.smallBlind} / ${g.bigBlind}", color = Muted, fontSize = 12.sp)
                     }
                 }
@@ -79,10 +79,10 @@ internal fun TableScreen(vm: OfflineViewModel) {
 
     if (leaving) AlertDialog(
         onDismissRequest = { leaving = false },
-        title = { Text("Quitter la partie ?") },
-        text = { Text("Les jetons ne sont pas conservés.") },
-        confirmButton = { TextButton({ leaving = false; vm.quit() }) { Text("Quitter") } },
-        dismissButton = { TextButton({ leaving = false }) { Text("Continuer à jouer") } },
+        title = { Text(tr("Quitter la partie ?", "Leave the game?")) },
+        text = { Text(tr("Les jetons ne sont pas conservés.", "Chips are not saved.")) },
+        confirmButton = { TextButton({ leaving = false; vm.quit() }) { Text(tr("Quitter", "Leave")) } },
+        dismissButton = { TextButton({ leaving = false }) { Text(tr("Continuer à jouer", "Keep playing")) } },
     )
 }
 
@@ -122,7 +122,7 @@ private fun PotAndBoard(vm: OfflineViewModel, g: Game, anchors: MutableMap<Int, 
     // à la fin de la main, les mises ont été distribuées : le pot est vide
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ChipPile(g.pot, g.bigBlind)
-        PlaqueBox(Modifier.anchor(anchors, POT)) { Title(if (g.pot > 0) "POT : ${g.pot}" else "Main terminée", 18) }
+        PlaqueBox(Modifier.anchor(anchors, POT)) { Title(if (g.pot > 0) tr("POT : ${g.pot}", "POT: ${g.pot}") else tr("Main terminée", "Hand over"), 18) }
         ChipPile(g.pot - g.bigBlind * 6, g.bigBlind)
     }
     if (!g.config.realCards) Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -138,7 +138,7 @@ private fun PotAndBoard(vm: OfflineViewModel, g: Game, anchors: MutableMap<Int, 
                 }) { PlayingCard(card, 46) }
             }
         }
-    } else PlaqueBox { Text("Les cartes du milieu sont sur la vraie table", color = Muted, fontSize = 12.sp) }
+    } else PlaqueBox { Text(tr("Les cartes du milieu sont sur la vraie table", "The community cards are on the real table"), color = Muted, fontSize = 12.sp) }
 }
 
 /** Les joueurs de part et d'autre de la table, dans le sens du jeu ; nos cartes au milieu. */
@@ -183,21 +183,21 @@ private fun Hero(vm: OfflineViewModel, g: Game, me: Int, anchors: MutableMap<Int
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         PlaqueBox {
-            val detail = if (s.folded) "COUCHÉ" else if (g.board.isNotEmpty()) Hands.name(Hands.score(s.hole + g.board)) else "VOS CARTES"
+            val detail = if (s.folded) tr("COUCHÉ", "FOLDED") else if (g.board.isNotEmpty()) Hands.name(Hands.score(s.hole + g.board)) else tr("VOS CARTES", "YOUR CARDS")
             Text(detail, color = BrassHi, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
         Row(Modifier.alpha(if (s.folded) .45f else 1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             s.hole.forEach { PlayingCard(it, 62) }
         }
         if (me >= 0) Text(
-            listOfNotNull("${s.stack} jetons", roles(g, i).ifEmpty { null }, "mise ${s.bet}".takeIf { s.bet > 0 }).joinToString(" · "),
+            listOfNotNull(tr("${s.stack} jetons", "${s.stack} chips"), roles(g, i).ifEmpty { null }, tr("mise ${s.bet}", "bet ${s.bet}").takeIf { s.bet > 0 }).joinToString(" · "),
             color = Ink, fontSize = 12.sp,
         )
     }
 }
 
 private fun roles(g: Game, i: Int) = listOfNotNull(
-    "D".takeIf { i == g.button }, "PB".takeIf { i == g.smallBlindSeat }, "GB".takeIf { i == g.bigBlindSeat },
+    "D".takeIf { i == g.button }, tr("PB", "SB").takeIf { i == g.smallBlindSeat }, tr("GB", "BB").takeIf { i == g.bigBlindSeat },
 ).joinToString(" ")
 
 @Composable
@@ -244,19 +244,19 @@ private fun Controls(vm: OfflineViewModel, g: Game) {
         g.config.realCards && vm.dealt != vm.dealKey -> PlaqueBox(full) {
             Title(
                 when (g.street) {
-                    Street.PREFLOP -> "${g.seats[g.button].name} distribue 2 cartes à chacun"
-                    Street.FLOP -> "Distribuez le flop : 3 cartes"
-                    Street.TURN -> "Distribuez le turn : 1 carte"
-                    else -> "Distribuez la river : 1 carte"
+                    Street.PREFLOP -> tr("${g.seats[g.button].name} distribue 2 cartes à chacun", "${g.seats[g.button].name} deals 2 cards to everyone")
+                    Street.FLOP -> tr("Distribuez le flop : 3 cartes", "Deal the flop: 3 cards")
+                    Street.TURN -> tr("Distribuez le turn : 1 carte", "Deal the turn: 1 card")
+                    else -> tr("Distribuez la river : 1 carte", "Deal the river: 1 card")
                 }, 17,
             )
-            Action3("C'est distribué", Green, full) { vm.confirmDealt() }
+            Action3(tr("C'est distribué", "Cards dealt"), Green, full) { vm.confirmDealt() }
         }
-        g.seats[actor].bot != null -> PlaqueBox(full) { Text("${g.seats[actor].name} réfléchit…", color = Muted) }
+        g.seats[actor].bot != null -> PlaqueBox(full) { Text(tr("${g.seats[actor].name} réfléchit…", "${g.seats[actor].name} is thinking…"), color = Muted) }
         !g.config.realCards && vm.humans > 1 && vm.revealed != actor -> PlaqueBox(full) {
-            Title("Passe le téléphone à ${g.seats[actor].name}", 18)
-            Text("Les autres ne regardent pas.", color = Muted, fontSize = 13.sp)
-            Action3("Je suis ${g.seats[actor].name} : voir mes cartes", Green, full) { vm.reveal() }
+            Title(tr("Passe le téléphone à ${g.seats[actor].name}", "Pass the phone to ${g.seats[actor].name}"), 18)
+            Text(tr("Les autres ne regardent pas.", "Everyone else, look away."), color = Muted, fontSize = 13.sp)
+            Action3(tr("Je suis ${g.seats[actor].name} : voir mes cartes", "I'm ${g.seats[actor].name}: show my cards"), Green, full) { vm.reveal() }
         }
         else -> Turn(vm, g, actor)
     }
@@ -271,14 +271,14 @@ private fun Turn(vm: OfflineViewModel, g: Game, i: Int) {
     // « Relancer » ouvre le choix de la mise (vm.raise > 0) ; gardé dans le ViewModel pour survivre au redessin
     val choosing = vm.raise > 0
     val amount = vm.raise.coerceIn(min, max)
-    val verb = if (g.currentBet == 0) "Miser" else "Relancer"
+    val verb = if (g.currentBet == 0) tr("Miser", "Bet") else tr("Relancer", "Raise")
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-        Title(if (vm.humans == 1) "À toi de jouer" else "À toi, ${s.name}", 16)
+        Title(if (vm.humans == 1) tr("À toi de jouer", "Your turn") else tr("À toi, ${s.name}", "Your turn, ${s.name}"), 16)
         if (!g.config.realCards && vm.adviceAllowed) {
             Spacer(Modifier.width(10.dp))
             Text(
-                if (vm.computing) "Calcul…" else "Conseil", color = BrassHi, fontSize = 13.sp,
+                if (vm.computing) tr("Calcul…", "Thinking…") else tr("Conseil", "Hint"), color = BrassHi, fontSize = 13.sp,
                 modifier = Modifier.background(Plaque, CircleShape).border(1.dp, Gold, CircleShape)
                     .clickable { vm.askAdvice() }.padding(horizontal = 14.dp, vertical = 7.dp),
             )
@@ -303,18 +303,18 @@ private fun Turn(vm: OfflineViewModel, g: Game, i: Int) {
                 colors = SliderDefaults.colors(inactiveTrackColor = BrassLo.copy(alpha = .4f)),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("Min" to { vm.raise = min }, "½ pot" to { preset(0.5) }, "Pot" to { preset(1.0) }, "Tapis" to { vm.raise = max })
+                listOf("Min" to { vm.raise = min }, tr("½ pot", "½ pot") to { preset(0.5) }, "Pot" to { preset(1.0) }, tr("Tapis", "All-in") to { vm.raise = max })
                     .forEach { (label, choose) -> Ghost(label, Modifier.weight(1f)) { choose() } }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Action3("Annuler", Wine, Modifier.weight(1f)) { vm.raise = 0 }
-            Action3(if (amount >= max) "Tapis $max" else "$verb $amount", Green, Modifier.weight(2f)) { vm.play(Action.Raise(amount)) }
+            Action3(tr("Annuler", "Cancel"), Wine, Modifier.weight(1f)) { vm.raise = 0 }
+            Action3(if (amount >= max) tr("Tapis $max", "All-in $max") else "$verb $amount", Green, Modifier.weight(2f)) { vm.play(Action.Raise(amount)) }
         }
     } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Action3("Se coucher", Wine, Modifier.weight(1f)) { vm.play(Action.Fold) }
+        Action3(tr("Se coucher", "Fold"), Wine, Modifier.weight(1f)) { vm.play(Action.Fold) }
         Action3(
-            if (toCall == 0) "Parole" else if (toCall >= s.stack) "Tapis $toCall" else "Suivre $toCall",
+            if (toCall == 0) tr("Parole", "Check") else if (toCall >= s.stack) tr("Tapis $toCall", "All-in $toCall") else tr("Suivre $toCall", "Call $toCall"),
             Amber, Modifier.weight(1f),
         ) { vm.play(if (toCall == 0) Action.Check else Action.Call) }
         if (g.canRaise(i)) Action3(verb, Green, Modifier.weight(1f)) { vm.raise = min }
@@ -327,13 +327,13 @@ private fun Showdown(vm: OfflineViewModel, g: Game) {
     val pots = g.pots()
     val chosen = remember { pots.map { p -> mutableStateOf(if (p.eligible.size == 1) p.eligible.toSet() else emptySet()) } }
     PlaqueBox(Modifier.fillMaxWidth()) {
-        Title("Abattage", 18)
-        Text("Finissez de distribuer les cartes du milieu si besoin, montrez vos mains, puis touchez le gagnant (plusieurs en cas d'égalité).",
+        Title(tr("Abattage", "Showdown"), 18)
+        Text(tr("Finissez de distribuer les cartes du milieu si besoin, montrez vos mains, puis touchez le gagnant (plusieurs en cas d'égalité).", "Finish dealing the community cards if needed, show your hands, then tap the winner (several if tied)."),
             color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center)
     }
     pots.forEachIndexed { k, p ->
         PlaqueBox(Modifier.fillMaxWidth()) {
-            val name = if (p.eligible.size == 1) "Mise non suivie" else if (k == 0) "Pot principal" else "Pot annexe $k"
+            val name = if (p.eligible.size == 1) tr("Mise non suivie", "Uncalled bet") else if (k == 0) tr("Pot principal", "Main pot") else tr("Pot annexe $k", "Side pot $k")
             Title("$name : ${p.amount}", 16)
             p.eligible.forEach { i ->
                 val on = i in chosen[k].value
@@ -347,7 +347,7 @@ private fun Showdown(vm: OfflineViewModel, g: Game) {
             }
         }
     }
-    Action3("Distribuer les jetons", Green, Modifier.fillMaxWidth(), enabled = chosen.all { it.value.isNotEmpty() }) {
+    Action3(tr("Distribuer les jetons", "Award the chips"), Green, Modifier.fillMaxWidth(), enabled = chosen.all { it.value.isNotEmpty() }) {
         vm.settle(chosen.map { it.value.toList() })
     }
 }
@@ -358,15 +358,15 @@ private fun HandOver(vm: OfflineViewModel, g: Game) {
     PlaqueBox(full) { g.results.forEach { Text(it, color = Ink, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) } }
     val champion = g.winner
     if (champion != null) {
-        PlaqueBox(full) { Title("${champion.name} gagne le tournoi !", 20) }
-        Action3("Nouvelle partie", Green, full) { vm.quit() }
+        PlaqueBox(full) { Title(tr("${champion.name} gagne le tournoi !", "${champion.name} wins the tournament!"), 20) }
+        Action3(tr("Nouvelle partie", "New game"), Green, full) { vm.quit() }
         return
     }
     if (!g.config.tournament) g.seats.forEachIndexed { i, s ->
-        if (s.stack == 0 && s.bot == null) Action3("${s.name} recave ${g.config.startStack}", Amber, full) { vm.rebuy(i) }
+        if (s.stack == 0 && s.bot == null) Action3(tr("${s.name} recave ${g.config.startStack}", "${s.name} rebuys ${g.config.startStack}"), Amber, full) { vm.rebuy(i) }
     }
     val ready = g.canDeal || !g.config.tournament && g.seats.any { it.bot != null && it.stack == 0 }
-    Action3("Main suivante", Green, full, enabled = ready) { vm.nextHand() }
+    Action3(tr("Main suivante", "Next hand"), Green, full, enabled = ready) { vm.nextHand() }
 }
 
 /** Une carte ; [card] nulle = emplacement vide, ou carte cachée si [back]. */

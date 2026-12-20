@@ -90,13 +90,13 @@ object Bot {
         val equity = equity(spot.hole, spot.board, spot.opponents, random, 3000)
         val action = choose(spot, equity, Level.HARD, bluff = false, mood = 0.5, limp = false)
         val verb = when (action) {
-            Action.Fold -> "te coucher"
-            Action.Check -> "checker"
-            Action.Call -> "suivre (${spot.toCall})"
-            is Action.Raise -> if (spot.currentBet == 0) "miser ${action.to}" else "relancer à ${action.to}"
+            Action.Fold -> tr("te coucher", "fold")
+            Action.Check -> tr("checker", "check")
+            Action.Call -> tr("suivre (${spot.toCall})", "call (${spot.toCall})")
+            is Action.Raise -> if (spot.currentBet == 0) tr("miser ${action.to}", "bet ${action.to}") else tr("relancer à ${action.to}", "raise to ${action.to}")
         }
         val odds = if (spot.toCall == 0) "" else
-            " Il faut ${(100.0 * spot.toCall / (spot.pot + spot.toCall)).roundToInt()} % pour suivre."
-        return Advice(equity, action, "Environ ${(equity * 100).roundToInt()} % de gagner.$odds Je te conseille de $verb.")
+            (100.0 * spot.toCall / (spot.pot + spot.toCall)).roundToInt().let { tr(" Il faut $it % pour suivre.", " You need $it% to call.") }
+        return Advice(equity, action, (equity * 100).roundToInt().let { tr("Environ $it % de gagner.$odds Je te conseille de $verb.", "About $it% to win.$odds I suggest you $verb.") })
     }
 }

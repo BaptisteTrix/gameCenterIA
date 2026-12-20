@@ -53,7 +53,7 @@ class OfflineViewModel : ViewModel() {
 
     fun start() {
         val seats = entries.mapIndexed { i, e ->
-            Seat(e.name.trim().ifEmpty { "Joueur ${i + 1}" }, stack, if (realCards) null else e.level)
+            Seat(e.name.trim().ifEmpty { tr("Joueur ${i + 1}", "Player ${i + 1}") }, stack, if (realCards) null else e.level)
         }
         game = Game(Config(stack, smallBlind, tournament, realCards), seats, random)
         nextHand()

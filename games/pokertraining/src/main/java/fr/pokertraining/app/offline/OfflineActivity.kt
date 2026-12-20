@@ -42,6 +42,7 @@ class OfflineActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Lang.english = getSharedPreferences("poker", MODE_PRIVATE).getString("lang", "fr") == "en"
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContent {
             MaterialTheme(
@@ -113,39 +114,39 @@ private fun SetupScreen(vm: OfflineViewModel, onBack: () -> Unit) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onBack) { Text("\u2190", fontSize = 24.sp) }
-                Title("Partie hors ligne")
+                Title(tr("Partie hors ligne", "Offline game"))
             }
             Block {
-                Title("Les cartes", 18)
-                Choices(listOf(false to "Dans l'appli", true to "Vrai paquet"), vm.realCards) { vm.realCards = it }
+                Title(tr("Les cartes", "Cards"), 18)
+                Choices(listOf(false to tr("Dans l'appli", "In the app"), true to tr("Vrai paquet", "Real deck")), vm.realCards) { vm.realCards = it }
                 Hint(
-                    if (vm.realCards) "Vous distribuez vos cartes ; le téléphone tient les jetons, les blinds, le pot et le tour de parole."
-                    else "L'appli distribue. À plusieurs, on se passe le téléphone ; les bots complètent la table.",
+                    if (vm.realCards) tr("Vous distribuez vos cartes ; le téléphone tient les jetons, les blinds, le pot et le tour de parole.", "You deal your own cards; the phone keeps track of chips, blinds, pot and turns.")
+                    else tr("L'appli distribue. À plusieurs, on se passe le téléphone ; les bots complètent la table.", "The app deals. Pass the phone around with friends; bots fill the other seats."),
                 )
             }
             Block {
-                Title("La partie", 18)
-                Choices(listOf(false to "Partie libre", true to "Tournoi"), vm.tournament) { vm.tournament = it }
+                Title(tr("La partie", "Game"), 18)
+                Choices(listOf(false to tr("Partie libre", "Cash game"), true to tr("Tournoi", "Tournament")), vm.tournament) { vm.tournament = it }
                 Hint(
-                    if (vm.tournament) "Les blinds montent toutes les 8 mains. Le dernier avec des jetons gagne."
-                    else "Blinds fixes. On peut recaver et s'arrêter quand on veut.",
+                    if (vm.tournament) tr("Les blinds montent toutes les 8 mains. Le dernier avec des jetons gagne.", "Blinds go up every 8 hands. Last player with chips wins.")
+                    else tr("Blinds fixes. On peut recaver et s'arrêter quand on veut.", "Fixed blinds. You can rebuy and stop whenever you like."),
                 )
-                Hint("Jetons de départ")
+                Hint(tr("Jetons de départ", "Starting chips"))
                 Choices(listOf(1000, 2000, 5000).map { it to "$it" }, vm.stack) { vm.stack = it }
                 Hint("Blinds")
                 Choices(listOf(5, 10, 25).map { it to "$it / ${it * 2}" }, vm.smallBlind) { vm.smallBlind = it }
             }
             Block {
-                Title("La table (${vm.entries.size})", 18)
+                Title(tr("La table (${vm.entries.size})", "Table (${vm.entries.size})"), 18)
                 vm.entries.forEachIndexed { i, entry ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         OutlinedTextField(
                             entry.name, { vm.entries[i] = entry.copy(name = it.take(14)) },
                             Modifier.weight(1f), singleLine = true,
-                            placeholder = { Text("Joueur ${i + 1}") },
+                            placeholder = { Text(tr("Joueur ${i + 1}", "Player ${i + 1}")) },
                             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
                         )
-                        if (!vm.realCards) Ghost(entry.level?.label ?: "Joueur", Modifier.width(112.dp)) {
+                        if (!vm.realCards) Ghost(entry.level?.label ?: tr("Joueur", "Player"), Modifier.width(112.dp)) {
                             val next = if (entry.level == null) 0 else entry.level.ordinal + 1
                             vm.entries[i] = entry.copy(level = Level.entries.getOrNull(next))
                         }
@@ -154,23 +155,23 @@ private fun SetupScreen(vm: OfflineViewModel, onBack: () -> Unit) {
                         ) { Text("\u2715", color = Danger) }
                     }
                 }
-                if (vm.entries.size < 9) Ghost("+ Ajouter une place", Modifier.fillMaxWidth()) {
+                if (vm.entries.size < 9) Ghost(tr("+ Ajouter une place", "+ Add a seat"), Modifier.fillMaxWidth()) {
                     vm.entries.add(Entry("", null))
                 }
-                if (!vm.realCards) Hint("Touche « Joueur » ou « Bot » à côté d'un nom pour changer.")
+                if (!vm.realCards) Hint(tr("Touche « Joueur » ou « Bot » à côté d'un nom pour changer.", "Tap “Player” or “Bot” next to a name to change it."))
             }
             if (!vm.realCards) Block {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Title("Aide à l'entraînement", 18)
-                        Hint("Bouton « Conseil » : chances de gagner et action suggérée.")
+                        Title(tr("Aide à l'entraînement", "Training help"), 18)
+                        Hint(tr("Bouton « Conseil » : chances de gagner et action suggérée.", "“Hint” button: odds of winning and suggested action."))
                     }
                     Switch(vm.adviceAllowed, { vm.adviceAllowed = it })
                 }
             }
         }
         Brassy(
-            if (humans) "Commencer" else "Il faut au moins un joueur",
+            if (humans) tr("Commencer", "Start") else tr("Il faut au moins un joueur", "At least one player is needed"),
             Modifier.fillMaxWidth().padding(16.dp), enabled = humans,
         ) { vm.start() }
     }

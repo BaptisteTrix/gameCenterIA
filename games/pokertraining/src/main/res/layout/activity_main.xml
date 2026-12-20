@@ -74,6 +74,30 @@
                 android:text="@string/home_hint"
                 android:textColor="@color/muted"
                 android:textSize="13sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/langFr"
+                    style="@style/Poker.Button.Ghost"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Français" />
+
+                <Button
+                    android:id="@+id/langEn"
+                    style="@style/Poker.Button.Ghost"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="10dp"
+                    android:text="English" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 
