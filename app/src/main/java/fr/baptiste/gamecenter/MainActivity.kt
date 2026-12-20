@@ -19,6 +19,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -52,6 +53,8 @@ class MainActivity : ComponentActivity() {
     private var turn by mutableIntStateOf(0)
     private var playing = false
     private var look by mutableIntStateOf(1)
+    /** Dernier jeu lancé : son affiche porte le ruban « Récent ». */
+    private var last by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,14 +64,17 @@ class MainActivity : ComponentActivity() {
         applySplash(this, currentIcon(this))
         val prefs = getSharedPreferences("hub", MODE_PRIVATE)
         turn = prefs.getInt("turn", -1)
+        last = prefs.getString("last", null)
         playing = savedInstanceState?.getBoolean("playing") ?: false
         // Une rotation de l'écran recrée l'activité sans que ce soit un nouveau démarrage.
         look = looks().getInt("current", 1)
         if (savedInstanceState == null) nextTurn()
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
-                Home(download, checking, turn, look, ::update) {
+                Home(download, checking, turn, look, last, ::update) {
                     playing = true
+                    last = it.id
+                    getSharedPreferences("hub", MODE_PRIVATE).edit().putString("last", it.id).apply()
                     startActivity(Intent(this, it.activity))
                 }
             }
@@ -164,6 +170,7 @@ private fun Home(
     checking: Boolean,
     turn: Int,
     look: Int,
+    last: String?,
     onRefresh: () -> Unit,
     onOpen: (Game) -> Unit,
 ) {
@@ -199,7 +206,7 @@ private fun Home(
                 Header(download, checking, icon, onRefresh) { picking = true }
             }
             items(GAMES, key = { it.id }) { game ->
-                GameCard(game, if (game.id == "undercover") look - 1 else turn) { onOpen(game) }
+                GameCard(game, if (game.id == "undercover") look - 1 else turn, recent = game.id == last) { onOpen(game) }
             }
         }
     }
@@ -296,7 +303,7 @@ private fun loadImage(context: Context, id: String, turn: Int): ImageBitmap? {
 }
 
 @Composable
-private fun GameCard(game: Game, turn: Int, onClick: () -> Unit) {
+private fun GameCard(game: Game, turn: Int, recent: Boolean, onClick: () -> Unit) {
     val context = LocalContext.current
     val image = remember(game.id, turn) { loadImage(context, game.id, turn) }
     Column(
@@ -315,6 +322,19 @@ private fun GameCard(game: Game, turn: Int, onClick: () -> Unit) {
             } else {
                 Text(game.emoji, fontSize = 64.sp, modifier = Modifier.align(Alignment.Center))
             }
+            if (recent) Text(
+                "Récent",
+                color = Cream,
+                fontFamily = FontFamily.Serif,
+                fontWeight = FontWeight.Bold,
+                fontSize = 12.sp,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(8.dp)
+                    .background(Ruby, RoundedCornerShape(50))
+                    .border(1.5.dp, GoldBrush, RoundedCornerShape(50))
+                    .padding(horizontal = 10.dp, vertical = 3.dp),
+            )
         }
         Text(
             game.title,
