@@ -35,10 +35,11 @@ import android.widget.Toast;
  */
 public class MainActivity extends Activity {
 
-    private enum Panel { LOADING, SETUP, OFFLINE, WEB }
+    private enum Panel { HOME, LOADING, SETUP, OFFLINE, WEB }
 
     private View root;
     private WebView web;
+    private View home;
     private View loading;
     private View setup;
     private View offline;
@@ -51,7 +52,7 @@ public class MainActivity extends Activity {
     private Button fbSend;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private Panel current = Panel.LOADING;
+    private Panel current = Panel.HOME;
     private boolean webConfigured = false;
     private int healthFailures = 0;
     private boolean checking = false;
@@ -66,6 +67,7 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         root = findViewById(R.id.root);
         web = findViewById(R.id.web);
+        home = findViewById(R.id.home);
         loading = findViewById(R.id.loading);
         setup = findViewById(R.id.setup);
         offline = findViewById(R.id.offline);
@@ -93,7 +95,16 @@ public class MainActivity extends Activity {
             showPanel(Panel.SETUP);
         });
 
-        startFlow(false);
+        findViewById(R.id.homeOnline).setOnClickListener(v -> startFlow(false));
+        findViewById(R.id.homeOffline).setOnClickListener(v -> playOffline());
+        findViewById(R.id.fbOffline).setOnClickListener(v -> playOffline());
+
+        showPanel(Panel.HOME);
+    }
+
+    private void playOffline() {
+        showPanel(Panel.HOME);
+        startActivity(new Intent(this, fr.pokertraining.app.offline.OfflineActivity.class));
     }
 
     @Override
@@ -123,7 +134,10 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
         if (current == Panel.WEB && web.canGoBack()) web.goBack();
-        else if (current == Panel.SETUP && serverUrl() != null) startFlow(false);
+        else if (current != Panel.HOME) {
+            if (webConfigured) web.stopLoading();
+            showPanel(Panel.HOME);
+        }
         else super.onBackPressed();
     }
 
@@ -146,6 +160,7 @@ public class MainActivity extends Activity {
     private void showPanel(Panel p) {
         current = p;
         web.setVisibility(p == Panel.WEB ? View.VISIBLE : View.GONE);
+        home.setVisibility(p == Panel.HOME ? View.VISIBLE : View.GONE);
         loading.setVisibility(p == Panel.LOADING ? View.VISIBLE : View.GONE);
         setup.setVisibility(p == Panel.SETUP ? View.VISIBLE : View.GONE);
         offline.setVisibility(p == Panel.OFFLINE ? View.VISIBLE : View.GONE);
@@ -182,14 +197,14 @@ public class MainActivity extends Activity {
     private void startFlow(boolean auto) {
         final String base = serverUrl();
         if (base == null) { showPanel(Panel.SETUP); return; }
-        if (checking) return;
         if (!auto) showPanel(Panel.LOADING);
+        if (checking) return;
         checking = true;
         new Thread(() -> {
             final boolean up = ServerCheck.isUp(base);
             runOnUiThread(() -> {
                 checking = false;
-                if (isFinishing() || isDestroyed()) return;
+                if (isFinishing() || isDestroyed() || current == Panel.HOME) return;
                 if (up) {
                     if (current == Panel.OFFLINE) Toast.makeText(this, R.string.offline_server_back, Toast.LENGTH_SHORT).show();
                     openWeb(base);

@@ -3,7 +3,7 @@
 Une seule appli Android qui contient cinq jeux : PokerTraining, Le Complice, Loups-Garous,
 Undercover et Time's Up. L'accueil les présente en affiches verticales, deux par ligne.
 
-Les jeux sont intégrés : rien d'autre à installer. PokerTraining a toujours besoin que son serveur
+Les jeux sont intégrés : rien d'autre à installer. PokerTraining a un mode hors ligne (bots, téléphone qu'on se passe, vrai paquet de cartes) ; en ligne, il a toujours besoin que son serveur
 soit lancé.
 
 ## Télécharger

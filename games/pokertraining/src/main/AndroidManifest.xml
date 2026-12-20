@@ -15,5 +15,10 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode"
             android:windowSoftInputMode="adjustResize"
             android:exported="false" />
+        <activity
+            android:name="fr.pokertraining.app.offline.OfflineActivity"
+            android:theme="@style/Theme.PokerTraining"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="false" />
     </application>
 </manifest>

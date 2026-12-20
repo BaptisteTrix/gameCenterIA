@@ -28,4 +28,8 @@
 
     <string name="mail_subject">Poker Training : quelqu\'un souhaite jouer</string>
     <string name="mail_body_intro">Quelqu\'un souhaite jouer, mais les serveurs ne sont pas lancés.</string>
+
+    <string name="home_online">Jouer en ligne</string>
+    <string name="home_offline">Jouer hors ligne</string>
+    <string name="home_hint">Hors ligne : contre des bots, à plusieurs sur ce téléphone, ou avec un vrai paquet de cartes.</string>
 </resources>
