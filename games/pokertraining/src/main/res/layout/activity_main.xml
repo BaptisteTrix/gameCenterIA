@@ -12,6 +12,15 @@
         android:visibility="gone" />
 
     <!-- Accueil : en ligne (serveur) ou hors ligne -->
+    <ImageView
+        android:id="@+id/homeBackground"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.5"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/poker_table" />
+
     <ScrollView
         android:id="@+id/home"
         android:layout_width="match_parent"

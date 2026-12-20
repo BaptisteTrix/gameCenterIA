@@ -161,6 +161,7 @@ public class MainActivity extends Activity {
         current = p;
         web.setVisibility(p == Panel.WEB ? View.VISIBLE : View.GONE);
         home.setVisibility(p == Panel.HOME ? View.VISIBLE : View.GONE);
+        findViewById(R.id.homeBackground).setVisibility(home.getVisibility());
         loading.setVisibility(p == Panel.LOADING ? View.VISIBLE : View.GONE);
         setup.setVisibility(p == Panel.SETUP ? View.VISIBLE : View.GONE);
         offline.setVisibility(p == Panel.OFFLINE ? View.VISIBLE : View.GONE);

@@ -1,0 +1,365 @@
+package fr.pokertraining.app.offline
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import fr.pokertraining.app.R
+import kotlin.math.roundToInt
+
+// La table « salon de jeu » : décor en fond, plaques vert sombre à filets dorés.
+private val Plaque = Color(0xEB10291F)
+private val Gold = Color(0xFFC9A455)
+private val Wine = Color(0xFF6E1F2A)
+private val Amber = Color(0xFFA8691A)
+private val Green = Color(0xFF1E5B3A)
+
+@Composable
+internal fun TableScreen(vm: OfflineViewModel) {
+    var leaving by remember { mutableStateOf(false) }
+    BackHandler { leaving = true }
+    val version = vm.version
+    val g = vm.game ?: return
+
+    Box(Modifier.fillMaxSize()) {
+        Backdrop()
+        key(version) {
+            Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton({ leaving = true }) { Text("\u2715", color = BrassHi, fontSize = 20.sp) }
+                    Column(Modifier.weight(1f).padding(end = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Title("Main ${g.handNumber} · ${g.street.label}", 16)
+                        Text("Blinds ${g.smallBlind} / ${g.bigBlind}", color = Muted, fontSize = 12.sp)
+                    }
+                }
+                PotAndBoard(g)
+                if (g.street == Street.SHOWDOWN) {
+                    // le choix des gagnants prend toute la place
+                    Column(
+                        Modifier.weight(1f).padding(vertical = 8.dp).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) { Showdown(vm, g) }
+                } else {
+                    Around(vm, g, Modifier.weight(1f).fillMaxWidth())
+                    Column(
+                        Modifier.fillMaxWidth().heightIn(max = 300.dp).verticalScroll(rememberScrollState()).padding(bottom = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) { Controls(vm, g) }
+                }
+            }
+        }
+    }
+
+    if (leaving) AlertDialog(
+        onDismissRequest = { leaving = false },
+        title = { Text("Quitter la partie ?") },
+        text = { Text("Les jetons ne sont pas conservés.") },
+        confirmButton = { TextButton({ leaving = false; vm.quit() }) { Text("Quitter") } },
+        dismissButton = { TextButton({ leaving = false }) { Text("Continuer à jouer") } },
+    )
+}
+
+/** Le décor, calé en bas pour que la table ne soit pas rognée ; le haut se fond dans le noir. */
+@Composable
+internal fun Backdrop(dim: Float = 0f) = Box(Modifier.fillMaxSize().background(Bg)) {
+    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+        Image(painterResource(R.drawable.poker_table), null, Modifier.fillMaxWidth(), contentScale = ContentScale.FillWidth)
+        Box(Modifier.fillMaxWidth().height(60.dp).background(Brush.verticalGradient(listOf(Bg, Color.Transparent))))
+    }
+    if (dim > 0f) Box(Modifier.fillMaxSize().background(Bg.copy(alpha = dim)))
+}
+
+@Composable
+private fun PlaqueBox(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val shape = CutCornerShape(10.dp)
+    Column(
+        modifier.background(Plaque, shape).border(1.5.dp, Gold, shape).padding(horizontal = 14.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        content = content,
+    )
+}
+
+@Composable
+private fun Action3(text: String, color: Color, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) =
+    Button(
+        onClick, modifier.heightIn(min = 50.dp).border(1.5.dp, Gold, RoundedCornerShape(8.dp)), enabled = enabled,
+        shape = RoundedCornerShape(8.dp), contentPadding = PaddingValues(horizontal = 6.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Ink),
+    ) { Text(text, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, fontSize = 16.sp, textAlign = TextAlign.Center) }
+
+@Composable
+private fun PotAndBoard(g: Game) = Column(
+    Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
+) {
+    // à la fin de la main, les mises ont été distribuées : le pot est vide
+    PlaqueBox { Title(if (g.pot > 0) "POT : ${g.pot}" else "Main terminée", 18) }
+    if (!g.config.realCards) Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        repeat(5) { PlayingCard(g.board.getOrNull(it), 46) }
+    } else PlaqueBox { Text("Les cartes du milieu sont sur la vraie table", color = Muted, fontSize = 12.sp) }
+}
+
+/** Les joueurs de part et d'autre de la table, dans le sens du jeu ; nos cartes au milieu. */
+@Composable
+private fun Around(vm: OfflineViewModel, g: Game, modifier: Modifier) {
+    val alone = !g.config.realCards && vm.humans == 1
+    // seul contre des bots, on est en bas : les autres partent de notre gauche
+    val me = if (alone) g.seats.indexOfFirst { it.bot == null } else -1
+    val others = if (alone) (1 until g.seats.size).map { (me + it) % g.seats.size } else g.seats.indices.toList()
+    val left = others.take((others.size + 1) / 2).reversed()
+    val right = others.drop((others.size + 1) / 2)
+
+    Row(modifier.padding(vertical = 4.dp)) {
+        listOf(left, null, right).forEach { side ->
+            if (side == null) Column(
+                Modifier.weight(1f).fillMaxHeight(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Bottom,
+            ) { Hero(vm, g, me) }
+            else Column(
+                Modifier.width(96.dp).fillMaxHeight().padding(top = if (side.size <= 3) 70.dp else 0.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceEvenly,
+            ) { side.forEach { Player(g, it, small = g.seats.size > 6) } }
+        }
+    }
+}
+
+/** Nos cartes, posées sur le feutre. */
+@Composable
+private fun Hero(vm: OfflineViewModel, g: Game, me: Int) {
+    if (g.config.realCards) return
+    val i = when {
+        me >= 0 -> me
+        g.actor >= 0 && vm.revealed == g.actor -> g.actor
+        else -> return
+    }
+    val s = g.seats[i]
+    if (s.hole.size < 2) return
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        PlaqueBox {
+            val detail = if (s.folded) "COUCHÉ" else if (g.board.isNotEmpty()) Hands.name(Hands.score(s.hole + g.board)) else "VOS CARTES"
+            Text(detail, color = BrassHi, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        }
+        Row(Modifier.alpha(if (s.folded) .45f else 1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            s.hole.forEach { PlayingCard(it, 62) }
+        }
+        if (me >= 0) Text(
+            listOfNotNull("${s.stack} jetons", roles(g, i).ifEmpty { null }, "mise ${s.bet}".takeIf { s.bet > 0 }).joinToString(" · "),
+            color = Ink, fontSize = 12.sp,
+        )
+    }
+}
+
+private fun roles(g: Game, i: Int) = listOfNotNull(
+    "D".takeIf { i == g.button }, "PB".takeIf { i == g.smallBlindSeat }, "GB".takeIf { i == g.bigBlindSeat },
+).joinToString(" ")
+
+@Composable
+private fun Player(g: Game, i: Int, small: Boolean) {
+    val s = g.seats[i]
+    val playing = g.actor == i
+    val size = if (small) 30.dp else 44.dp
+    val shape = CutCornerShape(7.dp)
+    Column(Modifier.alpha(if (s.folded) .5f else 1f), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            Box(
+                Modifier.size(size).background(if (playing) Gold else Color(0xFF3A1D14), CircleShape)
+                    .border(if (playing) 3.dp else 1.5.dp, if (playing) BrassHi else Gold, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(s.name.take(1).uppercase(), color = if (playing) OnBrass else BrassHi,
+                    fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = if (small) 14.sp else 20.sp)
+            }
+            // cartes cachées, montrées à l'abattage
+            if (!s.folded && s.hole.size == 2) s.hole.forEach { PlayingCard(it.takeIf { g.showCards }, if (small) 18 else 22, back = true) }
+        }
+        Column(
+            Modifier.width(94.dp).background(Plaque, shape).border(1.dp, if (playing) BrassHi else Gold, shape).padding(vertical = 2.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text("${s.name} ${roles(g, i)}".trim(), color = Ink, fontSize = 12.sp, lineHeight = 14.sp,
+                fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 4.dp))
+            Text("${s.stack}", color = BrassHi, fontSize = 12.sp, lineHeight = 14.sp)
+        }
+        val action = listOfNotNull(s.last.ifEmpty { null }, "${s.bet}".takeIf { s.bet > 0 }).joinToString(" ")
+        if (action.isNotEmpty()) Text(action, color = Ink, fontSize = 11.sp, lineHeight = 13.sp, maxLines = 1,
+            modifier = Modifier.background(Bg.copy(alpha = .7f), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp))
+    }
+}
+
+@Composable
+private fun Controls(vm: OfflineViewModel, g: Game) {
+    val actor = g.actor
+    val full = Modifier.fillMaxWidth()
+    when {
+        g.street == Street.DONE -> HandOver(vm, g)
+        g.config.realCards && vm.dealt != vm.dealKey -> PlaqueBox(full) {
+            Title(
+                when (g.street) {
+                    Street.PREFLOP -> "${g.seats[g.button].name} distribue 2 cartes à chacun"
+                    Street.FLOP -> "Distribuez le flop : 3 cartes"
+                    Street.TURN -> "Distribuez le turn : 1 carte"
+                    else -> "Distribuez la river : 1 carte"
+                }, 17,
+            )
+            Action3("C'est distribué", Green, full) { vm.confirmDealt() }
+        }
+        g.seats[actor].bot != null -> PlaqueBox(full) { Text("${g.seats[actor].name} réfléchit…", color = Muted) }
+        !g.config.realCards && vm.humans > 1 && vm.revealed != actor -> PlaqueBox(full) {
+            Title("Passe le téléphone à ${g.seats[actor].name}", 18)
+            Text("Les autres ne regardent pas.", color = Muted, fontSize = 13.sp)
+            Action3("Je suis ${g.seats[actor].name} : voir mes cartes", Green, full) { vm.reveal() }
+        }
+        else -> Turn(vm, g, actor)
+    }
+}
+
+@Composable
+private fun Turn(vm: OfflineViewModel, g: Game, i: Int) {
+    val s = g.seats[i]
+    val toCall = g.toCall(i)
+    val min = g.minRaiseTo(i)
+    val max = g.maxRaiseTo(i)
+    // « Relancer » ouvre le choix de la mise (vm.raise > 0) ; gardé dans le ViewModel pour survivre au redessin
+    val choosing = vm.raise > 0
+    val amount = vm.raise.coerceIn(min, max)
+    val verb = if (g.currentBet == 0) "Miser" else "Relancer"
+
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+        Title(if (vm.humans == 1) "À toi de jouer" else "À toi, ${s.name}", 16)
+        if (!g.config.realCards && vm.adviceAllowed) {
+            Spacer(Modifier.width(10.dp))
+            Text(
+                if (vm.computing) "Calcul…" else "Conseil", color = BrassHi, fontSize = 13.sp,
+                modifier = Modifier.background(Plaque, CircleShape).border(1.dp, Gold, CircleShape)
+                    .clickable { vm.askAdvice() }.padding(horizontal = 14.dp, vertical = 7.dp),
+            )
+        }
+    }
+    vm.advice?.let { PlaqueBox(Modifier.fillMaxWidth()) { Text(it.text, color = Ink, fontSize = 14.sp) } }
+
+    if (choosing) PlaqueBox(Modifier.fillMaxWidth()) {
+        fun preset(fraction: Double) {
+            vm.raise = (g.currentBet + ((g.pot + toCall) * fraction).roundToInt()).coerceIn(min, max)
+        }
+        if (max > min) {
+            Slider(
+                amount.toFloat(),
+                {
+                    // on avance par petites blinds, sauf tout au bout : le tapis exact
+                    val step = g.smallBlind
+                    val v = it.roundToInt()
+                    vm.raise = if (v >= max - step / 2) max else (v / step * step).coerceIn(min, max)
+                },
+                valueRange = min.toFloat()..max.toFloat(),
+                colors = SliderDefaults.colors(inactiveTrackColor = BrassLo.copy(alpha = .4f)),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("Min" to { vm.raise = min }, "½ pot" to { preset(0.5) }, "Pot" to { preset(1.0) }, "Tapis" to { vm.raise = max })
+                    .forEach { (label, choose) -> Ghost(label, Modifier.weight(1f)) { choose() } }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Action3("Annuler", Wine, Modifier.weight(1f)) { vm.raise = 0 }
+            Action3(if (amount >= max) "Tapis $max" else "$verb $amount", Green, Modifier.weight(2f)) { vm.play(Action.Raise(amount)) }
+        }
+    } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Action3("Se coucher", Wine, Modifier.weight(1f)) { vm.play(Action.Fold) }
+        Action3(
+            if (toCall == 0) "Parole" else if (toCall >= s.stack) "Tapis $toCall" else "Suivre $toCall",
+            Amber, Modifier.weight(1f),
+        ) { vm.play(if (toCall == 0) Action.Check else Action.Call) }
+        if (g.canRaise(i)) Action3(verb, Green, Modifier.weight(1f)) { vm.raise = min }
+    }
+}
+
+/** Vrai paquet : on désigne le ou les gagnants de chaque pot. */
+@Composable
+private fun Showdown(vm: OfflineViewModel, g: Game) {
+    val pots = g.pots()
+    val chosen = remember { pots.map { p -> mutableStateOf(if (p.eligible.size == 1) p.eligible.toSet() else emptySet()) } }
+    PlaqueBox(Modifier.fillMaxWidth()) {
+        Title("Abattage", 18)
+        Text("Finissez de distribuer les cartes du milieu si besoin, montrez vos mains, puis touchez le gagnant (plusieurs en cas d'égalité).",
+            color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center)
+    }
+    pots.forEachIndexed { k, p ->
+        PlaqueBox(Modifier.fillMaxWidth()) {
+            val name = if (p.eligible.size == 1) "Mise non suivie" else if (k == 0) "Pot principal" else "Pot annexe $k"
+            Title("$name : ${p.amount}", 16)
+            p.eligible.forEach { i ->
+                val on = i in chosen[k].value
+                Text(
+                    (if (on) "\u2713  " else "") + g.seats[i].name,
+                    color = if (on) OnBrass else Ink, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.fillMaxWidth().background(if (on) Gold else Color(0xFF0A1B14), RoundedCornerShape(8.dp))
+                        .clickable { chosen[k].value = if (on) chosen[k].value - i else chosen[k].value + i }
+                        .padding(12.dp),
+                )
+            }
+        }
+    }
+    Action3("Distribuer les jetons", Green, Modifier.fillMaxWidth(), enabled = chosen.all { it.value.isNotEmpty() }) {
+        vm.settle(chosen.map { it.value.toList() })
+    }
+}
+
+@Composable
+private fun HandOver(vm: OfflineViewModel, g: Game) {
+    val full = Modifier.fillMaxWidth()
+    PlaqueBox(full) { g.results.forEach { Text(it, color = Ink, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) } }
+    val champion = g.winner
+    if (champion != null) {
+        PlaqueBox(full) { Title("${champion.name} gagne le tournoi !", 20) }
+        Action3("Nouvelle partie", Green, full) { vm.quit() }
+        return
+    }
+    if (!g.config.tournament) g.seats.forEachIndexed { i, s ->
+        if (s.stack == 0 && s.bot == null) Action3("${s.name} recave ${g.config.startStack}", Amber, full) { vm.rebuy(i) }
+    }
+    val ready = g.canDeal || !g.config.tournament && g.seats.any { it.bot != null && it.stack == 0 }
+    Action3("Main suivante", Green, full, enabled = ready) { vm.nextHand() }
+}
+
+/** Une carte ; [card] nulle = emplacement vide, ou carte cachée si [back]. */
+@Composable
+private fun PlayingCard(card: Card?, width: Int, back: Boolean = false) {
+    val shape = RoundedCornerShape((width / 9).dp)
+    val fill = if (card != null) Color(0xFFFFFBF0) else if (back) Wine else Color(0x66000000)
+    Box(
+        Modifier.size(width.dp, (width * 1.4f).dp).background(fill, shape).border(1.dp, Gold, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (card != null) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            val ink = if (card.red) Color(0xFFB3261E) else Color(0xFF1A1208)
+            val size = (width * .42f).sp
+            Text(card.label, color = ink, fontSize = size, fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.Serif, lineHeight = size)
+            Text(card.symbol, color = ink, fontSize = size, lineHeight = size)
+        }
+    }
+}
