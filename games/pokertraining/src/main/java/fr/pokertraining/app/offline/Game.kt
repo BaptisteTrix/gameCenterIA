@@ -40,6 +40,9 @@ data class Config(
 
 data class Pot(val amount: Int, val eligible: List<Int>)
 
+/** Des jetons qui quittent un siège pour le pot, ou l'inverse. */
+data class ChipMove(val seat: Int, val amount: Int, val toPot: Boolean)
+
 /** Une table de Texas Hold'em sans limite. */
 class Game(val config: Config, val seats: List<Seat>, private val random: Random = Random.Default) {
     var handNumber = 0; private set
@@ -57,6 +60,8 @@ class Game(val config: Config, val seats: List<Seat>, private val random: Random
     /** Résumé de la main terminée. */
     val results = mutableListOf<String>()
     var showCards = false; private set
+    /** Les mouvements de jetons pas encore montrés à l'écran. */
+    val moves = mutableListOf<ChipMove>()
 
     val pot: Int get() = seats.sumOf { it.total }
     val canDeal: Boolean get() = street == Street.DONE && seats.count { it.stack > 0 } >= 2
@@ -102,6 +107,7 @@ class Game(val config: Config, val seats: List<Seat>, private val random: Random
         val paid = minOf(chips, s.stack)
         s.stack -= paid; s.bet += paid; s.total += paid
         if (s.stack == 0) s.allIn = true
+        if (paid > 0) moves += ChipMove(i, paid, toPot = true)
     }
 
     fun toCall(i: Int): Int = maxOf(0, minOf(currentBet - seats[i].bet, seats[i].stack))
@@ -179,6 +185,7 @@ class Game(val config: Config, val seats: List<Seat>, private val random: Random
         val w = seats.indexOfFirst { !it.folded }
         val amount = pot
         seats[w].stack += amount
+        moves += ChipMove(w, amount, toPot = false)
         results += "${seats[w].name} remporte $amount (tout le monde s'est couché)"
         end()
     }
@@ -232,6 +239,7 @@ class Game(val config: Config, val seats: List<Seat>, private val random: Random
             for (i in order) {
                 val gain = share + if (odd-- > 0) 1 else 0
                 seats[i].stack += gain
+                moves += ChipMove(i, gain, toPot = false)
                 val how = handName(i).let { if (it.isEmpty()) "" else " ($it)" }
                 results += if (p.eligible.size == 1) "${seats[i].name} récupère $gain (mise non suivie)"
                 else "${seats[i].name} gagne $gain$how"

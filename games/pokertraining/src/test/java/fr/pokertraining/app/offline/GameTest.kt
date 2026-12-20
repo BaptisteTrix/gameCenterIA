@@ -109,6 +109,9 @@ class GameTest {
                 }
                 assertEquals(Street.DONE, g.street)
                 assertEquals(500 * n, seats.sumOf { it.stack })
+                // ce qui est parti vers le pot en ressort en entier : les animations ne mentent pas
+                assertEquals(g.moves.filter { it.toPot }.sumOf { it.amount }, g.moves.filter { !it.toPot }.sumOf { it.amount })
+                g.moves.clear()
             }
         }
     }

@@ -16,6 +16,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -42,6 +44,8 @@ internal fun TableScreen(vm: OfflineViewModel) {
     BackHandler { leaving = true }
     val version = vm.version
     val g = vm.game ?: return
+    // en dehors de key(version) : les positions et les vols durent d'un coup à l'autre
+    val anchors = remember { mutableMapOf<Int, Offset>() }
 
     Box(Modifier.fillMaxSize()) {
         Backdrop()
@@ -54,7 +58,7 @@ internal fun TableScreen(vm: OfflineViewModel) {
                         Text("Blinds ${g.smallBlind} / ${g.bigBlind}", color = Muted, fontSize = 12.sp)
                     }
                 }
-                PotAndBoard(g)
+                PotAndBoard(vm, g, anchors)
                 if (g.street == Street.SHOWDOWN) {
                     // le choix des gagnants prend toute la place
                     Column(
@@ -62,7 +66,7 @@ internal fun TableScreen(vm: OfflineViewModel) {
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) { Showdown(vm, g) }
                 } else {
-                    Around(vm, g, Modifier.weight(1f).fillMaxWidth())
+                    Around(vm, g, anchors, Modifier.weight(1f).fillMaxWidth())
                     Column(
                         Modifier.fillMaxWidth().heightIn(max = 300.dp).verticalScroll(rememberScrollState()).padding(bottom = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -70,6 +74,7 @@ internal fun TableScreen(vm: OfflineViewModel) {
                 }
             }
         }
+        Flights(vm.flights, anchors) { vm.flights.remove(it) }
     }
 
     if (leaving) AlertDialog(
@@ -111,19 +116,34 @@ private fun Action3(text: String, color: Color, modifier: Modifier = Modifier, e
     ) { Text(text, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, fontSize = 16.sp, textAlign = TextAlign.Center) }
 
 @Composable
-private fun PotAndBoard(g: Game) = Column(
+private fun PotAndBoard(vm: OfflineViewModel, g: Game, anchors: MutableMap<Int, Offset>) = Column(
     Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
 ) {
     // à la fin de la main, les mises ont été distribuées : le pot est vide
-    PlaqueBox { Title(if (g.pot > 0) "POT : ${g.pot}" else "Main terminée", 18) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ChipPile(g.pot, g.bigBlind)
+        PlaqueBox(Modifier.anchor(anchors, POT)) { Title(if (g.pot > 0) "POT : ${g.pot}" else "Main terminée", 18) }
+        ChipPile(g.pot - g.bigBlind * 6, g.bigBlind)
+    }
     if (!g.config.realCards) Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        repeat(5) { PlayingCard(g.board.getOrNull(it), 46) }
+        repeat(5) {
+            val card = g.board.getOrNull(it)
+            val fresh = card != null && it >= vm.newBoardFrom
+            val arrival = rememberArrival(fresh, it - vm.newBoardFrom)
+            Box {
+                PlayingCard(null, 46)
+                if (card != null) Box(Modifier.graphicsLayer {
+                    scaleX = arrival; scaleY = 1.3f - .3f * arrival; alpha = arrival
+                    translationY = -(1 - arrival) * 24.dp.toPx()
+                }) { PlayingCard(card, 46) }
+            }
+        }
     } else PlaqueBox { Text("Les cartes du milieu sont sur la vraie table", color = Muted, fontSize = 12.sp) }
 }
 
 /** Les joueurs de part et d'autre de la table, dans le sens du jeu ; nos cartes au milieu. */
 @Composable
-private fun Around(vm: OfflineViewModel, g: Game, modifier: Modifier) {
+private fun Around(vm: OfflineViewModel, g: Game, anchors: MutableMap<Int, Offset>, modifier: Modifier) {
     val alone = !g.config.realCards && vm.humans == 1
     // seul contre des bots, on est en bas : les autres partent de notre gauche
     val me = if (alone) g.seats.indexOfFirst { it.bot == null } else -1
@@ -137,19 +157,19 @@ private fun Around(vm: OfflineViewModel, g: Game, modifier: Modifier) {
                 Modifier.weight(1f).fillMaxHeight(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Bottom,
-            ) { Hero(vm, g, me) }
+            ) { Hero(vm, g, me, anchors) }
             else Column(
                 Modifier.width(96.dp).fillMaxHeight().padding(top = if (side.size <= 3) 70.dp else 0.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceEvenly,
-            ) { side.forEach { Player(g, it, small = g.seats.size > 6) } }
+            ) { side.forEach { Player(g, it, small = g.seats.size > 6, Modifier.anchor(anchors, it)) } }
         }
     }
 }
 
 /** Nos cartes, posées sur le feutre. */
 @Composable
-private fun Hero(vm: OfflineViewModel, g: Game, me: Int) {
+private fun Hero(vm: OfflineViewModel, g: Game, me: Int, anchors: MutableMap<Int, Offset>) {
     if (g.config.realCards) return
     val i = when {
         me >= 0 -> me
@@ -158,7 +178,10 @@ private fun Hero(vm: OfflineViewModel, g: Game, me: Int) {
     }
     val s = g.seats[i]
     if (s.hole.size < 2) return
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+    Column(
+        if (me >= 0) Modifier.anchor(anchors, me) else Modifier,
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
         PlaqueBox {
             val detail = if (s.folded) "COUCHÉ" else if (g.board.isNotEmpty()) Hands.name(Hands.score(s.hole + g.board)) else "VOS CARTES"
             Text(detail, color = BrassHi, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -178,12 +201,12 @@ private fun roles(g: Game, i: Int) = listOfNotNull(
 ).joinToString(" ")
 
 @Composable
-private fun Player(g: Game, i: Int, small: Boolean) {
+private fun Player(g: Game, i: Int, small: Boolean, modifier: Modifier) {
     val s = g.seats[i]
     val playing = g.actor == i
     val size = if (small) 30.dp else 44.dp
     val shape = CutCornerShape(7.dp)
-    Column(Modifier.alpha(if (s.folded) .5f else 1f), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.alpha(if (s.folded) .5f else 1f), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Box(
                 Modifier.size(size).background(if (playing) Gold else Color(0xFF3A1D14), CircleShape)
@@ -205,6 +228,7 @@ private fun Player(g: Game, i: Int, small: Boolean) {
                 modifier = Modifier.padding(horizontal = 4.dp))
             Text("${s.stack}", color = BrassHi, fontSize = 12.sp, lineHeight = 14.sp)
         }
+        if (s.bet > 0) ChipPile(s.bet, g.bigBlind, Modifier.size(52.dp, 24.dp))
         val action = listOfNotNull(s.last.ifEmpty { null }, "${s.bet}".takeIf { s.bet > 0 }).joinToString(" ")
         if (action.isNotEmpty()) Text(action, color = Ink, fontSize = 11.sp, lineHeight = 13.sp, maxLines = 1,
             modifier = Modifier.background(Bg.copy(alpha = .7f), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp))

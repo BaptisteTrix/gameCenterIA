@@ -38,6 +38,11 @@ class OfflineViewModel : ViewModel() {
     /** Mise choisie pour la relance (0 : le minimum). */
     var raise by mutableIntStateOf(0)
     var computing by mutableStateOf(false); private set
+    /** Jetons et cartes en train de voler. */
+    val flights = mutableStateListOf<Flight>()
+    /** Les cartes du milieu à partir de ce rang viennent d'arriver. */
+    var newBoardFrom = 0; private set
+    private var flightId = 0L
     private var bots: Job? = null
     private val random = Random.Default
 
@@ -61,29 +66,67 @@ class OfflineViewModel : ViewModel() {
         if (!g.canDeal) { changed(); return }
         revealed = -1
         dealt = ""
+        newBoardFrom = 0
+        flights.clear()
         g.startHand()
+        if (!g.config.realCards) {
+            // on distribue en commençant à gauche du donneur, une carte chacun puis la seconde
+            val order = (1..g.seats.size).map { (g.button + it) % g.seats.size }.filter { g.seats[it].hole.size == 2 }
+            repeat(2) { round ->
+                order.forEachIndexed { k, seat ->
+                    flights.add(Flight(flightId++, seat, false, 1, true, (round * order.size + k) * 70))
+                }
+            }
+        }
+        flyChips(g)
         changed()
     }
 
     fun play(action: Action) {
         val g = game ?: return
         if (g.actor < 0 || g.seats[g.actor].bot != null) return
-        g.act(action)
+        step(g) { g.act(action) }
         revealed = -1
         changed()
     }
 
-    fun reveal() { revealed = game?.actor ?: -1; version++ }
+    fun reveal() { revealed = game?.actor ?: -1; redraw() }
 
-    fun confirmDealt() { dealt = dealKey; version++ }
+    fun confirmDealt() { dealt = dealKey; redraw() }
 
-    fun settle(winners: List<List<Int>>) { game?.settle(winners); changed() }
+    fun settle(winners: List<List<Int>>) {
+        val g = game ?: return
+        step(g) { g.settle(winners) }
+        changed()
+    }
 
-    fun rebuy(i: Int) { game?.rebuy(i); version++ }
+    fun rebuy(i: Int) { game?.rebuy(i); redraw() }
+
+    /** Redessine sans rejouer les animations. */
+    private fun redraw() {
+        newBoardFrom = game?.board?.size ?: 0
+        version++
+    }
+
+    private inline fun step(g: Game, move: () -> Unit) {
+        newBoardFrom = g.board.size
+        move()
+        flyChips(g)
+    }
+
+    /** Les mises partent vers le pot, puis le pot vers les gagnants. */
+    private fun flyChips(g: Game) {
+        g.moves.forEach {
+            val chips = (2 + it.amount / (g.bigBlind * 3)).coerceAtMost(7)
+            flights.add(Flight(flightId++, it.seat, it.toPot, chips, false, if (it.toPot) 0 else 650))
+        }
+        g.moves.clear()
+    }
 
     fun quit() {
         bots?.cancel()
         game = null
+        flights.clear()
         advice = null
     }
 
@@ -94,13 +137,13 @@ class OfflineViewModel : ViewModel() {
         val spot = g.spot(i)
         val at = version
         computing = true
-        version++
+        redraw()
         viewModelScope.launch {
             val result = withContext(Dispatchers.Default) { Bot.advise(spot) }
             computing = false
             if (at + 1 == version) {
                 advice = result
-                version++
+                redraw()
             }
         }
     }
@@ -117,7 +160,7 @@ class OfflineViewModel : ViewModel() {
                 val spot = g.spot(g.actor)
                 val level = g.seats[g.actor].bot!!
                 val action = withContext(Dispatchers.Default) { Bot.decide(spot, level, random) }
-                g.act(action)
+                step(g) { g.act(action) }
                 version++
             }
         }
