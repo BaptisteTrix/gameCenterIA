@@ -130,7 +130,9 @@ public class MainActivity extends Activity {
             notch = cutout == null ? 0 : Math.round(cutout.getSafeInsetTop() / getResources().getDisplayMetrics().density);
             if (Build.VERSION.SDK_INT >= 30) {
                 view.setPadding(cutout == null ? 0 : cutout.getSafeInsetLeft(), 0,
-                        cutout == null ? 0 : cutout.getSafeInsetRight(), insets.getInsets(WindowInsets.Type.ime()).bottom);
+                        cutout == null ? 0 : cutout.getSafeInsetRight(),
+                        // clavier, ou fine barre de navigation par gestes : les boutons restent au-dessus
+                        Math.max(insets.getInsets(WindowInsets.Type.ime()).bottom, insets.getInsets(WindowInsets.Type.navigationBars()).bottom));
             }
             applyNotch();
             return insets;
@@ -151,18 +153,10 @@ public class MainActivity extends Activity {
         if (hasFocus) fullScreen();
     }
 
-    /** Masque les informations du haut et les boutons du bas ; un balayage les fait revenir un instant. */
+    /** Plein écran commun : voir PleinEcran (le geste retour marche en un seul glissement). */
     @SuppressWarnings("deprecation")
     private void fullScreen() {
-        if (Build.VERSION.SDK_INT >= 30) {
-            WindowInsetsController bars = getWindow().getInsetsController();
-            if (bars == null) return;
-            bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-            bars.hide(WindowInsets.Type.systemBars());
-        } else {
-            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                    | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
-        }
+        fr.gamecenter.reglages.PleinEcran.apply(this);
     }
 
     @Override

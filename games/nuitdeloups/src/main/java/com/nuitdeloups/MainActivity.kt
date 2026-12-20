@@ -38,12 +38,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Plein écran pour que le cadre aille d'un bord à l'autre ; un balayage fait revenir les barres. */
-    private fun fullScreen() {
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            hide(WindowInsetsCompat.Type.systemBars())
-        }
-    }
+    private fun fullScreen() = fr.gamecenter.reglages.PleinEcran.apply(this)
 }
 
 /** Sauvegarde : la composition et la suite des réponses suffisent à reconstruire la partie. */

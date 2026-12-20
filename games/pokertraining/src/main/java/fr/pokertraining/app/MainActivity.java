@@ -159,18 +159,10 @@ public class MainActivity extends Activity {
         if (hasFocus) fullScreen();
     }
 
-    /** Masque les informations du haut et les boutons du bas ; un balayage les fait revenir un instant. */
+    /** Plein écran commun : voir PleinEcran (le geste retour marche en un seul glissement). */
     @SuppressWarnings("deprecation")
     private void fullScreen() {
-        if (Build.VERSION.SDK_INT >= 30) {
-            WindowInsetsController bars = getWindow().getInsetsController();
-            if (bars == null) return;
-            bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-            bars.hide(WindowInsets.Type.systemBars());
-        } else {
-            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                    | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
-        }
+        fr.gamecenter.reglages.PleinEcran.apply(this);
     }
 
     @Override

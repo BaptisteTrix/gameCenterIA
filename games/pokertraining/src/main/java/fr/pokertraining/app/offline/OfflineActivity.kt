@@ -80,13 +80,8 @@ class OfflineActivity : ComponentActivity() {
         if (hasFocus) fullScreen()
     }
 
-    /** Masque les informations du haut et les boutons du bas ; un balayage les fait revenir un instant. */
-    private fun fullScreen() {
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            hide(WindowInsetsCompat.Type.systemBars())
-        }
-    }
+    /** Plein écran commun : voir PleinEcran (le geste retour marche en un seul glissement). */
+    private fun fullScreen() = fr.gamecenter.reglages.PleinEcran.apply(this)
 }
 
 @Composable
