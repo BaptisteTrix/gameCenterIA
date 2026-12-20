@@ -35,6 +35,7 @@ avec une autre clé, les mises à jour ne s'installent plus sans désinstaller l
 | `games/complice/`, `games/undercover/` | WebView : `assets/<jeu>/index.html` |
 | `games/nuitdeloups/` | « Loups-Garous », Compose, cartes dans `assets/loups_cartes/` |
 | `games/timesup/` | Compose, thème « Le cadran » |
+| `games/shared/` | Commun à tous : `Reglages` (son, vibrations), `EdgePanel` (panneau ouvert en glissant depuis le bord droit, au milieu) |
 
 ## À respecter
 
@@ -45,6 +46,8 @@ avec une autre clé, les mises à jour ne s'installent plus sans désinstaller l
 - Messages de commit : ils s'affichent tels quels dans l'écran « Quoi de neuf ? » de l'appli
   (`changelog` dans `app/build.gradle.kts`). En français, compréhensibles par un joueur. Un message
   qui contient « CLAUDE.md » ou « README » n'y apparaît pas.
+- Son et vibrations : tout nouveau son ou vibration demande d'abord `Reglages.son()` / `Reglages.vibration()`
+  (en page web : `window.Reglages`). Chaque nouvel écran de jeu appelle `EdgePanel.attach(this)`.
 - Prénoms communs aux jeux : réglages `joueurs_communs` (clé `names`, un prénom par ligne), lus par
   `Roster` (Loups-Garous, poker) et par le pont JavaScript d'Undercover et du Complice.
 
