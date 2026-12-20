@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.Bombe" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF140C0A</item>
+    </style>
+</resources>

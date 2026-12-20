@@ -5,8 +5,8 @@ import org.junit.Test
 
 class GamesTest {
     @Test fun chaqueJeuEstUnique() {
-        assertEquals(5, GAMES.map { it.activity }.toSet().size)
-        assertEquals(5, GAMES.map { it.id }.toSet().size)
+        assertEquals(GAMES.size, GAMES.map { it.activity }.toSet().size)
+        assertEquals(GAMES.size, GAMES.map { it.id }.toSet().size)
     }
 
     @Test

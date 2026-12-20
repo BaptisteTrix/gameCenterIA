@@ -20,6 +20,7 @@ val GAMES = listOf(
     Game("nuitdeloups", "Loups-Garous", com.nuitdeloups.MainActivity::class.java, 0xFF2C3F8F to 0xFF0A0F2B, "🐺"),
     Game("undercover", "Undercover", fr.undercover.jeu.MainActivity::class.java, 0xFF5B2A86 to 0xFF160826, "🕵️"),
     Game("timesup", "Time's Up", fr.timesup.game.MainActivity::class.java, 0xFFC2275A to 0xFF420A1E, "⏳"),
+    Game("labombe", "La Bombe", fr.gamecenter.bombe.MainActivity::class.java, 0xFFE0581C to 0xFF2A0D06, "💣"),
 )
 
 /**
