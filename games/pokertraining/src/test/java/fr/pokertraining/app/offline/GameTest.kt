@@ -131,4 +131,12 @@ class GameTest {
         // neuvième main d'un tournoi : les blinds ont monté
         assertEquals(Config().smallBlind * 2, g.smallBlind)
     }
+
+    @Test fun `chaque joueur a son propre portrait, toujours le meme`() {
+        val names = listOf("Max", "Nina", "Hugo", "Léa", "Max2", "Zoé", "Tom", "Inès", "Paul")
+        val faces = portraits(names, 12)
+        assertEquals(names.size, faces.toSet().size)
+        assertEquals(faces, portraits(names, 12))
+        assertEquals(faces[0], portraits(listOf("max"), 12)[0])
+    }
 }

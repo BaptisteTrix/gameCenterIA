@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
@@ -212,11 +213,29 @@ private fun roles(g: Game, i: Int) = listOfNotNull(
     "D".takeIf { i == g.button }, tr("PB", "SB").takeIf { i == g.smallBlindSeat }, tr("GB", "BB").takeIf { i == g.bigBlindSeat },
 ).joinToString(" ")
 
+private val AVATARS = listOf(
+    R.drawable.avatar_0, R.drawable.avatar_1, R.drawable.avatar_2, R.drawable.avatar_3, R.drawable.avatar_4, R.drawable.avatar_5,
+    R.drawable.avatar_6, R.drawable.avatar_7, R.drawable.avatar_8, R.drawable.avatar_9, R.drawable.avatar_10, R.drawable.avatar_11,
+)
+
+/** Portrait du siège [i] : choisi d'après le prénom, sans que deux joueurs de la table aient le même. */
+internal fun avatarOf(g: Game, i: Int): Int = portraits(g.seats.map { it.name }, AVATARS.size)[i]
+
+internal fun portraits(names: List<String>, count: Int): List<Int> {
+    val taken = mutableSetOf<Int>()
+    return names.map { name ->
+        var k = Math.floorMod(name.lowercase().trim().hashCode(), count)
+        while (k in taken && taken.size < count) k = (k + 1) % count
+        taken += k
+        k
+    }
+}
+
 @Composable
 private fun Player(g: Game, i: Int, small: Boolean, modifier: Modifier) {
     val s = g.seats[i]
     val playing = g.actor == i
-    val size = if (small) 30.dp else 44.dp
+    val size = if (small) 36.dp else 52.dp
     val shape = CutCornerShape(7.dp)
     Column(modifier.alpha(if (s.folded) .5f else 1f), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -225,8 +244,12 @@ private fun Player(g: Game, i: Int, small: Boolean, modifier: Modifier) {
                     .border(if (playing) 3.dp else 1.5.dp, if (playing) BrassHi else Gold, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(s.name.take(1).uppercase(), color = if (playing) OnBrass else BrassHi,
-                    fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = if (small) 14.sp else 20.sp)
+                // portrait peint, le même pour un prénom donné d'une main à l'autre
+                Image(
+                    painterResource(AVATARS[avatarOf(g, i)]), null,
+                    Modifier.fillMaxSize().padding(if (playing) 3.dp else 1.5.dp).clip(CircleShape),
+                    contentScale = ContentScale.Crop,
+                )
             }
             // cartes cachées, montrées à l'abattage
             if (!s.folded && s.hole.size == 2) s.hole.forEach { PlayingCard(it.takeIf { g.showCards }, if (small) 18 else 22, back = true) }

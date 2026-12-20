@@ -1,6 +1,6 @@
 # Game Center IA : reprise de la maintenance
 
-Appli Android unique regroupant cinq jeux. Lis aussi `README.md`.
+Appli Android unique regroupant sept jeux. Lis aussi `README.md`.
 
 ## Parler avec l'utilisateur
 
@@ -31,10 +31,12 @@ avec une autre clé, les mises à jour ne s'installent plus sans désinstaller l
 | Dossier | Contenu |
 |---|---|
 | `app/` | Accueil (Compose) : `Games.kt` liste les jeux, `Icons.kt` les trois icônes au choix, `Decor.kt` le décor. Affiches dans `assets/images/` |
-| `games/pokertraining/` | En ligne : WebView du site (`MainActivity.java`, réglages dans son `gradle.properties`). Hors ligne : `offline/` (moteur `Game.kt`, `Bot.kt`, table `TableScreen.kt`, `Animations.kt`, langues `Lang.kt`) |
+| `games/pokertraining/` | Portraits des joueurs : `res/drawable-nodpi/avatar_*.png` (images Gemini découpées). En ligne : WebView du site (`MainActivity.java`, réglages dans son `gradle.properties`). Hors ligne : `offline/` (moteur `Game.kt`, `Bot.kt`, table `TableScreen.kt`, `Animations.kt`, langues `Lang.kt`) |
 | `games/complice/`, `games/undercover/` | WebView : `assets/<jeu>/index.html` |
 | `games/nuitdeloups/` | « Loups-Garous », Compose, cartes dans `assets/loups_cartes/` |
 | `games/timesup/` | Compose, thème « Le cadran » |
+| `games/bombe/` | « La Bombe », Compose : moteur `Bomb.kt`, syllabes `Syllables.kt` |
+| `games/faussaire/` | « Le Faussaire », Compose : moteur `Forgery.kt`, mots `Words.kt`, dessin au doigt ou sur papier |
 | `games/shared/` | Commun à tous : `Reglages` (son, vibrations), `EdgePanel` (panneau ouvert en glissant depuis le bord droit, au milieu) |
 
 ## À respecter
@@ -53,4 +55,4 @@ avec une autre clé, les mises à jour ne s'installent plus sans désinstaller l
 
 ## Restes possibles (non demandés)
 
-Poker : initiales à la place des portraits des joueurs (attend les images Gemini).
+Rien pour l'instant.
