@@ -1,6 +1,7 @@
 package fr.gamecenter.faussaire
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,6 +19,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -38,12 +46,18 @@ import androidx.compose.ui.unit.sp
 import fr.gamecenter.reglages.Joueurs
 
 // Atelier d'artiste : papier crème, encre, touches de vermillon.
-private val Paper = Color(0xFFF4EDE0)
-private val Sheet = Color(0xFFFFFCF5)
-private val Ink = Color(0xFF2B2A33)
-private val Soft = Color(0xFF7A7266)
-private val Vermilion = Color(0xFFD2463C)
-private val Rule = Color(0xFFD9CFBE)
+// Style « carnet de croquis » : page quadrillée, spirale, scotch, feutres de couleur.
+private val Paper = Color(0xFFFBF8F1)
+private val Grid = Color(0xFFDCE2EA)
+private val Sheet = Color(0xFFFFFEFA)
+private val Ink = Color(0xFF23252B)
+private val Soft = Color(0xFF6E6A62)
+private val Vermilion = Color(0xFFE25A55)
+private val Leaf = Color(0xFF5BB04A)
+private val Sky = Color(0xFF4A86D0)
+private val Peach = Color(0xFFF6D9B4)
+private val Rule = Ink.copy(alpha = .75f)
+private val Hand = FontFamily(Font(R.font.patrick_hand))
 
 /** Une couleur d'encre par joueur. */
 val INKS = listOf(
@@ -56,12 +70,20 @@ private fun inkOf(i: Int) = INKS[i % INKS.size]
 @Composable
 fun ForgeryApp(vm: ForgeryViewModel, onExit: () -> Unit) {
     MaterialTheme(
-        colorScheme = lightColorScheme(primary = Ink, onPrimary = Sheet, background = Paper, surface = Sheet, onSurface = Ink, secondary = Vermilion),
+        colorScheme = lightColorScheme(primary = Sky, onPrimary = Sheet, background = Paper, surface = Sheet, onSurface = Ink, secondary = Vermilion),
+        typography = Typography().let { t ->
+            Typography(
+                bodyLarge = t.bodyLarge.copy(fontFamily = Hand, fontSize = 18.sp), bodyMedium = t.bodyMedium.copy(fontFamily = Hand, fontSize = 17.sp),
+                labelLarge = t.labelLarge.copy(fontFamily = Hand, fontSize = 17.sp), titleLarge = t.titleLarge.copy(fontFamily = Hand),
+                headlineSmall = t.headlineSmall.copy(fontFamily = Hand), bodySmall = t.bodySmall.copy(fontFamily = Hand),
+            )
+        },
     ) {
         val version = vm.version
         BackHandler { if (vm.phase == Phase.SETUP) onExit() else vm.menu() }
-        Box(Modifier.fillMaxSize().background(Paper)) {
-            Box(Modifier.fillMaxSize().safeDrawingPadding().padding(18.dp)) {
+        Box(Modifier.fillMaxSize()) {
+            Notebook()
+            Box(Modifier.fillMaxSize().safeDrawingPadding().padding(start = 40.dp, end = 16.dp, top = 16.dp, bottom = 16.dp)) {
                 key(version) {
                     when (vm.phase) {
                         Phase.SETUP -> Setup(vm, onExit)
@@ -79,24 +101,55 @@ fun ForgeryApp(vm: ForgeryViewModel, onExit: () -> Unit) {
 
 @Composable
 private fun Title(text: String, size: Int = 30, color: Color = Ink) =
-    Text(text, color = color, fontSize = size.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, textAlign = TextAlign.Center)
+    Text(text, color = color, fontSize = (size * 1.1f).sp, fontFamily = Hand, textAlign = TextAlign.Center, lineHeight = (size * 1.2f).sp)
 
 @Composable
-private fun Big(text: String, modifier: Modifier = Modifier, color: Color = Ink, enabled: Boolean = true, onClick: () -> Unit) =
-    Button(
-        onClick, modifier.fillMaxWidth().heightIn(min = 58.dp), enabled = enabled, shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Sheet),
-    ) { Text(text, fontSize = 19.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
+private fun Big(text: String, modifier: Modifier = Modifier, color: Color = Sky, enabled: Boolean = true, onClick: () -> Unit) =
+    Marker(text, modifier.fillMaxWidth(), if (enabled) color else Color(0xFFBDB8AE), enabled, onClick)
+
+/** Bouton colorié au feutre : hachures, contour d'encre, petite ombre décalée. */
+@Composable
+private fun Marker(text: String, modifier: Modifier, color: Color, enabled: Boolean, onClick: () -> Unit) {
+    val dark = Color(color.red * .62f, color.green * .62f, color.blue * .62f)
+    Box(
+        modifier.heightIn(min = 60.dp).clickable(enabled = enabled, onClick = onClick).drawBehind {
+            val r = CornerRadius(14.dp.toPx())
+            val off = 4.dp.toPx()
+            drawRoundRect(dark.copy(alpha = .5f), Offset(off, off), Size(size.width - off, size.height - off), r)
+            val body = Size(size.width - off, size.height - off)
+            drawRoundRect(color, Offset.Zero, body, r)
+            // hachures plus claires, comme un coloriage rapide
+            clipRect(right = body.width, bottom = body.height) {
+                var x = -body.height
+                while (x < body.width) {
+                    drawLine(Color.White.copy(alpha = .16f), Offset(x, body.height), Offset(x + body.height, 0f), 2.dp.toPx())
+                    x += 9.dp.toPx()
+                }
+            }
+            drawRoundRect(dark, Offset.Zero, body, r, style = Stroke(2.5.dp.toPx()))
+        }.padding(end = 4.dp, bottom = 4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text, color = Color.White, fontSize = 25.sp, fontFamily = Hand, textAlign = TextAlign.Center,
+            style = LocalTextStyle.current.copy(shadow = Shadow(dark, Offset(2f, 2f), 2f)),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+        )
+    }
+}
 
 @Composable
 private fun Outline(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) =
-    OutlinedButton(onClick, modifier.fillMaxWidth().heightIn(min = 50.dp), shape = RoundedCornerShape(14.dp)) {
-        Text(text, color = Ink, fontSize = 16.sp, textAlign = TextAlign.Center)
+    OutlinedButton(
+        onClick, modifier.fillMaxWidth().heightIn(min = 50.dp), shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(2.dp, Rule), colors = ButtonDefaults.outlinedButtonColors(containerColor = Sheet.copy(alpha = .8f)),
+    ) {
+        Text(text, color = Ink, fontSize = 20.sp, fontFamily = Hand, textAlign = TextAlign.Center)
     }
 
 @Composable
 private fun Card(content: @Composable ColumnScope.() -> Unit) = Column(
-    Modifier.fillMaxWidth().background(Sheet, RoundedCornerShape(16.dp)).border(1.dp, Rule, RoundedCornerShape(16.dp)).padding(16.dp),
+    Modifier.fillMaxWidth().background(Sheet.copy(alpha = .88f), RoundedCornerShape(16.dp)).border(2.dp, Rule, RoundedCornerShape(16.dp)).padding(16.dp),
     verticalArrangement = Arrangement.spacedBy(10.dp),
     content = content,
 )
@@ -108,7 +161,8 @@ private fun <T> Choices(options: List<Pair<T, String>>, selected: T, onSelect: (
             val on = value == selected
             OutlinedButton(
                 { onSelect(value) }, Modifier.weight(1f).heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = if (on) Ink else Color.Transparent, contentColor = if (on) Sheet else Ink),
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = if (on) Sky else Color.Transparent, contentColor = if (on) Sheet else Ink),
+                border = BorderStroke(2.dp, if (on) Sky else Rule),
                 contentPadding = PaddingValues(horizontal = 6.dp),
             ) { Text(label, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
         }
@@ -258,11 +312,62 @@ private fun Deal(vm: ForgeryViewModel) {
 @Composable
 private fun TurnHeader(g: Forgery) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("Tour ${g.roundNumber} / ${g.rounds} · catégorie ${g.category}", color = Soft)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Dot(g.drawer, 18); Title("À ${g.names[g.drawer]} de dessiner", 26)
+        Text("☆ Tour ${g.roundNumber} / ${g.rounds} · ${g.category} ☆", color = Soft)
+        Bubble {
+            Dot(g.drawer, 18)
+            Text("À ${g.names[g.drawer]} de dessiner !", fontSize = 30.sp, fontFamily = Hand, color = Ink)
         }
     }
+}
+
+/** Bulle de BD dessinée à la main, avec une ombre pêche et une petite queue à gauche. */
+@Composable
+private fun Bubble(content: @Composable RowScope.() -> Unit) = Row(
+    Modifier.padding(top = 4.dp, bottom = 14.dp).drawBehind {
+        val r = CornerRadius(26.dp.toPx())
+        val off = 5.dp.toPx()
+        val w = 2.5.dp.toPx()
+        drawRoundRect(Peach, Offset(off, off), size, r)
+        val tail = Path().apply {
+            moveTo(size.width * .12f, size.height - w)
+            lineTo(size.width * .08f, size.height + 12.dp.toPx())
+            lineTo(size.width * .22f, size.height - w)
+            close()
+        }
+        drawRoundRect(Sheet, Offset.Zero, size, r)
+        drawPath(tail, Sheet)
+        drawRoundRect(Ink, Offset.Zero, size, r, style = Stroke(w))
+        drawPath(tail, Ink, style = Stroke(w, join = StrokeJoin.Round))
+        drawLine(Sheet, Offset(size.width * .12f + w, size.height - w / 2), Offset(size.width * .22f - w, size.height - w / 2), w * 1.6f)
+    }.padding(horizontal = 22.dp, vertical = 10.dp),
+    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), content = content,
+)
+
+/** Page de carnet : quadrillage, spirale à gauche, deux bouts de scotch. */
+@Composable
+private fun Notebook() = Canvas(Modifier.fillMaxSize()) {
+    drawRect(Paper)
+    val step = 22.dp.toPx()
+    var x = 0f
+    while (x < size.width) { drawLine(Grid, Offset(x, 0f), Offset(x, size.height), 1f); x += step }
+    var y = 0f
+    while (y < size.height) { drawLine(Grid, Offset(0f, y), Offset(size.width, y), 1f); y += step }
+    // spirale
+    val ring = 34.dp.toPx()
+    y = ring / 2
+    while (y < size.height) {
+        drawCircle(Color(0xFFCFC8BA), 4.dp.toPx(), Offset(22.dp.toPx(), y))
+        drawRoundRect(Color(0xFF3A3A40), Offset(2.dp.toPx(), y - 4.dp.toPx()), Size(22.dp.toPx(), 7.dp.toPx()), CornerRadius(4.dp.toPx()))
+        drawRoundRect(Color(0xFF8C8C94), Offset(4.dp.toPx(), y - 3.dp.toPx()), Size(16.dp.toPx(), 2.dp.toPx()), CornerRadius(1.dp.toPx()))
+        y += ring
+    }
+    // scotch
+    fun tape(at: Offset, angle: Float) = rotate(angle, at) {
+        drawRect(Color(0x99E9DDBE), at - Offset(45.dp.toPx(), 13.dp.toPx()), Size(90.dp.toPx(), 26.dp.toPx()))
+    }
+    tape(Offset(size.width * .2f, 30.dp.toPx()), -18f)
+    tape(Offset(size.width - 40.dp.toPx(), 40.dp.toPx()), 28f)
+    tape(Offset(size.width - 50.dp.toPx(), size.height - 26.dp.toPx()), -22f)
 }
 
 @Composable
@@ -276,8 +381,8 @@ private fun PhoneDrawing(vm: ForgeryViewModel) {
             color = Soft, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         DrawingSheet(vm.lines, pending, Modifier.weight(1f).fillMaxWidth(), editable = !traced, vm = vm)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Outline("Effacer", Modifier.weight(1f), vm::erase)
-            Big("Valider ✓", Modifier.weight(2f), color = inkOf(g.drawer), enabled = traced) { vm.done() }
+            Big("Effacer", Modifier.weight(1f), color = Vermilion, onClick = vm::erase)
+            Big("Valider ✓", Modifier.weight(1.4f), color = Leaf, enabled = traced) { vm.done() }
         }
     }
 }
@@ -295,7 +400,7 @@ private fun DrawingSheet(lines: List<Line>, pending: Line?, modifier: Modifier, 
         ) { change, _ -> vm.strokeMove(norm(change.position)) }
     } else Modifier
     Canvas(
-        modifier.background(Sheet, RoundedCornerShape(18.dp)).border(1.5.dp, Rule, RoundedCornerShape(18.dp)).clipToBounds().then(input),
+        modifier.drawBehind { rainbowDashes() }.clipToBounds().then(input),
     ) {
         size = this.size
         lines.forEach { line(it) }
@@ -408,5 +513,23 @@ private fun Result(vm: ForgeryViewModel) {
             Outline("Menu", Modifier.weight(1f), vm::menu)
             Big("Manche suivante", Modifier.weight(2f), color = Vermilion) { vm.start() }
         }
+    }
+}
+
+/** Cadre en pointillés de toutes les couleurs, comme tracé au feutre. */
+private fun DrawScope.rainbowDashes() {
+    val dash = 14.dp.toPx()
+    val gap = 9.dp.toPx()
+    val r = 22.dp.toPx()
+    val outline = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height, CornerRadius(r))) }
+    val measure = androidx.compose.ui.graphics.PathMeasure().apply { setPath(outline, false) }
+    var d = 0f
+    var k = 0
+    while (d < measure.length) {
+        val piece = Path()
+        measure.getSegment(d, minOf(d + dash, measure.length), piece, true)
+        drawPath(piece, INKS[listOf(0, 3, 2, 1, 6)[k % 5]].copy(alpha = .85f), style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
+        d += dash + gap
+        k++
     }
 }

@@ -2,7 +2,9 @@ package fr.gamecenter.bombe
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,6 +27,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -36,26 +40,39 @@ import fr.gamecenter.reglages.Joueurs
 import kotlin.math.sin
 import kotlin.random.Random
 
-private val Night = Color(0xFF140C0A)
-private val Ember = Color(0xFF2A1612)
-private val Orange = Color(0xFFFF7A1A)
-private val Flame = Color(0xFFFFC23D)
-private val Red = Color(0xFFE5322D)
-private val Cream = Color(0xFFF5ECD2)
-private val Muted = Color(0xFFB59C88)
+// Style « manuel de démineur » : papier kraft, encre brune, pochoir rouge brique.
+private val Kraft = Color(0xFFE2CAA6)
+private val KraftDark = Color(0xFFC4A275)
+private val Ink = Color(0xFF3B2E22)
+private val Brick = Color(0xFFB8432F)
+private val BrickDark = Color(0xFF7A2A1E)
+private val Spark = Color(0xFFF08A2C)
+private val Muted = Color(0xFF7A6650)
+private val Night = Ink
+private val Orange = Brick
+private val Flame = Brick
+private val Red = Brick
+private val Cream = Ink
+private val Ember = Color(0xFFEFE0C4)
+private val Stencil = FontFamily(Font(R.font.stardos_stencil, FontWeight.Bold))
+private val Typewriter = FontFamily(Font(R.font.special_elite))
 
 @Composable
 fun BombApp(vm: BombViewModel, onExit: () -> Unit) {
     MaterialTheme(
-        colorScheme = darkColorScheme(primary = Orange, onPrimary = Night, background = Night, surface = Ember, onSurface = Cream),
+        colorScheme = lightColorScheme(primary = Brick, onPrimary = Kraft, background = Kraft, surface = Ember, onSurface = Ink, outline = Ink),
+        typography = Typography().let { t ->
+            Typography(
+                bodyLarge = t.bodyLarge.copy(fontFamily = Typewriter), bodyMedium = t.bodyMedium.copy(fontFamily = Typewriter),
+                labelLarge = t.labelLarge.copy(fontFamily = Typewriter), titleLarge = t.titleLarge.copy(fontFamily = Typewriter),
+                headlineSmall = t.headlineSmall.copy(fontFamily = Typewriter),
+            )
+        },
     ) {
         val version = vm.version
         BackHandler { if (vm.phase == Phase.SETUP) onExit() else vm.menu() }
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.radialGradient(listOf(Color(0xFF3A1A10), Night), radius = 1400f),
-            ),
-        ) {
+        Box(Modifier.fillMaxSize()) {
+            KraftPaper()
             Box(Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp)) {
                 key(version) {
                     when (vm.phase) {
@@ -72,20 +89,23 @@ fun BombApp(vm: BombViewModel, onExit: () -> Unit) {
 }
 
 @Composable
-private fun Title(text: String, size: Int = 30, color: Color = Flame) =
-    Text(text, color = color, fontSize = size.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.Serif, textAlign = TextAlign.Center)
+private fun Title(text: String, size: Int = 30, color: Color = Brick) =
+    Text(text, color = color, fontSize = size.sp, fontFamily = Stencil, textAlign = TextAlign.Center, lineHeight = (size * 1.05).sp)
 
 @Composable
 private fun Big(text: String, modifier: Modifier = Modifier, color: Color = Orange, enabled: Boolean = true, onClick: () -> Unit) =
     Button(
-        onClick, modifier.fillMaxWidth().heightIn(min = 60.dp), enabled = enabled, shape = RoundedCornerShape(18.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Night),
-    ) { Text(text, fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
+        onClick, modifier.fillMaxWidth().heightIn(min = 60.dp).border(3.dp, BrickDark, RoundedCornerShape(10.dp)).padding(3.dp)
+            .border(1.dp, Kraft.copy(alpha = .6f), RoundedCornerShape(7.dp)),
+        enabled = enabled, shape = RoundedCornerShape(7.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Kraft, disabledContainerColor = KraftDark, disabledContentColor = Muted),
+    ) { Text(text, fontSize = 21.sp, fontFamily = Typewriter, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
 
 @Composable
 private fun Card(content: @Composable ColumnScope.() -> Unit) = Column(
-    Modifier.fillMaxWidth().background(Ember.copy(alpha = .9f), RoundedCornerShape(18.dp))
-        .border(1.dp, Orange.copy(alpha = .35f), RoundedCornerShape(18.dp)).padding(16.dp),
+    Modifier.fillMaxWidth().background(Ember.copy(alpha = .75f), RoundedCornerShape(4.dp))
+        .border(1.dp, Ink.copy(alpha = .55f), RoundedCornerShape(4.dp)).padding(3.dp)
+        .border(.5.dp, Ink.copy(alpha = .35f), RoundedCornerShape(2.dp)).padding(14.dp),
     verticalArrangement = Arrangement.spacedBy(10.dp),
     content = content,
 )
@@ -98,15 +118,17 @@ private fun <T> Choices(options: List<Pair<T, String>>, selected: T, onSelect: (
             OutlinedButton(
                 { onSelect(value) }, Modifier.weight(1f), shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = if (on) Orange else Color.Transparent, contentColor = if (on) Night else Cream,
+                    containerColor = if (on) Brick else Color.Transparent, contentColor = if (on) Kraft else Ink,
                 ),
+                border = BorderStroke(1.5.dp, if (on) BrickDark else Ink.copy(alpha = .6f)),
             ) { Text(label, fontWeight = FontWeight.Bold) }
         }
     }
 
 @Composable
 private fun Hearts(lives: Int, size: Int = 18) = Text(
-    if (lives <= 0) "💀" else "❤️".repeat(lives), fontSize = size.sp,
+    if (lives <= 0) "✕" else "♥".repeat(lives), fontSize = (size * 1.2f).sp, color = if (lives <= 0) Muted else Brick,
+    letterSpacing = (size / 5).sp,
 )
 
 // ---------------------------------------------------------------- préparation
@@ -128,7 +150,7 @@ private fun Setup(vm: BombViewModel, onExit: () -> Unit) {
                 Spacer(Modifier.weight(1f))
                 TextButton({ rules = true }) { Text("Règles", color = Flame) }
             }
-            Box(Modifier.fillMaxWidth().height(170.dp), Alignment.Center) { BombDrawing(heat = 0f, spark = true) }
+            Box(Modifier.fillMaxWidth().height(170.dp), Alignment.Center) { BombArt(heat = 0f, spark = true) }
             Title("La Bombe", 40)
             Text("Dis un mot avec la syllabe, puis passe le téléphone… avant que ça explose !", color = Muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Card {
@@ -193,7 +215,7 @@ private fun Ready(vm: BombViewModel) {
     val b = vm.bomb ?: return
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Title("Manche ${b.round}", 26, Cream)
-        Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) { BombDrawing(heat = 0f, spark = false) }
+        Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) { BombArt(heat = 0f, spark = false) }
         Text("C'est", color = Muted, fontSize = 18.sp)
         Title(b.players[b.current].name, 38)
         Text("qui allume la mèche", color = Muted, fontSize = 18.sp)
@@ -218,18 +240,13 @@ private fun Burning(vm: BombViewModel) {
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Le téléphone est chez", color = Muted, fontSize = 16.sp)
         Title(b.players[b.current].name, 30, Cream)
-        Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
-            BombDrawing(heat = vm.heat, spark = true)
-            Text(
-                b.syllable, color = Cream, fontSize = 64.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.Serif,
-                modifier = Modifier.padding(top = 30.dp),
-            )
+        // la syllabe au pochoir, dans un cadre de plan technique
+        Box(Modifier.fillMaxWidth().border(1.dp, Ink.copy(alpha = .45f)).padding(vertical = 6.dp), Alignment.Center) {
+            Text(b.syllable, color = Brick, fontSize = 96.sp, fontFamily = Stencil, lineHeight = 96.sp, letterSpacing = 4.sp)
         }
+        Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) { BombArt(heat = vm.heat, spark = true) }
         Text("Un mot qui contient « ${b.syllable} »", color = Muted, fontSize = 16.sp)
-        Button(
-            vm::pass, Modifier.fillMaxWidth().height(130.dp), shape = RoundedCornerShape(24.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Orange, contentColor = Night),
-        ) { Text("✓ Mot trouvé\npasse le téléphone", fontSize = 24.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center) }
+        Big("✓ Mot trouvé", Modifier.height(110.dp), onClick = vm::pass)
         TextButton(vm::skip) { Text("↻ Autre syllabe", color = Flame, fontSize = 16.sp) }
     }
 }
@@ -272,49 +289,61 @@ private fun Explosion(content: @Composable ColumnScope.() -> Unit) {
     val flash = remember { Animatable(1f) }
     LaunchedEffect(Unit) { flash.animateTo(0f, tween(900)) }
     Box(Modifier.fillMaxSize()) {
-        Box(Modifier.matchParentSize().background(Red.copy(alpha = .55f * flash.value), RoundedCornerShape(24.dp)))
+        Box(Modifier.matchParentSize().background(Spark.copy(alpha = .5f * flash.value), RoundedCornerShape(8.dp)))
         Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
     }
 }
 
 // ---------------------------------------------------------------- la bombe
 
-/** Une bombe ronde, mèche et étincelle ; elle tremble de plus en plus quand [heat] approche de 1. */
+/** Fond kraft : papier un peu vieilli, coins assombris, double filet comme une planche de manuel. */
 @Composable
-private fun BombDrawing(heat: Float, spark: Boolean) {
+private fun KraftPaper() = Canvas(Modifier.fillMaxSize()) {
+    drawRect(Kraft)
+    drawRect(Brush.radialGradient(listOf(Color.Transparent, KraftDark.copy(alpha = .55f)), center, size.maxDimension * .75f))
+    // quelques taches d'humidité
+    listOf(Offset(.85f, .2f) to .07f, Offset(.1f, .72f) to .05f, Offset(.9f, .82f) to .04f).forEach { (at, r) ->
+        drawCircle(KraftDark.copy(alpha = .22f), size.width * r, Offset(at.x * size.width, at.y * size.height))
+    }
+    val m = 10.dp.toPx()
+    drawRect(Ink.copy(alpha = .5f), Offset(m, m), androidx.compose.ui.geometry.Size(size.width - 2 * m, size.height - 2 * m), style = Stroke(1.dp.toPx()))
+    val n = m + 4.dp.toPx()
+    drawRect(Ink.copy(alpha = .3f), Offset(n, n), androidx.compose.ui.geometry.Size(size.width - 2 * n, size.height - 2 * n), style = Stroke(.6.dp.toPx()))
+}
+
+/**
+ * La bombe du manuel (illustration de la maquette), avec une étincelle qui crépite au bout de la mèche ;
+ * elle tremble de plus en plus quand [heat] approche de 1.
+ */
+@Composable
+private fun BombArt(heat: Float, spark: Boolean) {
     val time = rememberInfiniteTransition(label = "bombe")
-    val flicker by time.animateFloat(0f, 1f, infiniteRepeatable(tween(220), RepeatMode.Reverse), label = "flamme")
+    val flicker by time.animateFloat(0f, 1f, infiniteRepeatable(tween(180), RepeatMode.Reverse), label = "flamme")
     val wobble by time.animateFloat(0f, 6.283f, infiniteRepeatable(tween(140)), label = "tremble")
     val shake = if (heat > .6f) (heat - .6f) * 18f else 0f
-    Canvas(
-        Modifier.size(260.dp).graphicsLayer {
+    Box(
+        Modifier.aspectRatio(800f / 897f).graphicsLayer {
             translationX = sin(wobble) * shake
             rotationZ = sin(wobble * 1.3f) * shake * .4f
         },
     ) {
-        val r = size.minDimension * .34f
-        val c = Offset(size.width / 2, size.height * .58f)
-        drawCircle(Color.Black.copy(alpha = .4f), r, c + Offset(0f, r * .12f))
-        drawCircle(Brush.radialGradient(listOf(Color(0xFF4A4A52), Color(0xFF15151A)), c - Offset(r * .35f, r * .35f), r * 1.4f), r, c)
-        drawCircle(Color.White.copy(alpha = .18f), r * .22f, c - Offset(r * .42f, r * .45f))
-        // le col et la mèche
-        val neck = c + Offset(r * .55f, -r * .78f)
-        drawCircle(Color(0xFF2B2B31), r * .2f, neck)
-        val fuse = Path().apply {
-            moveTo(neck.x, neck.y)
-            quadraticBezierTo(neck.x + r * .55f, neck.y - r * .35f, neck.x + r * .35f, neck.y - r * .75f)
-        }
-        drawPath(fuse, Color(0xFFC9A26B), style = Stroke(r * .07f, cap = StrokeCap.Round))
-        if (spark) {
-            val tip = Offset(neck.x + r * .35f, neck.y - r * .75f)
-            val glow = r * (.22f + .1f * flicker)
-            drawCircle(Brush.radialGradient(listOf(Flame, Orange.copy(alpha = .6f), Color.Transparent), tip, glow * 1.6f), glow * 1.6f, tip)
-            val random = Random((flicker * 10).toInt())
-            repeat(7) {
+        Image(painterResource(R.drawable.bombe_schema), null, Modifier.fillMaxSize())
+        if (spark) Canvas(Modifier.fillMaxSize()) {
+            // bout de la mèche, repéré sur l'illustration
+            val tip = Offset(size.width * .73f, size.height * .255f)
+            val glow = size.width * (.07f + .035f * flicker)
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF3C4), Spark.copy(alpha = .7f), Color.Transparent), tip, glow * 1.8f), glow * 1.8f, tip)
+            val random = Random((flicker * 12).toInt())
+            repeat(9) {
                 val angle = random.nextFloat() * 6.283f
-                val len = r * (.15f + random.nextFloat() * .25f)
-                drawLine(Flame, tip, tip + Offset(kotlin.math.cos(angle) * len, sin(angle) * len), r * .025f, StrokeCap.Round)
+                val len = size.width * (.04f + random.nextFloat() * .08f)
+                drawLine(Spark, tip, tip + Offset(kotlin.math.cos(angle) * len, sin(angle) * len), size.width * .007f, StrokeCap.Round)
             }
+        } else Canvas(Modifier.fillMaxSize()) {
+            // mèche éteinte : on couvre l'étincelle peinte d'un peu de fumée
+            val tip = Offset(size.width * .73f, size.height * .255f)
+            drawCircle(Brush.radialGradient(listOf(Kraft, Kraft.copy(alpha = .9f), Color.Transparent), tip, size.width * .17f), size.width * .17f, tip)
         }
     }
 }
+
