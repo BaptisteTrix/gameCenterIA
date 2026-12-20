@@ -42,7 +42,12 @@ avec une autre clé, les mises à jour ne s'installent plus sans désinstaller l
 - Poker : tout nouveau texte hors ligne passe par `tr("français", "english")`.
 - Clavier : le fond ne doit pas bouger quand il s'ouvre (voir `keepBackdrop` dans Undercover et Le Complice).
 - Loups-Garous : dessins originaux seulement (dépôt public), pas de bouton d'importation de cartes.
+- Messages de commit : ils s'affichent tels quels dans l'écran « Quoi de neuf ? » de l'appli
+  (`changelog` dans `app/build.gradle.kts`). En français, compréhensibles par un joueur. Un message
+  qui contient « CLAUDE.md » ou « README » n'y apparaît pas.
+- Prénoms communs aux jeux : réglages `joueurs_communs` (clé `names`, un prénom par ligne), lus par
+  `Roster` (Loups-Garous, poker) et par le pont JavaScript d'Undercover et du Complice.
 
 ## Restes possibles (non demandés)
 
-Initiales à la place des portraits des joueurs.
+Poker : initiales à la place des portraits des joueurs (attend les images Gemini).
