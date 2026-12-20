@@ -18,6 +18,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -55,6 +57,8 @@ class MainActivity : ComponentActivity() {
     private var look by mutableIntStateOf(1)
     /** Dernier jeu lancé : son affiche porte le ruban « Récent ». */
     private var last by mutableStateOf<String?>(null)
+    /** Nouveautés de la version installée, montrées une fois après « Actualiser ». */
+    private var news by mutableStateOf<List<Change>>(emptyList())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,9 +72,13 @@ class MainActivity : ComponentActivity() {
         playing = savedInstanceState?.getBoolean("playing") ?: false
         // Une rotation de l'écran recrée l'activité sans que ce soit un nouveau démarrage.
         look = looks().getInt("current", 1)
-        if (savedInstanceState == null) nextTurn()
+        if (savedInstanceState == null) {
+            nextTurn()
+            loadNews()
+        }
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
+                if (news.isNotEmpty()) NewsDialog(news) { news = emptyList() }
                 Home(download, checking, turn, look, last, ::update) {
                     playing = true
                     last = it.id
@@ -100,6 +108,14 @@ class MainActivity : ComponentActivity() {
         // Le jeu lit ce même réglage pour prendre le thème de l'image montrée ici.
         look = nextLook(looks().getInt("current", 0), looks().getInt("choice", 0))
         looks().edit().putInt("current", look).apply()
+    }
+
+    private fun loadNews() {
+        val text = runCatching { assets.open("changelog.txt").bufferedReader().use { it.readText() } }.getOrDefault("")
+        val head = text.lineSequence().firstOrNull()?.substringBefore('|')?.toLongOrNull() ?: return
+        val prefs = getSharedPreferences("hub", MODE_PRIVATE)
+        news = newChanges(parseChangelog(text), head, prefs.getLong("seenBuild", 0))
+        prefs.edit().putLong("seenBuild", head).apply()
     }
 
     private fun looks() = getSharedPreferences("undercover_look", MODE_PRIVATE)
@@ -294,6 +310,26 @@ private fun IconDialog(current: AppIcon, onDismiss: () -> Unit, onChoose: (AppIc
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Fermer", color = LightGold) } },
+    )
+}
+
+@Composable
+private fun NewsDialog(changes: List<Change>, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = DeepGreen,
+        title = { Text("Quoi de neuf ?", color = LightGold, fontFamily = FontFamily.Serif) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                changes.forEach { change ->
+                    Row {
+                        Text("✦", color = Gold, modifier = Modifier.padding(end = 8.dp))
+                        Text(change.text, color = Cream, fontSize = 15.sp)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Super !", color = LightGold) } },
     )
 }
 
