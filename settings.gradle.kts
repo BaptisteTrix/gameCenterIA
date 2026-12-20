@@ -7,4 +7,4 @@ dependencyResolutionManagement {
 rootProject.name = "GameCenterIA"
 include(":app")
 include(":games:shared")
-include(":games:undercover", ":games:complice", ":games:timesup", ":games:nuitdeloups", ":games:pokertraining", ":games:bombe")
+include(":games:undercover", ":games:complice", ":games:timesup", ":games:nuitdeloups", ":games:pokertraining", ":games:bombe", ":games:faussaire")
