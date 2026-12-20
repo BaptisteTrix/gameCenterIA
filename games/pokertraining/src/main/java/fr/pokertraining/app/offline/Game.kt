@@ -74,6 +74,13 @@ class Game(val config: Config, val seats: List<Seat>, private val random: Random
     val winner: Seat? get() = if (config.tournament && street == Street.DONE && handNumber > 0)
         seats.singleOrNull { it.stack > 0 } else null
 
+    /** Reprise d'une partie sauvegardée entre deux mains. */
+    fun resume(hands: Int, dealer: Int) {
+        check(street == Street.DONE && handNumber == 0)
+        handNumber = hands
+        button = dealer
+    }
+
     fun startHand() {
         check(canDeal) { "Il faut au moins deux joueurs avec des jetons." }
         handNumber++

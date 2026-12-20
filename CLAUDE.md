@@ -45,5 +45,4 @@ avec une autre clé, les mises à jour ne s'installent plus sans désinstaller l
 
 ## Restes possibles (non demandés)
 
-Une partie de poker quittée n'est pas
-sauvegardée ; pas de son au poker ; initiales à la place des portraits des joueurs.
+Pas de son au poker ; initiales à la place des portraits des joueurs.

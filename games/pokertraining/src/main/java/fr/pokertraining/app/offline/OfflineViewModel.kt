@@ -5,7 +5,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -16,7 +17,11 @@ import kotlin.random.Random
 
 data class Entry(val name: String, val level: Level?)
 
-class OfflineViewModel : ViewModel() {
+class OfflineViewModel(app: Application) : AndroidViewModel(app) {
+    private val save = Save(app)
+    /** Partie laissée en cours, qu'on peut reprendre depuis l'écran de préparation. */
+    var saved by mutableStateOf(save.summary()); private set
+
     // préparation
     val entries = mutableStateListOf(
         Entry("", null), Entry("Max", Level.EASY), Entry("Nina", Level.MEDIUM), Entry("Hugo", Level.HARD),
@@ -59,11 +64,24 @@ class OfflineViewModel : ViewModel() {
         nextHand()
     }
 
+    fun resume() {
+        val (restored, advice) = save.load() ?: run { forget(); return }
+        adviceAllowed = advice
+        game = restored
+        nextHand()
+    }
+
+    fun forget() {
+        save.clear()
+        saved = null
+    }
+
     fun nextHand() {
         val g = game ?: return
         // en partie libre, les bots ruinés recavent tout seuls
         g.seats.indices.filter { g.seats[it].bot != null }.forEach(g::rebuy)
         if (!g.canDeal) { changed(); return }
+        save.store(g, adviceAllowed)
         revealed = -1
         dealt = ""
         newBoardFrom = 0
@@ -125,6 +143,7 @@ class OfflineViewModel : ViewModel() {
 
     fun quit() {
         bots?.cancel()
+        saved = save.summary()
         game = null
         flights.clear()
         advice = null
@@ -154,6 +173,7 @@ class OfflineViewModel : ViewModel() {
         version++
         bots?.cancel()
         val g = game ?: return
+        handOver(g)
         bots = viewModelScope.launch {
             while (g.actor >= 0 && g.seats[g.actor].bot != null) {
                 delay(900)
@@ -162,7 +182,14 @@ class OfflineViewModel : ViewModel() {
                 val action = withContext(Dispatchers.Default) { Bot.decide(spot, level, random) }
                 step(g) { g.act(action) }
                 version++
+                handOver(g)
             }
         }
+    }
+
+    /** Fin de main : on garde les jetons ; un tournoi gagné ne se reprend pas. */
+    private fun handOver(g: Game) {
+        if (g.street != Street.DONE || g.handNumber == 0) return
+        if (g.winner != null) save.clear() else save.store(g, adviceAllowed)
     }
 }

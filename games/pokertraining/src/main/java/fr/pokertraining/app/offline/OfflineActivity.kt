@@ -133,6 +133,17 @@ private fun SetupScreen(vm: OfflineViewModel, onBack: () -> Unit) {
                 TextButton(onBack) { Text("\u2190", fontSize = 24.sp) }
                 Title(tr("Partie hors ligne", "Offline game"))
             }
+            vm.saved?.let { saved ->
+                Block {
+                    Title(tr("Partie en cours", "Game in progress"), 18)
+                    val kind = if (saved.tournament) tr("Tournoi", "Tournament") else tr("Partie libre", "Cash game")
+                    Hint(tr("$kind · ${saved.players} joueurs · ${saved.hand} mains jouées", "$kind · ${saved.players} players · ${saved.hand} hands played"))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Brassy(tr("Reprendre", "Resume"), Modifier.weight(1f)) { vm.resume() }
+                        Ghost(tr("Abandonner", "Discard"), Modifier.weight(1f)) { vm.forget() }
+                    }
+                }
+            }
             Block {
                 Title(tr("Les cartes", "Cards"), 18)
                 Choices(listOf(false to tr("Dans l'appli", "In the app"), true to tr("Vrai paquet", "Real deck")), vm.realCards) { vm.realCards = it }

@@ -121,4 +121,14 @@ class GameTest {
         val junk = Bot.equity(cards("7s 2d"), emptyList(), 1, Random(3), 2000)
         assertTrue(aces > 0.8 && junk < 0.42)
     }
+
+    @Test fun `une partie reprise continue apres le dernier donneur`() {
+        val g = table(800, 1200, 1000, tournament = true)
+        g.resume(hands = 8, dealer = 1)
+        g.startHand()
+        assertEquals(9, g.handNumber)
+        assertEquals(2, g.button)
+        // neuvième main d'un tournoi : les blinds ont monté
+        assertEquals(Config().smallBlind * 2, g.smallBlind)
+    }
 }

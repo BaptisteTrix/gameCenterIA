@@ -89,7 +89,7 @@ internal fun TableScreen(vm: OfflineViewModel) {
     if (leaving) AlertDialog(
         onDismissRequest = { leaving = false },
         title = { Text(tr("Quitter la partie ?", "Leave the game?")) },
-        text = { Text(tr("Les jetons ne sont pas conservés.", "Chips are not saved.")) },
+        text = { Text(tr("Tu pourras reprendre la partie plus tard. La main en cours sera rejouée.", "You can resume the game later. The current hand will be replayed.")) },
         confirmButton = { TextButton({ leaving = false; vm.quit() }) { Text(tr("Quitter", "Leave")) } },
         dismissButton = { TextButton({ leaving = false }) { Text(tr("Continuer à jouer", "Keep playing")) } },
     )
