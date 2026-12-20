@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Écran de démarrage : certains téléphones ne découpent pas l'icône, elle est donc arrondie d'avance. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/icon_background" />
+    <foreground android:drawable="@drawable/demarrage_4" />
+</adaptive-icon>

@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Splash2" parent="AppTheme">
-        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_2</item>
+        <item name="android:windowSplashScreenBackground">@color/icon_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/splash_2</item>
     </style>
     <style name="Splash4" parent="AppTheme">
-        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_4</item>
+        <item name="android:windowSplashScreenBackground">@color/icon_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/splash_4</item>
     </style>
     <style name="Splash5" parent="AppTheme">
-        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_5</item>
+        <item name="android:windowSplashScreenBackground">@color/icon_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/splash_5</item>
     </style>
 </resources>
