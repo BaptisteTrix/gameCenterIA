@@ -8,6 +8,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import fr.timesup.game.ui.TimesUpApp
 import fr.timesup.game.ui.TimesUpTheme
 
@@ -20,10 +23,25 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(bars, bars)
         // L'écran reste allumé pendant la partie
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        fullScreen()
         setContent {
             TimesUpTheme {
                 TimesUpApp(vm)
             }
+        }
+    }
+
+    // Le clavier ou une autre fenêtre peuvent faire revenir les barres : on les masque de nouveau.
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) fullScreen()
+    }
+
+    /** Masque les informations du haut et les boutons du bas ; un balayage les fait revenir un instant. */
+    private fun fullScreen() {
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.systemBars())
         }
     }
 

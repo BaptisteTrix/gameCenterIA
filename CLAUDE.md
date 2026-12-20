@@ -45,5 +45,5 @@ avec une autre clé, les mises à jour ne s'installent plus sans désinstaller l
 
 ## Restes possibles (non demandés)
 
-Time's Up et PokerTraining gardent les barres système ; une partie de poker quittée n'est pas
+Une partie de poker quittée n'est pas
 sauvegardée ; pas de son au poker ; initiales à la place des portraits des joueurs.
