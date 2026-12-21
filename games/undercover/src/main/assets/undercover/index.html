@@ -360,29 +360,46 @@ body.cover::before { background: linear-gradient(rgba(8,4,2,.45), rgba(8,4,2,0) 
 .end-actions .btn.primary { font-size: 24px; }
 .end-actions .btn.ghost { font-size: 19px; width: min(70%, 300px); min-height: 50px; }
 
-/* Bal masqué : carton d'invitation crème et or */
-.t1 .end-top { font: 26px/1.1 var(--display); color: #f1cf7c; text-shadow: 0 2px 6px #000; }
-.t1 .end-top::before, .t1 .end-top::after { content: "❦"; margin: 0 10px; font-size: 18px; color: #d8b25a; display: inline-block; }
+/* Bal masqué : carton d'invitation crème et or (ornements découpés dans la maquette, dossier bal/) */
+.end-list s { text-decoration: none; }
+.t1 .endx { position: relative; }
+.t1 .endx::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; opacity: .8;
+  background: radial-gradient(3px 5px at 12% 18%, #e8c36a 98%, transparent), radial-gradient(4px 3px at 86% 12%, #d9a94a 98%, transparent),
+    radial-gradient(3px 4px at 92% 46%, #f0d27f 98%, transparent), radial-gradient(4px 3px at 6% 58%, #e8c36a 98%, transparent),
+    radial-gradient(3px 5px at 18% 88%, #d9a94a 98%, transparent), radial-gradient(4px 3px at 80% 84%, #f0d27f 98%, transparent),
+    radial-gradient(2px 4px at 50% 4%, #b8434f 98%, transparent), radial-gradient(3px 3px at 70% 30%, #e8c36a 98%, transparent); }
+.t1 .end-top { font: clamp(19px, 6vw, 25px)/1.2 var(--display); color: #f1cf7c; text-shadow: 0 2px 6px #000; white-space: nowrap; padding: 27px 4px;
+  background: url(bal/fleuron.webp) top center / 120px auto no-repeat, url(bal/fleuron.webp) bottom center / 120px auto no-repeat; }
+.t1 .end-top::before, .t1 .end-top::after { content: "❦"; margin: 0 10px; font-size: .75em; color: #d8b25a; display: inline-block; }
 .t1 .end-top::before { transform: scaleX(-1); }
-.t1 .end-card { background: radial-gradient(120% 90% at 50% 30%, #fffaf0, #f1e5cc); color: #3a2216; border-radius: 14px; padding: 58px 22px 24px;
-  margin-top: 30px; border: 2px solid #c9a24a; box-shadow: inset 0 0 0 6px #fbf4e4, inset 0 0 0 7.5px #c9a24a, 0 14px 34px rgba(0,0,0,.55); }
-.t1 .end-mask { display: block; position: absolute; left: 50%; top: -34px; width: 150px; transform: translateX(-50%); filter: drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
-.t1 .end-verdict span { font: 400 clamp(46px, 14vw, 62px)/1 "Great Vibes", cursive; background: linear-gradient(#e2bd62, #9c7226); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.t1 .end-verdict::after { content: "~ ❧ ~"; display: block; color: #c9a24a; margin-top: 4px; }
-.t1 .end-word { aspect-ratio: 1.25; border-radius: 50%; background: #fbf6ea; font-family: var(--display);
-  box-shadow: inset 0 0 0 3px #e7cf8e, 0 0 0 5px var(--ring), 0 0 0 8px #c9a24a, 0 4px 10px 8px rgba(80,40,10,.18); margin: 8px; }
-.t1 .end-word.civil { --ring: #4268b8; } .t1 .end-word.under { --ring: #d95c58; }
-.t1 .end-word small { color: #5a4030; }
-.t1 .end-list { border-top: 1px solid #d9bf7f; border-bottom: 1px solid #d9bf7f; }
-.t1 .end-list li { font: 20px/1.2 var(--display); border-bottom: 1px solid rgba(201,162,74,.35); }
+.t1 .end-card { color: #3a2216; margin: 52px -4px 0; padding: 74px 14px 26px; background: none; border: 10px solid transparent;
+  border-image: url(bal/cadre.webp) 250 fill / 86px stretch; filter: drop-shadow(0 14px 22px rgba(0,0,0,.6)); }
+.t1 .end-mask { display: block; position: absolute; left: 50%; top: -86px; width: min(54%, 230px); transform: translateX(-50%); filter: drop-shadow(0 6px 8px rgba(0,0,0,.5)); }
+.t1 .end-verdict span { font: 400 clamp(46px, 14vw, 64px)/1 "Great Vibes", cursive; background: linear-gradient(#e9c66c, #b0842e 55%, #8a6220); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.t1 .end-verdict { filter: drop-shadow(0 1px 0 rgba(120,80,20,.35)); }
+.t1 .end-verdict::after { content: ""; display: block; height: 24px; margin-top: 6px; background: url(bal/fleuron.webp) center / contain no-repeat; filter: saturate(1.6) brightness(.8); }
+.t1 .end-words { gap: 4px; margin: 2px -8px; }
+.t1 .end-word { aspect-ratio: 420 / 334; background: url(bal/ovale_bleu.webp) center / 100% 100% no-repeat; padding: 0 17%; font-family: var(--display); margin: 0; }
+.t1 .end-word.under { background-image: url(bal/ovale_rouge.webp); }
+.t1 .end-word small { color: #5a4030; font-size: clamp(10.5px, 3vw, 13px); white-space: nowrap; }
+.t1 .end-word small::after { content: " :"; }
+.t1 .end-word b { font-size: clamp(16px, 5vw, 22px); }
+.t1 .end-list { padding: 30px 4px 30px; background: url(bal/frise.webp) top center / 100% auto no-repeat, url(bal/frise.webp) bottom center / 100% auto no-repeat; }
+.t1 .end-list li { font: clamp(17px, 5vw, 20px)/1.2 var(--display); border-bottom: 1px solid rgba(201,162,74,.35); }
 .t1 .end-list li:last-child { border-bottom: 0; }
-.t1 .end-list li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--dot); flex: none; }
+.t1 .end-list li::before { content: ""; width: 15px; height: 15px; border-radius: 50%; background: var(--dot); flex: none; box-shadow: inset 0 -2px 3px rgba(0,0,0,.25), 0 0 0 1px rgba(0,0,0,.15); }
 .t1 .r-civil { --dot: #3e63b5; } .t1 .r-under { --dot: #e2615c; } .t1 .r-white { --dot: #b9aea0; }
-.t1 .end-list li.out { color: #8d8075; } .t1 .end-list li.out::before { opacity: .5; }
-.t1 .end-list .pts { font: 700 20px/1 var(--display); color: #a57a2c; }
-.t1 .end-list .pts.plus { background: linear-gradient(#f0d47f, #b8892f); color: #3a2216; padding: 6px 12px; border-radius: 10px; border: 1px solid #8f6a28; }
-.t1 .end-actions .btn.primary { background: linear-gradient(#9b2333, #5e1019); color: #f6d988; border: 3px double #e2bd62; border-radius: 12px; box-shadow: 0 5px 0 #2a060c, 0 8px 18px rgba(0,0,0,.5); font-family: var(--display); }
-.t1 .end-actions .btn.ghost { background: rgba(40,8,12,.75); color: #f1cf7c; border: 2px solid #c9a24a; border-radius: 10px; font-family: var(--display); }
+.t1 .end-list li.out { color: #8d8075; } .t1 .end-list li.out::before { opacity: .55; }
+.t1 .end-list s { text-decoration: line-through; }
+.t1 .end-list .pts { font: 700 20px/1 var(--display); color: #a57a2c; min-width: 60px; text-align: center; }
+.t1 .end-list .pts.plus { background: linear-gradient(#f3d98c, #c39a45 60%, #a37a2c); color: #fffaf0; text-shadow: 0 1px 1px #6b4a17; padding: 7px 10px; border-radius: 9px;
+  border: 1.5px solid #8f6a28; box-shadow: inset 0 0 0 2px #f6e2a6, 0 2px 4px rgba(0,0,0,.25); }
+.t1 .end-actions { gap: 16px; }
+.t1 .end-actions .btn.primary { width: min(82%, 330px); min-height: 66px; background: none; box-shadow: none; border-style: solid; border-color: transparent; border-width: 0 46px 0 54px;
+  border-image: url(bal/bouton.webp) 0 150 0 175 fill / 0 46px 0 54px stretch; color: #f6d988; text-shadow: 0 2px 0 #3a0a10; font: 700 27px/1 var(--display);
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); padding: 0; margin-top: -6px; }
+.t1 .end-actions .btn.ghost { width: auto; padding: 0 26px; min-height: 50px; white-space: nowrap; background: rgba(58,10,16,.82); color: #f1cf7c; border: 1.5px solid #c9a24a;
+  outline: 1px solid rgba(201,162,74,.55); outline-offset: 3px; border-radius: 8px; font: 20px/1 var(--display); }
 
 /* Dossier secret : chemise kraft, tampons, fiches bristol */
 .t2 .end-top { font: 26px/1 "Special Elite", monospace; color: #2b2116; background: #efe3c6; padding: 10px 22px; transform: rotate(-1.5deg); box-shadow: 0 4px 10px rgba(0,0,0,.45); }
@@ -1016,13 +1033,7 @@ screens.end = () => {
   const hasUnder = g.seats.some(s => s.role === "under");
   const order = g.seats.map((s, i) => i).sort((a, b) => stopped ? 0 : g.gains[b] - g.gains[a]);
   const top = stopped ? `Manche ${g.round} · aucun point` : `Fin de partie · ${g.round} manche${g.round > 1 ? "s" : ""}`;
-  // Petit masque de bal (thème 1), dessiné ici pour ne dépendre d'aucune image.
-  const mask = `<svg class="end-mask" viewBox="0 0 120 56" aria-hidden="true">
-    <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dc8e"/><stop offset="1" stop-color="#a87a2a"/></linearGradient></defs>
-    <path d="M60 14c-10-10-30-12-48-6C4 11 2 18 6 28c6 16 26 22 40 14 6-3 10-8 14-8s8 5 14 8c14 8 34 2 40-14 4-10 2-17-6-20-18-6-38-4-48 6z" fill="#17110c" stroke="url(#mg)" stroke-width="3"/>
-    <ellipse cx="33" cy="26" rx="13" ry="8" fill="#f8f1e2"/><ellipse cx="87" cy="26" rx="13" ry="8" fill="#f8f1e2"/>
-    <path d="M60 14l-5-12 5 4 5-4z" fill="url(#mg)"/><circle cx="60" cy="14" r="3" fill="#7aa0e0" stroke="url(#mg)"/>
-  </svg>`;
+  const mask = `<img class="end-mask" src="bal/masque.webp" alt="">`;
   return `
   <div class="endx">
     <div class="end-top">${top}</div>
@@ -1042,7 +1053,7 @@ screens.end = () => {
           return `<li class="r-${r.cls} ${s.alive ? "" : "out"}">
             <span class="seat">${String(7 + k * 5).padStart(2, "0")}</span>
             <span class="photo">${esc((s.name[0] || "?").toUpperCase())}</span>
-            <span class="who"><span class="tag">${r.label}</span><span class="nm">${esc(s.name)} – ${r.label}${s.alive ? "" : ", éliminé"}</span></span>
+            <span class="who"><span class="tag">${r.label}</span><span class="nm">${esc(s.name)} – ${r.label}${s.alive ? "" : ", <s>éliminé</s>"}</span></span>
             ${s.alive ? "" : `<span class="gone">Descente<br>en gare</span>`}
             ${pts}
           </li>`;
