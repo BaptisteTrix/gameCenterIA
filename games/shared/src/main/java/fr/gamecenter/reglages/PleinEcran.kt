@@ -23,6 +23,7 @@ object PleinEcran {
     @Suppress("DEPRECATION")
     fun apply(activity: Activity) {
         val window = activity.window
+        window.decorView // crée le décor s'il n'existe pas encore (appel avant setContent)
         val keepNavigation = gestures(activity)
         if (Build.VERSION.SDK_INT >= 30) {
             val bars = window.insetsController ?: return
