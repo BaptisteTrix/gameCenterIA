@@ -121,7 +121,8 @@ private fun <T> Choices(options: List<Pair<T, String>>, selected: T, onSelect: (
                     containerColor = if (on) Brick else Color.Transparent, contentColor = if (on) Kraft else Ink,
                 ),
                 border = BorderStroke(1.5.dp, if (on) BrickDark else Ink.copy(alpha = .6f)),
-            ) { Text(label, fontWeight = FontWeight.Bold) }
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+            ) { Text(label, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, softWrap = false) }
         }
     }
 

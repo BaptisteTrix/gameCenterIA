@@ -430,7 +430,10 @@ private fun LastGame(game: Game, turn: Int, onPlay: () -> Unit) {
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("Dernier jeu", color = Gold, fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontSize = 14.sp)
-            Text(game.title, style = TextStyle(brush = GoldBrush), fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 24.sp)
+            Text(
+                game.title, style = TextStyle(brush = GoldBrush), fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
+                fontSize = if (game.title.length > 11) 21.sp else 24.sp, maxLines = 1, softWrap = false,
+            )
             Text(game.tagline, color = Cream, fontSize = 14.sp)
             Button(
                 onClick = onPlay,
