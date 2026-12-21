@@ -83,24 +83,29 @@ class ForgeryViewModel(app: Application) : AndroidViewModel(app) {
         val g = game ?: return
         if (!canDraw()) return
         pending = Line(g.drawer, listOf(at))
+        drawing = true
     }
 
+    /** Vrai seulement pendant le geste qui a commencé le trait : un doigt reposé ensuite ne le prolonge pas. */
+    private var drawing = false
+
     fun strokeMove(at: Offset) {
+        if (!drawing) return
         val line = pending ?: return
         if (line.points.isEmpty()) return
         pending = line.copy(points = line.points + at)
     }
 
     /** Doigt levé : le trait attend d'être validé (ou effacé). */
-    fun strokeEnd() { version++ }
+    fun strokeEnd() { drawing = false; version++ }
 
-    fun erase() { pending = null; version++ }
+    fun erase() { pending = null; drawing = false; version++ }
 
     /** Trait validé (sur le téléphone) ou fait sur la feuille : au suivant. */
     fun done() {
         val g = game ?: return
         pending?.let { if (it.points.size > 1) lines.add(it) }
-        pending = null
+        pending = null; drawing = false
         g.nextTurn()
         synth.play("pen") { Synth.noise(0.09, 30.0, 0.5, 0.5, seed = 4) }
         if (g.finished) {
