@@ -379,7 +379,9 @@ private fun PhoneDrawing(vm: ForgeryViewModel) {
         TurnHeader(g)
         Text(if (traced) "Un seul trait par tour : valide-le ou recommence." else "Trace un seul trait, sans lever le doigt.",
             color = Soft, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-        DrawingSheet(vm.lines, pending, Modifier.weight(1f).fillMaxWidth(), editable = !traced, vm = vm)
+        // La feuille reste à l'écoute pendant tout le geste : la couper dès le 2e point arrêtait le trait.
+        // C'est le modèle qui refuse un second trait (voir strokeStart).
+        DrawingSheet(vm.lines, pending, Modifier.weight(1f).fillMaxWidth(), editable = true, vm = vm)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Big("Effacer", Modifier.weight(1f), color = Vermilion, onClick = vm::erase)
             Big("Valider ✓", Modifier.weight(1.4f), color = Leaf, enabled = traced) { vm.done() }

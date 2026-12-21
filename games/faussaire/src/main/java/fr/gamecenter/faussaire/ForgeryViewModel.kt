@@ -76,7 +76,8 @@ class ForgeryViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------------------------------------------------------------- dessin sur le téléphone
 
-    fun canDraw(): Boolean = phase == Phase.DRAW && onPhone && pending?.points?.size.let { it == null || it == 0 }
+    // Un seul trait par tour : une fois tracé (2 points ou plus), il faut le valider ou l'effacer avant d'en refaire un.
+    fun canDraw(): Boolean = phase == Phase.DRAW && onPhone && (pending?.points?.size ?: 0) <= 1
 
     fun strokeStart(at: Offset) {
         val g = game ?: return
