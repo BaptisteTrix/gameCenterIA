@@ -420,7 +420,7 @@ body.cover::before { background: linear-gradient(rgba(8,4,2,.45), rgba(8,4,2,0) 
 .t2 .end-word.under::before { transform: scaleX(-1); }
 .t2 .end-word > * { transform: rotate(-3deg); }
 .t2 .end-word.under > * { transform: rotate(3deg); }
-.t2 .end-word small { font-size: clamp(10px, 3.05vw, 14px); white-space: nowrap; }
+.t2 .end-word small { font-size: clamp(11px, 3.3vw, 14px); white-space: nowrap; }
 .t2 .end-word small::after { content: " :"; }
 .t2 .end-word b { font-weight: 400; font-size: clamp(15px, 4.6vw, 21px); }
 .t2 .end-list { gap: 12px; }
@@ -437,10 +437,10 @@ body.cover::before { background: linear-gradient(rgba(8,4,2,.45), rgba(8,4,2,0) 
 .t2 .end-list .pts.plus { color: #2b2116; transform: rotate(-4deg); text-decoration: underline 1.5px; text-underline-offset: 5px; }
 .t2 .end-actions { gap: 14px; margin-top: 6px; }
 .t2 .end-actions .btn { padding: 0; box-shadow: none; background: none; border-style: solid; border-color: transparent; font-family: "Special Elite", monospace; filter: drop-shadow(0 6px 8px rgba(0,0,0,.55)); }
-.t2 .end-actions .btn.primary { width: min(76%, 300px); white-space: nowrap; min-height: 60px; border-width: 0 62px; border-image: url(dossier/bouton_rouge.webp) 0 150 fill / 0 62px stretch;
-  font-size: clamp(21px, 6.4vw, 26px); color: #f6e8cf; text-shadow: 0 1px 1px #5f1210; }
-.t2 .end-actions .btn.ghost { width: min(94%, 350px); min-height: 54px; border-width: 0 30px; border-image: url(dossier/bouton_creme.webp) 0 82 0 80 fill / 0 30px stretch;
-  font-size: clamp(16px, 5vw, 20px); color: #221a12; white-space: nowrap; }
+.t2 .end-actions .btn.primary { width: min(64%, 270px); min-height: 60px; border-width: 0 62px; border-image: url(dossier/bouton_rouge.webp) 0 150 fill / 0 62px stretch;
+  font-size: 26px; color: #f6e8cf; text-shadow: 0 1px 1px #5f1210; }
+.t2 .end-actions .btn.ghost { width: min(84%, 340px); min-height: 54px; border-width: 0 30px; border-image: url(dossier/bouton_creme.webp) 0 82 0 80 fill / 0 30px stretch;
+  font-size: 20px; color: #221a12; white-space: nowrap; }
 
 /* Train de nuit : billet perforé, étiquettes à bagages, plaques de laiton (pièces découpées dans la maquette, dossier train/) */
 .t3 .endx { gap: 14px; }
@@ -480,56 +480,7 @@ body.cover::before { background: linear-gradient(rgba(8,4,2,.45), rgba(8,4,2,0) 
 .t3 .end-actions .btn.primary { width: min(76%, 320px); min-height: 66px; border-width: 0 47px 0 49px; border-image: url(train/bouton_laiton.webp) 0 135 0 140 fill / 0 47px 0 49px stretch;
   font: 700 28px/1 "Oswald", sans-serif; color: #4a3014; text-shadow: 0 1px 0 #f6e2a8; filter: drop-shadow(0 6px 8px rgba(0,0,0,.55)); }
 .t3 .end-actions .btn.ghost { width: min(80%, 330px); min-height: 56px; border-width: 0 34px 0 30px; border-image: url(train/bouton_vert.webp) 0 95 0 85 fill / 0 34px 0 30px stretch;
-  font: 600 clamp(18px, 5.6vw, 22px)/1 "Oswald", sans-serif; color: #e9cf8a; text-shadow: 0 2px 0 #0d2a1c; white-space: nowrap; filter: drop-shadow(0 6px 8px rgba(0,0,0,.55)); }
-
-/* ---------- Écran d'élimination : reprend le décor de l'écran de fin de chaque thème ---------- */
-.elimx .elim-card { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; margin-block: auto; }
-.elimx .end-actions { margin-top: 0; }
-.elimx .end-actions .btn.primary { width: min(86%, 340px); white-space: nowrap; font-size: clamp(18px, 5.6vw, 25px); }
-.t2 .elimx .end-actions .btn.primary { width: min(94%, 370px); font-size: clamp(16px, 5.2vw, 25px); }
-.t1 .elim-role, .t3 .elim-role { transform: none; animation: none; }
-.elim-photo { display: none; }
-.elim-name { font: 900 clamp(38px, 12vw, 56px)/1.05 var(--display); overflow-wrap: anywhere; max-width: 100%; }
-.elim-was { margin: 0; font-size: 18px; }
-.elim-role { margin: 6px 0; }
-.elim-note { margin: 4px 0 0; max-width: 30ch; font-size: 16px; }
-.elim-guess { max-width: 300px; text-align: center; font-size: 20px; font-weight: 700; }
-
-.t1 .elim-card { color: #3a2216; margin-top: 96px; margin-inline: -4px; padding: 74px 18px 34px; border: 10px solid transparent;
-  border-image: url(bal/cadre.webp) 250 fill / 86px stretch; filter: drop-shadow(0 14px 22px rgba(0,0,0,.6)); }
-.t1 .elim-name { font: 400 clamp(52px, 16vw, 76px)/1.1 "Great Vibes", cursive; background: linear-gradient(#e9c66c, #b0842e 55%, #8a6220); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 10px; }
-.t1 .elim-was { font: italic 20px/1 var(--display); color: #6a4c36; }
-.t1 .elim-was::after { content: ""; display: block; width: 120px; height: 20px; margin: 8px auto 0; background: url(bal/fleuron.webp) center / contain no-repeat; }
-.t1 .elim-role { border: 0; border-radius: 0; padding: 0 16%; width: min(78%, 280px); aspect-ratio: 420 / 334; display: grid; place-items: center;
-  background: url(bal/ovale_bleu.webp) center / 100% 100% no-repeat; color: #2f2a6a; font: 700 clamp(17px, 5.4vw, 23px)/1.05 var(--display); text-transform: uppercase; letter-spacing: .03em; }
-.t1 .elim-role.r-under, .t1 .elim-role.r-white { background-image: url(bal/ovale_rouge.webp); color: #8e2430; }
-.t1 .elim-note { color: #5a4030; font-family: var(--display); }
-.t1 .elim-guess { background: #fbf3e2; color: #3a2216; border: 1.5px solid #c9a24a; }
-
-.t2 .elim-card { margin-inline: -12px; padding: 30px 8px 30px 2px; color: #2b2116; border-style: solid; border-color: transparent; border-width: 49px 39px 18px 57px;
-  border-image: url(dossier/chemise.webp) 86 69 33 100 fill / 49px 39px 18px 57px stretch; filter: drop-shadow(0 14px 22px rgba(0,0,0,.6)); gap: 10px; }
-.t2 .elim-photo { display: block; position: relative; width: 120px; height: 142px; margin-top: -10px; background: var(--ph) center / cover #8e877b; border: 6px solid #f9f5ea;
-  box-shadow: 0 3px 6px rgba(0,0,0,.4); transform: rotate(-4deg); }
-.t2 .elim-photo::before { content: ""; position: absolute; top: -24px; left: 14px; width: 28px; height: 44px; background: url(dossier/trombone.webp) center / contain no-repeat; }
-.t2 .elim-photo::after { content: "✕"; position: absolute; inset: -6px; display: grid; place-items: center; color: #c0322a; font: 400 150px/1 sans-serif; opacity: .88; }
-.t2 .elim-name { font: clamp(32px, 10vw, 46px)/1.05 "Special Elite", monospace; text-transform: none; }
-.t2 .elim-was { font: 18px/1 "Special Elite", monospace; color: #5a4e40; }
-.t2 .elim-role { color: var(--stamp); border: 4px solid var(--stamp); outline: 2px solid var(--stamp); outline-offset: 4px; border-radius: 6px; padding: 6px 16px;
-  font: 700 clamp(28px, 9vw, 40px)/1 "Oswald", sans-serif; opacity: .9; mix-blend-mode: multiply; margin: 10px 0; }
-.t2 .elim-note { font-family: "Special Elite", monospace; color: #3a2e22; }
-.t2 .elim-guess { background: #fbf7ec; color: #2b2116; border: 1.5px solid #9a9284; font-family: "Special Elite", monospace; font-weight: 400; }
-
-.t3 .elim-card { margin-inline: -20px; padding: 46px 70px 40px; transform: rotate(-2deg); color: #3a2714; border-style: solid; border-color: transparent; border-width: 1px;
-  border-image: url(train/billet.webp) 225 240 fill / 70px 75px stretch; filter: drop-shadow(0 10px 16px rgba(0,0,0,.5)); gap: 6px; }
-.t3 .elim-name { font: 700 clamp(34px, 11vw, 50px)/1.05 "Oswald", sans-serif; text-transform: uppercase; color: #2e2114; }
-.t3 .elim-was { font: 400 18px/1 "Oswald", sans-serif; color: #5a4a38; }
-.t3 .elim-role { border: 0; border-radius: 0; width: min(100%, 230px); aspect-ratio: 575 / 337; display: grid; place-items: center; padding: 4% 6% 4% 22%;
-  background: url(train/etiquette_verte.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 5px 6px rgba(0,0,0,.3)); color: #2e2114; font: 700 clamp(20px, 6.4vw, 27px)/1 "Oswald", sans-serif; }
-.t3 .elim-role > span { transform: rotate(-6deg); }
-.t3 .elim-role.r-under, .t3 .elim-role.r-white { aspect-ratio: 599 / 334; background-image: url(train/etiquette_rouge.webp); }
-.t3 .elim-role.r-under > span, .t3 .elim-role.r-white > span { transform: rotate(7deg); }
-.t3 .elim-note { font: 400 16px/1.25 "Oswald", sans-serif; color: #3a2a1a; }
-.t3 .elim-guess { background: #fbf2dc; color: #2e2114; border: 1.5px solid #b89a52; font-family: "Oswald", sans-serif; }
+  font: 600 22px/1 "Oswald", sans-serif; color: #e9cf8a; text-shadow: 0 2px 0 #0d2a1c; white-space: nowrap; filter: drop-shadow(0 6px 8px rgba(0,0,0,.55)); }
 </style>
 </head>
 <body>
@@ -1058,45 +1009,22 @@ screens.vote = () => {
   </div>`;
 };
 
-// Photos d'identité du dossier secret : une par joueur, choisie d'après le prénom, sans doublon jusqu'à 12 joueurs
-function photosOf(g) {
-  const photos = [], prises = new Set();
-  g.seats.forEach((s, i) => {
-    let h = 0;
-    for (const c of s.name) h = (h * 31 + c.charCodeAt(0)) % 997;
-    let n = h % 12;
-    for (let k = 0; k < 12 && prises.has(n); k++) n = (n + 1) % 12;
-    prises.add(n); photos[i] = n;
-  });
-  return photos;
-}
-
-// Écran d'élimination : même décor que l'écran de fin du thème (carton de bal, dossier, billet)
-function elimCard(g, role, extra) {
-  const s = g.seats[g.last];
-  return `
-    <div class="end-top">Manche ${g.round} · éliminé</div>
-    <div class="elim-card">
-      <img class="end-mask" src="bal/masque.webp" alt="">
-      <span class="elim-photo" style="--ph:url(dossier/photo_${photosOf(g)[g.last]}.webp)"></span>
-      <div class="elim-name">${esc(s.name)}</div>
-      <p class="elim-was">était</p>
-      <span class="stamp elim-role r-${role.cls}"><span>${role.label}</span></span>
-      ${extra}
-    </div>`;
-}
-
 screens.verdict = () => {
   const g = S.game;
-  const r = ROLE[g.seats[g.last].role];
+  const s = g.seats[g.last];
+  const r = ROLE[s.role];
   const w = checkWinner();
   return `
-  <div class="endx elimx">
-    ${elimCard(g, r, g.whiteGuess ? `<p class="elim-note">Il a proposé « ${esc(g.whiteGuess)} » : raté.</p>` : "")}
-    <div class="end-actions">
-      ${w ? `<button class="btn primary" data-act="finish" data-w="${w}">Voir les résultats</button>`
-          : `<button class="btn primary" data-act="next-round">Manche suivante</button>`}
-    </div>
+  <span class="eyebrow">Manche ${g.round} · éliminé</span>
+  <div class="stage">
+    <div class="bigname" style="color:var(--ink)">${esc(s.name)}</div>
+    <p class="muted" style="margin:0">était</p>
+    <span class="stamp c-${r.cls}">${r.label}</span>
+    ${g.whiteGuess ? `<p class="muted" style="margin:0">Il a proposé « ${esc(g.whiteGuess)} » : raté.</p>` : ""}
+  </div>
+  <div class="footer-actions">
+    ${w ? `<button class="btn primary" data-act="finish" data-w="${w}">Voir les résultats</button>`
+        : `<button class="btn primary" data-act="next-round">Manche suivante</button>`}
   </div>`;
 };
 
@@ -1104,12 +1032,16 @@ screens.white = () => {
   const g = S.game;
   const s = g.seats[g.last];
   return `
-  <div class="endx elimx">
-    ${elimCard(g, ROLE.white, `<p class="elim-note">Dernière chance : ${esc(s.name)} doit deviner le mot des civils.</p>
-      <input type="text" id="guess" class="elim-guess" placeholder="Le mot des civils" maxlength="40" autocomplete="off" enterkeyhint="done">`)}
-    <div class="end-actions">
-      <button class="btn primary" data-act="guess">Valider</button>
-    </div>
+  <span class="eyebrow">Manche ${g.round} · éliminé</span>
+  <div class="stage" style="gap:16px">
+    <div class="bigname" style="color:var(--ink)">${esc(s.name)}</div>
+    <p class="muted" style="margin:0">était</p>
+    <span class="stamp c-white">Mister White</span>
+    <p style="margin:6px 0 0;max-width:30ch">Dernière chance : ${esc(s.name)} doit deviner le mot des civils.</p>
+    <input type="text" id="guess" placeholder="Le mot des civils" maxlength="40" autocomplete="off" enterkeyhint="done" style="max-width:340px;text-align:center;font-size:20px;font-weight:700">
+  </div>
+  <div class="footer-actions">
+    <button class="btn primary" data-act="guess">Valider</button>
   </div>`;
 };
 
@@ -1126,7 +1058,15 @@ screens.end = () => {
   const order = g.seats.map((s, i) => i).sort((a, b) => stopped ? 0 : g.gains[b] - g.gains[a]);
   const top = stopped ? `Manche ${g.round} · aucun point` : `Fin de partie · ${g.round} manche${g.round > 1 ? "s" : ""}`;
   const mask = `<img class="end-mask" src="bal/masque.webp" alt="">`;
-  const photos = photosOf(g);
+  // Photos d'identité du dossier secret : une par joueur, choisie d'après le prénom, sans doublon jusqu'à 12 joueurs
+  const photos = [], prises = new Set();
+  g.seats.forEach((s, i) => {
+    let h = 0;
+    for (const c of s.name) h = (h * 31 + c.charCodeAt(0)) % 997;
+    let n = h % 12;
+    for (let k = 0; k < 12 && prises.has(n); k++) n = (n + 1) % 12;
+    prises.add(n); photos[i] = n;
+  });
   return `
   <div class="endx">
     <div class="end-top">${top}</div>
