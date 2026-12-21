@@ -40,9 +40,18 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100);
         web.setWebViewClient(new WebViewClient() {
+            // La page du jeu ne doit jamais quitter les fichiers de l'appli : les ponts Java resteraient
+            // accessibles à une page étrangère.
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+                return !request.getUrl().toString().startsWith("file:///android_asset/");
+            }
+
             @Override
             public void onPageFinished(WebView view, String url) {
                 applyNotch();
@@ -134,6 +143,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface
         public void vibrate(int ms) {
+            ms = Math.max(1, Math.min(ms, 1500)); // une page ne peut pas faire vibrer sans fin
             if (!fr.gamecenter.reglages.Reglages.vibration(MainActivity.this)) return;
             Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
             if (v == null || !v.hasVibrator()) return;

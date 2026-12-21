@@ -8,7 +8,7 @@
         android:icon="@mipmap/ic_launcher_2"
         android:label="Game Center IA"
         android:theme="@style/AppTheme">
-        <activity android:name=".MainActivity" android:exported="true" />
+        <activity android:name=".MainActivity" android:exported="false" />
         <!-- Une icône par alias ; l'appli n'en active qu'un à la fois. -->
         <activity-alias
             android:name=".Icon2"

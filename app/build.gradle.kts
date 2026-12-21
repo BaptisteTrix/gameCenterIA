@@ -30,6 +30,9 @@ android {
             keyPassword = "gamecenteria"
         }
     }
+    // L'APK publié est la variante « debug » signée avec la vraie clé : on la rend non débogable,
+    // sinon un câble USB suffit pour lire les données privées de l'appli.
+    buildTypes.getByName("debug") { isDebuggable = false }
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

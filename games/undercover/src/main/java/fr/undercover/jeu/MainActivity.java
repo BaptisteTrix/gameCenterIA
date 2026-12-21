@@ -113,6 +113,13 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Store(getApplicationContext()), "AndroidStore");
         web.addJavascriptInterface(new fr.gamecenter.reglages.Reglages.Js(this), "Reglages");
         web.setWebViewClient(new WebViewClient() {
+            // La page du jeu ne doit jamais quitter les fichiers de l'appli : les ponts Java resteraient
+            // accessibles à une page étrangère.
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+                return !request.getUrl().toString().startsWith("file:///android_asset/");
+            }
+
             @Override
             public void onPageFinished(WebView view, String url) {
                 applyNotch();

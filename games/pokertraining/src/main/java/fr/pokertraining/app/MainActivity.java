@@ -262,7 +262,7 @@ public class MainActivity extends Activity {
     private void configureWeb() {
         if (webConfigured) return;
         webConfigured = true;
-        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+        WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0);
         CookieManager cm = CookieManager.getInstance();
         cm.setAcceptCookie(true);
         cm.setAcceptThirdPartyCookies(web, false);
@@ -286,8 +286,11 @@ public class MainActivity extends Activity {
                 String b = serverUrl();
                 Uri base = b == null ? null : Uri.parse(b);
                 if (base != null && target.getHost() != null && target.getHost().equals(base.getHost())
-                        && target.getPort() == base.getPort()) return false;
+                        && target.getPort() == base.getPort() && String.valueOf(target.getScheme()).equals(base.getScheme())) return false;
                 if ("about".equals(target.getScheme())) return false;
+                // Ailleurs : seulement les liens web ou e-mail, ouverts dans l'appli adaptée.
+                String scheme = String.valueOf(target.getScheme()).toLowerCase(java.util.Locale.ROOT);
+                if (!scheme.equals("http") && !scheme.equals("https") && !scheme.equals("mailto")) return true;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, target)); } catch (Exception ignored) { /* aucune appli */ }
                 return true;
             }
