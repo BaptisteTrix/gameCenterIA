@@ -337,6 +337,109 @@ body.cover::before { background: linear-gradient(rgba(8,4,2,.45), rgba(8,4,2,0) 
 /* Train de nuit : plaque de laiton et plaque de cuir */
 .t3 .cover-actions .btn.primary { background: linear-gradient(#f4d995, #b98a35); color: #2a1804; border: 2px solid #6b4a17; border-radius: 6px; box-shadow: inset 0 0 0 3px #f4d995, inset 0 0 0 4px #8d6b2f, 0 5px 0 #4a320f; }
 .t3 .cover-actions .btn.ghost { background: #3a2414; color: #f7ead2; border: 2px solid #dcb05a; border-radius: 6px; }
+
+/* ---------- Écran de fin : un décor par thème (carton de bal, dossier classé, billet de train) ---------- */
+@font-face { font-family: "Great Vibes"; src: url(fonts/greatvibes.ttf); }
+@font-face { font-family: "Oswald"; src: url(fonts/oswald.ttf); font-weight: 200 700; }
+@font-face { font-family: "Special Elite"; src: url(fonts/special_elite.ttf); }
+.endx { display: flex; flex-direction: column; gap: 18px; flex: 1; }
+.end-top { align-self: center; text-align: center; }
+.end-card { position: relative; display: flex; flex-direction: column; gap: 14px; }
+.end-mask, .end-tab, .end-list-title, .end-list .seat, .end-list .photo, .end-list .tag, .end-list .gone { display: none; }
+.end-verdict { text-align: center; }
+.end-words { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.end-word { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2px; min-width: 0; }
+.end-word small { font-size: 13px; }
+.end-word b { font-size: clamp(19px, 5.6vw, 25px); line-height: 1.1; overflow-wrap: anywhere; }
+.end-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.end-list li { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.end-list .who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.end-list .nm { overflow-wrap: anywhere; }
+.end-actions { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.end-actions .btn { width: min(78%, 330px); min-height: 58px; text-transform: none; letter-spacing: .01em; }
+.end-actions .btn.primary { font-size: 24px; }
+.end-actions .btn.ghost { font-size: 19px; width: min(70%, 300px); min-height: 50px; }
+
+/* Bal masqué : carton d'invitation crème et or */
+.t1 .end-top { font: 26px/1.1 var(--display); color: #f1cf7c; text-shadow: 0 2px 6px #000; }
+.t1 .end-top::before, .t1 .end-top::after { content: "❦"; margin: 0 10px; font-size: 18px; color: #d8b25a; display: inline-block; }
+.t1 .end-top::before { transform: scaleX(-1); }
+.t1 .end-card { background: radial-gradient(120% 90% at 50% 30%, #fffaf0, #f1e5cc); color: #3a2216; border-radius: 14px; padding: 58px 22px 24px;
+  margin-top: 30px; border: 2px solid #c9a24a; box-shadow: inset 0 0 0 6px #fbf4e4, inset 0 0 0 7.5px #c9a24a, 0 14px 34px rgba(0,0,0,.55); }
+.t1 .end-mask { display: block; position: absolute; left: 50%; top: -34px; width: 150px; transform: translateX(-50%); filter: drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
+.t1 .end-verdict span { font: 400 clamp(46px, 14vw, 62px)/1 "Great Vibes", cursive; background: linear-gradient(#e2bd62, #9c7226); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.t1 .end-verdict::after { content: "~ ❧ ~"; display: block; color: #c9a24a; margin-top: 4px; }
+.t1 .end-word { aspect-ratio: 1.25; border-radius: 50%; background: #fbf6ea; font-family: var(--display);
+  box-shadow: inset 0 0 0 3px #e7cf8e, 0 0 0 5px var(--ring), 0 0 0 8px #c9a24a, 0 4px 10px 8px rgba(80,40,10,.18); margin: 8px; }
+.t1 .end-word.civil { --ring: #4268b8; } .t1 .end-word.under { --ring: #d95c58; }
+.t1 .end-word small { color: #5a4030; }
+.t1 .end-list { border-top: 1px solid #d9bf7f; border-bottom: 1px solid #d9bf7f; }
+.t1 .end-list li { font: 20px/1.2 var(--display); border-bottom: 1px solid rgba(201,162,74,.35); }
+.t1 .end-list li:last-child { border-bottom: 0; }
+.t1 .end-list li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--dot); flex: none; }
+.t1 .r-civil { --dot: #3e63b5; } .t1 .r-under { --dot: #e2615c; } .t1 .r-white { --dot: #b9aea0; }
+.t1 .end-list li.out { color: #8d8075; } .t1 .end-list li.out::before { opacity: .5; }
+.t1 .end-list .pts { font: 700 20px/1 var(--display); color: #a57a2c; }
+.t1 .end-list .pts.plus { background: linear-gradient(#f0d47f, #b8892f); color: #3a2216; padding: 6px 12px; border-radius: 10px; border: 1px solid #8f6a28; }
+.t1 .end-actions .btn.primary { background: linear-gradient(#9b2333, #5e1019); color: #f6d988; border: 3px double #e2bd62; border-radius: 12px; box-shadow: 0 5px 0 #2a060c, 0 8px 18px rgba(0,0,0,.5); font-family: var(--display); }
+.t1 .end-actions .btn.ghost { background: rgba(40,8,12,.75); color: #f1cf7c; border: 2px solid #c9a24a; border-radius: 10px; font-family: var(--display); }
+
+/* Dossier secret : chemise kraft, tampons, fiches bristol */
+.t2 .end-top { font: 26px/1 "Special Elite", monospace; color: #2b2116; background: #efe3c6; padding: 10px 22px; transform: rotate(-1.5deg); box-shadow: 0 4px 10px rgba(0,0,0,.45); }
+.t2 .end-card { background: #ede0c2; color: #2b2116; padding: 26px 16px 20px; margin: 52px 10px 22px; border-radius: 4px 10px 10px 10px;
+  box-shadow: 0 0 0 10px #c9a874, 6px 8px 0 10px #a98a5c, 0 18px 30px 10px rgba(0,0,0,.5); }
+.t2 .end-tab { display: block; position: absolute; top: -44px; left: -10px; background: #c9a874; padding: 8px 16px 10px; border-radius: 10px 10px 0 0;
+  font: 700 15px/1 "Oswald", sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #6e4a2c; }
+.t2 .end-tab::after { content: ""; position: absolute; inset: 4px 8px 6px; border: 2px solid rgba(110,74,44,.7); border-radius: 3px; }
+.t2 .end-verdict { padding: 6px 0 4px; }
+.t2 .end-verdict span { display: inline-block; transform: rotate(-3deg); font: 700 clamp(30px, 9vw, 40px)/1.02 "Oswald", sans-serif; text-transform: uppercase; color: #b8322b;
+  border: 4px solid #b8322b; outline: 2px solid #b8322b; outline-offset: 4px; padding: 6px 14px; border-radius: 6px; opacity: .9; mix-blend-mode: multiply; max-width: 86%; }
+.t2 .end-word { background: #fbf7ec repeating-linear-gradient(transparent 0 23px, #b9c8dc 23px 24px); border-top: 22px solid #fbf7ec; box-shadow: inset 0 1px 0 #e4a3a0, 0 3px 6px rgba(0,0,0,.25);
+  padding: 8px 6px 18px; font-family: "Special Elite", monospace; position: relative; }
+.t2 .end-word::before { content: ""; position: absolute; top: -14px; left: 50%; width: 34px; height: 4px; margin-left: -17px; border-radius: 3px; background: #9a9aa0; }
+.t2 .end-word b { font-weight: 400; }
+.t2 .end-list { gap: 12px; margin-top: 6px; }
+.t2 .end-list li { background: #f6eedb; box-shadow: 0 3px 6px rgba(0,0,0,.22); padding: 8px 10px 8px 8px; border-radius: 4px; font-family: "Special Elite", monospace; }
+.t2 .end-list .photo { display: grid; place-items: center; width: 54px; height: 62px; flex: none; position: relative; background: linear-gradient(#c9c3b7, #8e877b); border: 4px solid #fff;
+  box-shadow: 0 2px 4px rgba(0,0,0,.35); font: 700 30px/1 Georgia, serif; color: #3d3833; transform: rotate(-3deg); }
+.t2 .end-list .photo::before { content: ""; position: absolute; top: -9px; left: 10px; width: 8px; height: 22px; border: 2px solid #8b8b92; border-radius: 6px; }
+.t2 .end-list li.out .photo::after { content: "✕"; position: absolute; inset: 0; display: grid; place-items: center; color: #c0322a; font: 400 64px/1 sans-serif; }
+.t2 .end-list .tag { display: inline-block; align-self: flex-start; font: 700 16px/1 "Oswald", sans-serif; text-transform: uppercase; color: var(--stamp); border: 2.5px solid var(--stamp); border-radius: 5px; padding: 3px 7px; margin-bottom: 5px; transform: rotate(-2deg); }
+.t2 .r-civil { --stamp: #3a6db0; } .t2 .r-under { --stamp: #b8322b; } .t2 .r-white { --stamp: #6b6259; }
+.t2 .end-list .nm { font-size: 16px; }
+.t2 .end-list .pts { min-width: 56px; height: 52px; display: grid; place-items: center; border: 1.5px solid #a8a090; font: 24px/1 "Special Elite", monospace; color: #55504a; }
+.t2 .end-list .pts.plus { color: #2b2116; }
+.t2 .end-actions .btn { font-family: "Special Elite", monospace; border-radius: 4px; border: 5px solid #8d8578; box-shadow: inset 0 0 0 2px #5a544b, 0 4px 8px rgba(0,0,0,.5); }
+.t2 .end-actions .btn.primary { background: #b33027; color: #fff0dc; }
+.t2 .end-actions .btn.ghost { background: #eee2c6; color: #2b2116; }
+
+/* Train de nuit : billet perforé, étiquettes à bagages, plaques de laiton */
+.t3 .end-top { font: 600 24px/1 "Oswald", sans-serif; color: #f3e2b6; background: linear-gradient(#5a3a1c, #3a2410); border: 3px solid #c9a050; border-radius: 6px;
+  padding: 12px 22px; box-shadow: inset 0 0 0 2px #3a2410, inset 0 0 0 3px #e7c77a, 0 6px 14px rgba(0,0,0,.5); }
+.t3 .end-card { background: #f4ead4; color: #2e2114; border-radius: 8px; padding: 18px 16px 18px 26px; box-shadow: 0 16px 34px rgba(0,0,0,.55);
+  -webkit-mask: radial-gradient(circle 7px at 0 20px, transparent 98%, #000) 0 0 / 100% 34px repeat-y; mask: radial-gradient(circle 7px at 0 20px, transparent 98%, #000) 0 0 / 100% 34px repeat-y; }
+.t3 .end-verdict { border: 2px solid #3f7a62; outline: 1px solid #b89a52; outline-offset: -8px; padding: 22px 10px; background: linear-gradient(#f8f0de, #efe2c4); }
+.t3 .end-verdict span { font: 700 clamp(28px, 8.4vw, 38px)/1.05 "Oswald", sans-serif; text-transform: uppercase; color: #3a2714; }
+.t3 .end-verdict::before, .t3 .end-verdict::after { content: "◆ ─── ◆"; display: block; color: #b89a52; font-size: 12px; letter-spacing: 2px; }
+.t3 .end-words { gap: 14px; }
+.t3 .end-word { background: #f7eedb; border: 2px solid var(--tagc); outline: 1px solid var(--tagc); outline-offset: -6px; border-radius: 6px 6px 6px 22px; padding: 16px 8px 14px 24px;
+  font-family: "Oswald", sans-serif; box-shadow: 0 5px 10px rgba(0,0,0,.25); position: relative; }
+.t3 .end-word::before { content: ""; position: absolute; left: 8px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #2e2114; box-shadow: 0 0 0 3px #c9a050; }
+.t3 .end-word.civil { --tagc: #3f7a62; transform: rotate(-3deg); } .t3 .end-word.under { --tagc: #8e2d3a; transform: rotate(3deg); }
+.t3 .end-word small { font-size: 14px; color: #4a3826; } .t3 .end-word b { font-weight: 700; }
+.t3 .end-list-title { display: block; text-align: center; font: 600 19px/1 "Oswald", sans-serif; color: #3a2714; margin-top: 6px; }
+.t3 .end-list-title::before, .t3 .end-list-title::after { content: " ─── ◈ "; color: #b89a52; font-size: 13px; }
+.t3 .end-list-title::after { content: " ◈ ─── "; }
+.t3 .end-list { border-top: 1px solid #c9b27a; }
+.t3 .end-list li { border-bottom: 1px solid #c9b27a; font: 17px/1.2 "Oswald", sans-serif; font-weight: 400; padding: 6px 0; }
+.t3 .end-list .seat { display: grid; place-items: center; width: 48px; align-self: stretch; border-right: 1px solid #c9b27a; font: 700 24px/1 "Oswald", sans-serif; }
+.t3 .end-list .gone { display: block; font: 700 10px/1.1 "Oswald", sans-serif; text-transform: uppercase; text-align: center; border: 1.5px solid #5a4632; border-radius: 4px; padding: 3px 5px; transform: rotate(-6deg); color: #5a4632; }
+.t3 .end-list li.out .nm { color: #7a6a58; }
+.t3 .end-list .pts { min-width: 58px; text-align: center; padding: 8px 6px; border-radius: 5px; background: linear-gradient(#e6c57a, #a87e34); color: #fff6dc; font: 700 20px/1 "Oswald", sans-serif;
+  box-shadow: inset 0 0 0 2px #f4dd9c, 0 2px 0 #6b4a17; text-shadow: 0 1px 0 #6b4a17; }
+.t3 .end-actions .btn { font: 700 24px/1 "Oswald", sans-serif; border-radius: 6px; }
+.t3 .end-actions .btn.primary { background: linear-gradient(#f2d993, #b98a35); color: #3a2410; border: 2px solid #6b4a17; box-shadow: inset 0 0 0 3px #f4d995, inset 0 0 0 4px #8d6b2f, 0 6px 0 #4a320f; }
+.t3 .end-actions .btn.ghost { background: linear-gradient(#2f6a4c, #1d4a34); color: #e7c77a; border: 2px solid #c9a050; box-shadow: 0 5px 0 #10291d; font-size: 21px; }
 </style>
 </head>
 <body>
@@ -903,61 +1006,53 @@ screens.white = () => {
 
 screens.end = () => {
   const g = S.game;
-  const banner = {
-    civil: { t: "Les civils gagnent", c: "civil" },
-    impostor: { t: "Les imposteurs gagnent", c: "under" },
-    white: { t: "Mister White gagne", c: "white" },
-    stopped: { t: "Partie arrêtée", c: "white" }
+  const verdict = {
+    civil: "Les civils gagnent",
+    impostor: "Les imposteurs gagnent",
+    white: "Mister White gagne",
+    stopped: "Partie arrêtée"
   }[g.winner];
   const stopped = g.winner === "stopped";
   const hasUnder = g.seats.some(s => s.role === "under");
-  const words = `
-  <div class="reveal">
-    <div class="reveal-tile civil"><span class="eyebrow">Mot des civils</span><span class="w">${esc(g.civilWord)}</span></div>
-    <div class="reveal-tile under"><span class="eyebrow">Mot de l'Undercover</span><span class="w">${hasUnder ? esc(g.underWord) : "—"}</span></div>
-  </div>`;
-  if (stopped) {
-    const groups = ["civil", "under", "white"].map(role => {
-      const seats = g.seats.filter(s => s.role === role);
-      if (!seats.length) return "";
-      const r = ROLE[role];
-      return `<section class="panel role-group">
-        <div class="role-group-head"><span class="dot bg-${r.cls}"></span><span class="c-${r.cls}">${role === "civil" ? "Civils" : r.label}</span><span class="n">${seats.length}</span></div>
-        <div class="names">${seats.map(s => `<span class="${s.alive ? "" : "out"}">${esc(s.name)}</span>`).join("")}</div>
-      </section>`;
-    }).join("");
-    return `
-    <span class="eyebrow">Manche ${g.round} · aucun point attribué</span>
-    <div class="stack" style="align-items:center;text-align:center;padding-block:8px">
-      <span class="stamp c-${banner.c}">${banner.t}</span>
-    </div>
-    ${words}
-    ${groups}
-    <div class="footer-actions">
-      <button class="btn primary" data-act="replay">Rejouer avec de nouveaux mots</button>
-      <button class="btn ghost" data-act="end-home">Modifier les joueurs</button>
-    </div>`;
-  }
-  const order = g.seats.map((s, i) => i).sort((a, b) => g.gains[b] - g.gains[a]);
+  const order = g.seats.map((s, i) => i).sort((a, b) => stopped ? 0 : g.gains[b] - g.gains[a]);
+  const top = stopped ? `Manche ${g.round} · aucun point` : `Fin de partie · ${g.round} manche${g.round > 1 ? "s" : ""}`;
+  // Petit masque de bal (thème 1), dessiné ici pour ne dépendre d'aucune image.
+  const mask = `<svg class="end-mask" viewBox="0 0 120 56" aria-hidden="true">
+    <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dc8e"/><stop offset="1" stop-color="#a87a2a"/></linearGradient></defs>
+    <path d="M60 14c-10-10-30-12-48-6C4 11 2 18 6 28c6 16 26 22 40 14 6-3 10-8 14-8s8 5 14 8c14 8 34 2 40-14 4-10 2-17-6-20-18-6-38-4-48 6z" fill="#17110c" stroke="url(#mg)" stroke-width="3"/>
+    <ellipse cx="33" cy="26" rx="13" ry="8" fill="#f8f1e2"/><ellipse cx="87" cy="26" rx="13" ry="8" fill="#f8f1e2"/>
+    <path d="M60 14l-5-12 5 4 5-4z" fill="url(#mg)"/><circle cx="60" cy="14" r="3" fill="#7aa0e0" stroke="url(#mg)"/>
+  </svg>`;
   return `
-  <span class="eyebrow">Fin de partie · ${g.round} manche${g.round > 1 ? "s" : ""}</span>
-  <div class="stack" style="align-items:center;text-align:center;gap:14px;padding-block:8px">
-    <span class="stamp c-${banner.c}">${banner.t}</span>
-  </div>
-  ${words}
-  <ul class="results">
-    ${order.map(i => {
-      const s = g.seats[i], r = ROLE[s.role];
-      return `<li>
-        <span class="dot bg-${r.cls}"></span>
-        <span><span class="who">${esc(s.name)}</span><br><span class="what">${r.label}${s.alive ? "" : " · éliminé"}</span></span>
-        <span class="pts ${g.gains[i] ? "plus" : ""}">+${g.gains[i]}</span>
-      </li>`;
-    }).join("")}
-  </ul>
-  <div class="footer-actions">
-    <button class="btn primary" data-act="replay">Rejouer avec de nouveaux mots</button>
-    <button class="btn ghost" data-act="end-home">Modifier les joueurs</button>
+  <div class="endx">
+    <div class="end-top">${top}</div>
+    <div class="end-card">
+      ${mask}
+      <span class="end-tab">Affaire classée</span>
+      <div class="end-verdict v-${g.winner}"><span>${verdict}</span></div>
+      <div class="end-words">
+        <div class="end-word civil"><small>Mot des civils</small><b>${esc(g.civilWord)}</b></div>
+        <div class="end-word under"><small>Mot de l'Undercover</small><b>${hasUnder ? esc(g.underWord) : "—"}</b></div>
+      </div>
+      <div class="end-list-title">Liste des passagers</div>
+      <ul class="end-list">
+        ${order.map((i, k) => {
+          const s = g.seats[i], r = ROLE[s.role];
+          const pts = stopped ? "" : `<span class="pts ${g.gains[i] ? "plus" : ""}">+${g.gains[i]}</span>`;
+          return `<li class="r-${r.cls} ${s.alive ? "" : "out"}">
+            <span class="seat">${String(7 + k * 5).padStart(2, "0")}</span>
+            <span class="photo">${esc((s.name[0] || "?").toUpperCase())}</span>
+            <span class="who"><span class="tag">${r.label}</span><span class="nm">${esc(s.name)} – ${r.label}${s.alive ? "" : ", éliminé"}</span></span>
+            ${s.alive ? "" : `<span class="gone">Descente<br>en gare</span>`}
+            ${pts}
+          </li>`;
+        }).join("")}
+      </ul>
+    </div>
+    <div class="end-actions">
+      <button class="btn primary" data-act="replay">Rejouer</button>
+      <button class="btn ghost" data-act="end-home">Modifier les joueurs</button>
+    </div>
   </div>`;
 };
 
