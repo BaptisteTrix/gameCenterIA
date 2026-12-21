@@ -191,6 +191,7 @@ private fun Home(
     var icon by remember { mutableStateOf(currentIcon(context)) }
     var picking by remember { mutableStateOf(false) }
     var notes by remember { mutableStateOf<List<PatchNote>?>(null) }
+    var erasing by remember { mutableStateOf(false) }
     val prefs = remember { context.getSharedPreferences("hub", Context.MODE_PRIVATE) }
     var favorites by remember { mutableStateOf(prefs.getStringSet("favoris", emptySet())!!.toSet()) }
     var onlyFavorites by remember { mutableStateOf(prefs.getBoolean("filtre_favoris", false)) }
@@ -205,6 +206,13 @@ private fun Home(
     val shown = if (onlyFavorites) GAMES.filter { it.id in favorites } else GAMES
     val recentGame = GAMES.firstOrNull { it.id == last }
     notes?.let { PatchNotesDialog(it) { notes = null } }
+    if (erasing) {
+        EraseDialog(onDismiss = { erasing = false }) { ids ->
+            fr.gamecenter.reglages.Effacement.effacer(context, ids)
+            erasing = false
+            Toast.makeText(context, "Données effacées. Les prénoms sont gardés.", Toast.LENGTH_SHORT).show()
+        }
+    }
     if (picking) {
         IconDialog(icon, onDismiss = { picking = false }) {
             chooseIcon(context, it)
@@ -231,7 +239,7 @@ private fun Home(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Header(download, checking, icon, onRefresh, onNotes = { notes = patchNotes(parseChangelog(readChangelog(context))) }) { picking = true }
+                Header(download, checking, icon, onRefresh, onNotes = { notes = patchNotes(parseChangelog(readChangelog(context))) }, onErase = { erasing = true }) { picking = true }
             }
             recentGame?.let { game ->
                 item(span = { GridItemSpan(maxLineSpan) }) {
@@ -262,7 +270,7 @@ private fun Home(
 }
 
 @Composable
-private fun Header(download: Float?, checking: Boolean, icon: AppIcon, onRefresh: () -> Unit, onNotes: () -> Unit, onIcon: () -> Unit) {
+private fun Header(download: Float?, checking: Boolean, icon: AppIcon, onRefresh: () -> Unit, onNotes: () -> Unit, onErase: () -> Unit, onIcon: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         // Le médaillon reprend l'icône choisie : son dessin occupe les deux tiers de l'image.
         Image(
@@ -315,7 +323,50 @@ private fun Header(download: Float?, checking: Boolean, icon: AppIcon, onRefresh
                 Text("Notes de version", color = LightGold, fontFamily = FontFamily.Serif)
             }
         }
+        TextButton(onClick = onErase) {
+            Text("Effacer des données", color = LightGold, fontFamily = FontFamily.Serif)
+        }
     }
+}
+
+/** Choix des jeux dont on efface les données ; les prénoms des joueurs sont toujours gardés. */
+@Composable
+private fun EraseDialog(onDismiss: () -> Unit, onErase: (Set<String>) -> Unit) {
+    var chosen by remember { mutableStateOf(emptySet<String>()) }
+    var sure by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = DeepGreen,
+        title = { Text(if (sure) "Vraiment effacer ?" else "Effacer des données", color = LightGold, fontFamily = FontFamily.Serif) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(
+                    "Scores, statistiques, parties en cours, réglages et mots déjà joués seront effacés. Les prénoms des joueurs sont gardés.",
+                    color = Cream, fontSize = 14.sp, modifier = Modifier.padding(bottom = 8.dp),
+                )
+                if (sure) {
+                    Text(GAMES.filter { it.id in chosen }.joinToString(", ") { it.title }, color = Gold, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                } else {
+                    Row(Modifier.fillMaxWidth().clickable { chosen = if (chosen.size == GAMES.size) emptySet() else GAMES.map { it.id }.toSet() }, verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(chosen.size == GAMES.size, null, colors = CheckboxDefaults.colors(checkedColor = Gold, uncheckedColor = Cream, checkmarkColor = DeepGreen))
+                        Text("Tous les jeux", color = LightGold, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp))
+                    }
+                    GAMES.forEach { game ->
+                        Row(Modifier.fillMaxWidth().clickable { chosen = if (game.id in chosen) chosen - game.id else chosen + game.id }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(game.id in chosen, null, colors = CheckboxDefaults.colors(checkedColor = Gold, uncheckedColor = Cream, checkmarkColor = DeepGreen))
+                            Text("${game.emoji} ${game.title}", color = Cream, modifier = Modifier.padding(start = 10.dp))
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { if (sure) onErase(chosen) else sure = true }, enabled = chosen.isNotEmpty()) {
+                Text(if (sure) "Oui, effacer" else "Effacer", color = if (chosen.isEmpty()) Gold.copy(alpha = .4f) else Color(0xFFFF8A80))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler", color = LightGold) } },
+    )
 }
 
 @Composable

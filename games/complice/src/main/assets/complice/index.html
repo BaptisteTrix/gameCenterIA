@@ -321,6 +321,9 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 
+// Effacement demandé depuis l'accueil du Game Center : tout sauf les prénoms.
+try { if (window.Donnees && Donnees.aEffacer()) { localStorage.removeItem('lc_settings'); localStorage.removeItem('lc_used'); Donnees.fait(); } } catch (e) {}
+
 const S = {
   players: store.get('lc_players', []),
   settings: Object.assign({duration:180, constraints:true, showCat:true, sound:true, cats:Object.keys(CATS)}, store.get('lc_settings', {})),

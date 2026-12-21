@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Bridge(), "Android");
         web.addJavascriptInterface(new fr.gamecenter.reglages.Reglages.Js(this), "Reglages");
+        web.addJavascriptInterface(new fr.gamecenter.reglages.Effacement.Js(this, "lecomplice"), "Donnees");
         // Le fond monte jusqu'au bord ; le contenu seul descend sous la caméra. La fenêtre n'étant
         // plus réduite par Android, on réserve nous-mêmes la place du clavier.
         FrameLayout root = new FrameLayout(this);
