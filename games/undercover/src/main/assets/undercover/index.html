@@ -107,10 +107,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 }
 .btn:active { transform: scale(.98); }
 .btn:disabled { opacity: .4; cursor: not-allowed; }
-.btn.primary { background: var(--brass); color: var(--brass-ink); box-shadow: 0 3px 0 #9C6F12; }
+.btn.primary { background: var(--brass); color: var(--brass-ink); box-shadow: 0 3px 0 var(--brass-shadow, #9C6F12); }
 .btn.ghost { background: transparent; border: 1.5px solid var(--line); color: var(--ink); }
 .btn.danger { background: var(--under); color: #2A0A05; box-shadow: 0 3px 0 #8E2E1E; }
 .btn.sm { min-height: 44px; font-size: 14px; letter-spacing: .02em; padding: 0 10px; width: auto; white-space: nowrap; }
+/* Joueurs habituels : la liste se coupe avec « … » au lieu de déborder du bouton */
+.btn.roster-btn { width: 100%; padding: 0 14px; overflow: hidden; letter-spacing: 0; }
+.roster-btn > span:first-child { flex: none; }
+.roster-names { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* Révélation des mots et des rôles */
 .reveal { display: flex; flex-direction: column; gap: 8px; }
@@ -308,7 +312,7 @@ input::placeholder, textarea::placeholder { color: #6E8D80; }
 .rules h3 { font: 800 17px/1.2 var(--display); text-transform: uppercase; letter-spacing: .03em; margin-top: 6px; }
 /* ---------- Trois thèmes, tirés des décors : bal, dossier secret, train de nuit ---------- */
 html.t1 { --felt:#240a0f; --felt-2:#43131a; --felt-3:#5a1b23; --line:#8a4f36; --brass:#e8bd5a; --brass-ink:#2a0b0f; --ink:#fbeedd; --muted:#dcbba2; --art:url(theme1.jpg); --display:Georgia,"Noto Serif",serif; }
-html.t2 { --felt:#22160b; --felt-2:#382515; --felt-3:#4a321c; --line:#8a6a40; --brass:#c4382a; --brass-ink:#fff2df; --ink:#f6ead0; --muted:#d8c29a; --art:url(theme2.jpg); --display:"Courier New","Droid Sans Mono",monospace; }
+html.t2 { --felt:#22160b; --felt-2:#382515; --felt-3:#4a321c; --line:#8a6a40; --brass:#c4382a; --brass-ink:#fff2df; --brass-shadow:#5a1410; --ink:#f6ead0; --muted:#d8c29a; --art:url(theme2.jpg); --display:"Courier New","Droid Sans Mono",monospace; }
 html.t3 { --felt:#1b1008; --felt-2:#2f1c0f; --felt-3:#1f3d2d; --line:#8d6b2f; --brass:#dcb05a; --brass-ink:#241504; --ink:#f7ead2; --muted:#d5bd97; --art:url(theme3.jpg); --display:Georgia,"Noto Serif",serif; }
 body { background: transparent; }
 body::before { background: linear-gradient(rgba(10,5,3,.80), rgba(10,5,3,.90)), var(--art) center / cover no-repeat, var(--felt); }
@@ -832,7 +836,7 @@ screens.home = () => {
     </div>
     <button class="btn ghost sm" style="width:100%" data-act="add-player">+ Ajouter un joueur</button>
     ${(() => { const r = roster(); return r.length && r.join("\n") !== S.players.map(p => p.name.trim()).join("\n")
-      ? `<button class="btn ghost sm" style="width:100%" data-act="roster">👥 Joueurs habituels : ${esc(rosterPreview(r))}</button>` : ""; })()}
+      ? `<button class="btn ghost sm roster-btn" data-act="roster"><span aria-hidden="true">👥</span><span class="roster-names">Joueurs habituels : ${esc(rosterPreview(r))}</span></button>` : ""; })()}
   </section>
 
   <section class="panel">

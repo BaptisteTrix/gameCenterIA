@@ -77,6 +77,13 @@ p{margin:0}
 .seg button.on{background:var(--yellow);color:var(--ink)}
 .toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-weight:700;cursor:pointer}
 .toggle input{display:none}
+/* L'émoji reste à gauche, le texte passe à la ligne à côté de lui et non dessous */
+.t-lbl{display:flex;gap:8px;align-items:baseline}
+.t-lbl>b{flex:none;font-weight:inherit}
+/* Joueurs habituels : une seule ligne, coupée par « … » si elle est trop longue */
+.btn.roster-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;white-space:nowrap;overflow:hidden;text-transform:none;letter-spacing:0;font-size:.95rem}
+.roster-btn>span:first-child{flex:none}
+.roster-btn .rn{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .toggle i{flex:none;width:52px;height:30px;border-radius:99px;background:rgba(255,255,255,.2);position:relative;transition:.2s}
 .toggle i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
 .toggle input:checked+i{background:var(--teal)}
@@ -220,6 +227,9 @@ h2,h3,.logo,.top-t,.btn,.tagline,.role-t,.c-title{font-family:"Courier New",Cour
 .round{background:var(--brown)}
 .add input{background:transparent;color:var(--brown);border:0;border-bottom:2px dashed var(--brown);border-radius:0}
 .add input:focus{border-color:var(--stamp)}
+/* Bouton « + » : tampon foncé, visible sur le papier */
+.add .btn{background:var(--brown);color:var(--paper);box-shadow:0 4px 0 #1a0f06;border-radius:3px}
+.add .btn:active:not(:disabled){box-shadow:0 1px 0 #1a0f06}
 .seg button{background:#e2d2ab;color:var(--brown);border-radius:2px}
 .seg button.on,.count{background:var(--brown);color:var(--paper)}
 .cat{color:var(--brown);border-color:var(--brown);border-radius:3px}
@@ -346,7 +356,6 @@ const topbar = t => `<div class="top"><button class="icon" onclick="askQuit()">�
 let AC = null;
 function tone(f, d, type = 'sine', vol = .18, delay = 0) {
   try { if (window.Reglages && !Reglages.son()) return; } catch (e) {}
-  if (!S.settings.sound) return;
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     if (AC.state === 'suspended') AC.resume();
@@ -468,14 +477,13 @@ function setup() {
       <h3>👨‍👩‍👧‍👦 Joueurs <span class="count">${p.length}</span></h3>
       <div class="add"><input id="pname" maxlength="14" placeholder="Prénom du joueur" enterkeyhint="done" autocomplete="off"><button class="btn" onclick="addPlayer()">+</button></div>
       <div class="chips">${p.map((n, i) => `<span class="pchip" style="--c:${color(i)}">${esc(n)}<b onclick="delPlayer(${i})">✕</b></span>`).join('') || '<p class="muted">Ajoutez au moins 4 joueurs.</p>'}</div>
-      ${offer ? `<button class="btn ghost" style="width:100%;margin-top:10px" onclick="useRoster()">👥 Joueurs habituels : ${esc(rosterPreview(usual))}</button>` : ''}
+      ${offer ? `<button class="btn ghost roster-btn" onclick="useRoster()"><span>👥</span><span class="rn">Joueurs habituels : ${esc(rosterPreview(usual))}</span></button>` : ''}
     </div>
     <div class="panel">
       <h3>⏱️ Durée de l'enquête</h3>
       <div class="seg">${[120, 180, 240, 300].map(d => `<button class="${st.duration === d ? 'on' : ''}" onclick="setOpt('duration',${d})">${d / 60} min</button>`).join('')}</div>
-      <label class="toggle"><span>🤪 Contraintes rigolotes</span><input type="checkbox" ${st.constraints ? 'checked' : ''} onchange="setOpt('constraints',this.checked)"><i></i></label>
-      <label class="toggle"><span>💡 Montrer la catégorie <span class="muted">(plus facile)</span></span><input type="checkbox" ${st.showCat ? 'checked' : ''} onchange="setOpt('showCat',this.checked)"><i></i></label>
-      <label class="toggle"><span>🔊 Sons</span><input type="checkbox" ${st.sound ? 'checked' : ''} onchange="setOpt('sound',this.checked)"><i></i></label>
+      <label class="toggle"><span class="t-lbl"><b>🤪</b><span>Contraintes rigolotes</span></span><input type="checkbox" ${st.constraints ? 'checked' : ''} onchange="setOpt('constraints',this.checked)"><i></i></label>
+      <label class="toggle"><span class="t-lbl"><b>💡</b><span>Montrer la catégorie <span class="muted">(plus facile)</span></span></span><input type="checkbox" ${st.showCat ? 'checked' : ''} onchange="setOpt('showCat',this.checked)"><i></i></label>
     </div>
     <div class="panel">
       <h3>🗂️ Catégories de mots</h3>

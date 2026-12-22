@@ -70,6 +70,11 @@ class MainActivity : ComponentActivity() {
         val prefs = getSharedPreferences("hub", MODE_PRIVATE)
         turn = prefs.getInt("turn", -1)
         last = prefs.getString("last", null)
+        // Demandé une seule fois : nouvelle liste de joueurs habituels. Elle reste modifiable ensuite dans chaque jeu.
+        if (!prefs.getBoolean("joueurs_decembre_2026", false)) {
+            fr.gamecenter.reglages.Joueurs.save(this, listOf("Sébastien", "Baptiste", "Maxime", "Tata", "Martine"))
+            prefs.edit().putBoolean("joueurs_decembre_2026", true).apply()
+        }
         playing = savedInstanceState?.getBoolean("playing") ?: false
         // Une rotation de l'écran recrée l'activité sans que ce soit un nouveau démarrage.
         look = looks().getInt("current", 1)

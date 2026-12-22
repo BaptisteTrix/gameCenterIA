@@ -20,6 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Shadow
@@ -168,6 +175,13 @@ private fun <T> Choices(options: List<Pair<T, String>>, selected: T, onSelect: (
         }
     }
 
+/** Le haut et le bas d'une liste qui défile s'estompent au lieu d'être coupés net sous le décor. */
+private fun Modifier.fadeEdges(edge: Dp = 22.dp) = graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
+    drawContent()
+    val f = (edge.toPx() / size.height).coerceIn(0f, .5f)
+    drawRect(Brush.verticalGradient(0f to Color.Transparent, f to Color.Black, 1f - f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+}
+
 @Composable
 private fun Dot(i: Int, size: Int = 14) = Box(Modifier.size(size.dp).background(inkOf(i), CircleShape))
 
@@ -185,7 +199,7 @@ private fun Setup(vm: ForgeryViewModel, onExit: () -> Unit) {
         input = ""
     }
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.weight(1f).fadeEdges().verticalScroll(rememberScrollState()).padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onExit) { Text("←", fontSize = 24.sp, color = Ink) }
                 Spacer(Modifier.weight(1f))
@@ -233,10 +247,22 @@ private fun Setup(vm: ForgeryViewModel, onExit: () -> Unit) {
             }
             Card {
                 Title("Catégories", 20)
+                Text("Touche une catégorie pour la cocher (bleue ✓) ou la retirer.", color = Soft, fontSize = 13.sp)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Words.CATEGORIES.keys.forEach { c ->
                         val on = c in vm.categories
-                        FilterChip(on, { if (on) vm.categories.remove(c) else vm.categories.add(c) }, label = { Text(c) })
+                        // Cochée : pleine, couleur encre, avec ✓. Décochée : juste contour pointillé gris.
+                        FilterChip(
+                            on, { if (on) vm.categories.remove(c) else vm.categories.add(c) },
+                            label = { Text(if (on) "✓ $c" else c, fontSize = 17.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = Color.Transparent, labelColor = Soft,
+                                selectedContainerColor = Sky, selectedLabelColor = Sheet,
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true, selected = on, borderColor = Soft.copy(alpha = .55f), selectedBorderColor = Ink, borderWidth = 1.5.dp, selectedBorderWidth = 2.dp,
+                            ),
+                        )
                     }
                 }
             }

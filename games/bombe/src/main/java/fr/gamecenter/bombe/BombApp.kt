@@ -191,19 +191,25 @@ private fun Setup(vm: BombViewModel, onExit: () -> Unit) {
         val missing = 2 - vm.names.size
         Big(if (missing > 0) "Encore $missing joueur(s)" else "C'est parti 💣", enabled = missing <= 0) { vm.start() }
     }
+    // Fenêtre au style du manuel : papier crème, double filet d'encre, titre au pochoir.
     if (rules) AlertDialog(
         onDismissRequest = { rules = false },
-        confirmButton = { TextButton({ rules = false }) { Text("Compris") } },
-        title = { Text("Règles de La Bombe") },
+        shape = RoundedCornerShape(4.dp),
+        containerColor = Ember,
+        modifier = Modifier.border(1.5.dp, Ink.copy(alpha = .7f), RoundedCornerShape(4.dp)).padding(4.dp)
+            .border(.75.dp, Ink.copy(alpha = .4f), RoundedCornerShape(2.dp)),
+        confirmButton = { TextButton({ rules = false }) { Text("Compris", color = Brick, fontFamily = Typewriter, fontWeight = FontWeight.Bold, fontSize = 18.sp) } },
+        title = { Text("Règles de La Bombe", color = Brick, fontFamily = Stencil, fontSize = 26.sp) },
         text = {
             Text(
                 "• Asseyez-vous en cercle. Le premier joueur allume la mèche.\n" +
-                    "• Une syllabe s'affiche (par exemple « TRA »). Dis à voix haute un mot qui la contient (« tracteur », « extra »…), " +
-                    "touche « Mot trouvé » puis passe le téléphone à ton voisin de gauche.\n" +
-                    "• Les autres jugent : un mot inventé ou déjà dit ne compte pas, il faut en trouver un autre.\n" +
-                    "• Bloqué ? « Autre syllabe » en donne une nouvelle, mais la mèche continue de brûler.\n" +
+                    "• Une syllabe s'affiche (par exemple «\u00A0TRA\u00A0»). Dis à voix haute un mot qui la contient («\u00A0tracteur\u00A0», «\u00A0extra\u00A0»…), " +
+                    "touche «\u00A0Mot trouvé\u00A0» puis passe le téléphone à ton voisin de gauche.\n" +
+                    "• Les autres jugent\u00A0: un mot inventé ou déjà dit ne compte pas, il faut en trouver un autre.\n" +
+                    "• Bloqué\u00A0? «\u00A0Autre syllabe\u00A0» en donne une nouvelle, mais la mèche continue de brûler.\n" +
                     "• La mèche est cachée et le tic-tac accélère. Celui qui tient le téléphone quand ça explose perd une vie.\n" +
                     "• Le dernier joueur en vie gagne.",
+                color = Ink, fontFamily = Typewriter, fontSize = 15.sp, lineHeight = 21.sp,
             )
         },
     )
