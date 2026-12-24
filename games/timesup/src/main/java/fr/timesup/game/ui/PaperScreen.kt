@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -35,6 +36,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -58,7 +66,7 @@ fun PaperScreen(vm: GameViewModel) {
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         TopBar("Mes cartes", onBack = vm::goHome)
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
+            Modifier.fadeEdges().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
@@ -69,7 +77,7 @@ fun PaperScreen(vm: GameViewModel) {
             Clock(vm)
             Scores(vm, onRename = { renaming = it })
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (vm.teamNames.size < MAX_TEAMS) SmallButton("+ Ajouter une équipe", Modifier.weight(1f), onClick = vm::paperAddTeam)
+                if (vm.teamNames.size < MAX_TEAMS) SmallButton("+ Équipe", Modifier.weight(1f), onClick = vm::paperAddTeam)
                 SmallButton("Nouvelle partie", Modifier.weight(1f)) { confirmReset = true }
             }
             Spacer(Modifier.height(12.dp))
@@ -86,6 +94,13 @@ fun PaperScreen(vm: GameViewModel) {
     )
 }
 
+/** Le haut et le bas de la liste s'estompent au lieu d'être coupés net quand on la fait défiler. */
+private fun Modifier.fadeEdges(edge: Dp = 20.dp) = graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
+    drawContent()
+    val f = (edge.toPx() / size.height).coerceIn(0f, .5f)
+    drawRect(Brush.verticalGradient(0f to Color.Transparent, f to Color.Black, 1f - f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+}
+
 @Composable
 private fun RoundTabs(selected: Int, onSelect: (Int) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -97,11 +112,13 @@ private fun RoundTabs(selected: Int, onSelect: (Int) -> Unit) {
                 color = if (on) Ink else Color.White,
                 contentColor = if (on) Yellow else Ink,
                 border = InkBorder,
-                modifier = Modifier.weight(1f).height(64.dp),
+                modifier = Modifier.weight(1f).heightIn(min = 76.dp),
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Text("${r.emoji} Manche ${i + 1}", fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
-                    Text(r.title, fontSize = 12.sp, maxLines = 1)
+                // Trois lignes courtes plutôt qu'une longue : tient même avec une grande taille de texte.
+                Column(Modifier.padding(horizontal = 4.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Text(r.emoji, fontSize = 18.sp, maxLines = 1)
+                    Text("Manche ${i + 1}", fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, softWrap = false)
+                    Text(r.title, fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -136,8 +153,8 @@ private fun Clock(vm: GameViewModel) {
                     Text("Passer à l'équipe suivante", color = Ink)
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Durée :", style = MaterialTheme.typography.labelLarge)
+            Text("Durée d'un tour", style = MaterialTheme.typography.labelLarge)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 TURN_DURATIONS.forEach { d ->
                     val on = d == vm.turnSeconds
                     Surface(
@@ -147,7 +164,8 @@ private fun Clock(vm: GameViewModel) {
                         color = if (on) Ink else Color.White,
                         contentColor = if (on) Yellow else Ink,
                         border = InkBorder,
-                    ) { Text("${d} s", Modifier.padding(horizontal = 10.dp, vertical = 6.dp), fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+                        modifier = Modifier.weight(1f),
+                    ) { Text("${d} s", Modifier.padding(vertical = 8.dp), fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, softWrap = false, textAlign = TextAlign.Center) }
                 }
             }
         }
@@ -194,8 +212,8 @@ private fun Step(label: String, enabled: Boolean = true, onClick: () -> Unit) = 
 @Composable
 private fun SmallButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) = Surface(
     onClick = onClick, shape = RoundedCornerShape(14.dp), color = Color.White, contentColor = Ink, border = InkBorder,
-    modifier = modifier.height(50.dp),
-) { Box(contentAlignment = Alignment.Center) { Text(text, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.Center) } }
+    modifier = modifier.heightIn(min = 52.dp),
+) { Box(Modifier.padding(horizontal = 8.dp, vertical = 10.dp), contentAlignment = Alignment.Center) { Text(text, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.Center) } }
 
 @Composable
 private fun RenameDialog(vm: GameViewModel, team: Int, onDone: () -> Unit) {
