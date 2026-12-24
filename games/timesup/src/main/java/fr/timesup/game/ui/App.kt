@@ -85,7 +85,7 @@ fun TimesUpApp(vm: GameViewModel) {
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         // Pas de graduations derrière les longues listes, pour rester lisible.
-        Cadran(ticks = if (vm.screen == Screen.SETUP || vm.screen == Screen.RULES) null else Red)
+        Cadran(ticks = if (vm.screen == Screen.SETUP || vm.screen == Screen.RULES || vm.screen == Screen.PAPER) null else Red)
         AnimatedContent(
             targetState = vm.screen,
             transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(200)) },
@@ -102,6 +102,7 @@ fun TimesUpApp(vm: GameViewModel) {
                     Screen.TURN_SUMMARY -> TurnSummaryScreen(vm)
                     Screen.ROUND_END -> RoundEndScreen(vm)
                     Screen.GAME_END -> GameEndScreen(vm)
+                    Screen.PAPER -> PaperScreen(vm)
                 }
             }
         }
@@ -152,8 +153,20 @@ fun HomeScreen(vm: GameViewModel) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(48.dp))
+        Spacer(Modifier.height(32.dp))
         BigButton("Nouvelle partie", onClick = vm::openSetup)
+        Spacer(Modifier.height(12.dp))
+        // Avec ses propres cartes en papier : chrono et feuille de points seulement.
+        OutlinedButton(
+            onClick = vm::openPaper,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .inkShadow(16.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = whiteButtonColors(),
+            border = InkBorder,
+        ) { Text("🃏 Jouer avec mes cartes", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
         Spacer(Modifier.height(12.dp))
         OutlinedButton(
             onClick = vm::openRules,

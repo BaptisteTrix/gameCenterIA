@@ -16,7 +16,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-enum class Screen { HOME, RULES, SETUP, ROUND_INTRO, TURN_READY, PLAYING, TURN_SUMMARY, ROUND_END, GAME_END }
+enum class Screen { HOME, RULES, SETUP, ROUND_INTRO, TURN_READY, PLAYING, TURN_SUMMARY, ROUND_END, GAME_END, PAPER }
 
 data class RoundInfo(val title: String, val emoji: String, val rule: String)
 
@@ -106,6 +106,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun goHome() {
         saveSettings()
         stopTimer()
+        stopPaperTimer()
         paused = false
         currentCard = null
         screen = Screen.HOME
@@ -327,6 +328,112 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         timerJob = null
     }
 
+    // --- Mes cartes : on joue avec ses propres cartes, le téléphone sert de chrono et de feuille de points ---
+
+    var paperScores by mutableStateOf(listOf<List<Int>>())
+        private set
+    var paperRound by mutableIntStateOf(0)
+    var paperTeam by mutableIntStateOf(0)
+        private set
+    var paperLeftMs by mutableLongStateOf(30_000L)
+        private set
+    var paperRunning by mutableStateOf(false)
+        private set
+    private var paperJob: Job? = null
+
+    /** Les équipes viennent des réglages ; les points de la partie restent tant que l'appli est ouverte. */
+    fun openPaper() {
+        if (paperScores.size != teamNames.size) paperScores = List(teamNames.size) { List(ROUNDS.size) { 0 } }
+        paperTeam = paperTeam.coerceIn(0, teamNames.size - 1)
+        if (!paperRunning) paperLeftMs = turnSeconds * 1000L
+        screen = Screen.PAPER
+    }
+
+    fun paperTeamName(t: Int) = teamNames.getOrNull(t)?.trim()?.ifEmpty { null } ?: "Équipe ${t + 1}"
+
+    fun paperTotal(t: Int) = paperScores.getOrNull(t)?.sum() ?: 0
+
+    fun paperPoint(team: Int, delta: Int) {
+        paperScores = paperScores.mapIndexed { t, rounds ->
+            if (t == team) rounds.mapIndexed { r, v -> if (r == paperRound) (v + delta).coerceAtLeast(0) else v } else rounds
+        }
+    }
+
+    fun paperAddTeam() {
+        if (teamNames.size >= MAX_TEAMS) return
+        addTeam()
+        paperScores = paperScores + listOf(List(ROUNDS.size) { 0 })
+        saveSettings()
+    }
+
+    fun paperRemoveTeam(t: Int) {
+        if (teamNames.size <= MIN_TEAMS) return
+        removeTeam(t)
+        paperScores = paperScores.filterIndexed { i, _ -> i != t }
+        if (paperTeam >= teamNames.size) paperTeam = 0
+        saveSettings()
+    }
+
+    fun paperRename(t: Int, name: String) {
+        renameTeam(t, name)
+        saveSettings()
+    }
+
+    fun paperDuration(seconds: Int) {
+        turnSeconds = seconds
+        saveSettings()
+        if (!paperRunning) paperLeftMs = seconds * 1000L
+    }
+
+    fun paperStartPause() {
+        if (paperRunning) {
+            stopPaperTimer()
+            return
+        }
+        if (paperLeftMs <= 0) paperLeftMs = turnSeconds * 1000L
+        paperRunning = true
+        paperJob = viewModelScope.launch {
+            var last = SystemClock.elapsedRealtime()
+            while (paperLeftMs > 0) {
+                delay(50)
+                val now = SystemClock.elapsedRealtime()
+                val before = paperLeftMs
+                paperLeftMs = (paperLeftMs - (now - last)).coerceAtLeast(0)
+                last = now
+                val secBefore = (before + 999) / 1000
+                val secNow = (paperLeftMs + 999) / 1000
+                if (secNow != secBefore && secNow in 1..5) feedback.tick()
+            }
+            paperRunning = false
+            paperJob = null
+            feedback.buzzer()
+        }
+    }
+
+    fun paperResetTimer() {
+        stopPaperTimer()
+        paperLeftMs = turnSeconds * 1000L
+    }
+
+    /** Au tour de l'équipe suivante : chrono remis au départ. */
+    fun paperNextTeam() {
+        paperTeam = (paperTeam + 1) % teamNames.size
+        paperResetTimer()
+    }
+
+    fun paperNewGame() {
+        paperScores = List(teamNames.size) { List(ROUNDS.size) { 0 } }
+        paperRound = 0
+        paperTeam = 0
+        paperResetTimer()
+    }
+
+    private fun stopPaperTimer() {
+        paperJob?.cancel()
+        paperJob = null
+        paperRunning = false
+    }
+
     // --- Sauvegarde des réglages ---
 
     private fun loadSettings() {
@@ -371,6 +478,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         stopTimer()
+        stopPaperTimer()
         feedback.release()
     }
 }
