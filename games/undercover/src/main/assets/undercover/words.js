@@ -1,324 +1,139 @@
-/* Paires supplémentaires, regroupées par thème. Format : [mot A, mot B] */
+/* Paires de mots modernes, regroupées par thème. Format : [mot A, mot B] */
 const EXTRA_WORDS = [
-  // Cuisine française
-  ["Raclette","Fondue"],["Tartiflette","Gratin dauphinois"],["Quiche","Flan"],["Cassoulet","Choucroute"],["Bœuf bourguignon","Pot-au-feu"],
-  ["Ratatouille","Piperade"],["Bouillabaisse","Paella"],["Croque-monsieur","Panini"],["Galette des rois","Brioche"],["Macaron","Meringue"],
-  ["Éclair","Religieuse"],["Mille-feuille","Paris-Brest"],["Madeleine","Financier"],["Canelé","Kouign-amann"],["Baguette","Pain de mie"],
-  ["Camembert","Brie"],["Roquefort","Comté"],["Rillettes","Pâté"],["Saucisson","Jambon"],["Escargot","Cuisses de grenouille"],
-  ["Foie gras","Saumon fumé"],["Huître","Moule"],["Crème brûlée","Mousse au chocolat"],["Tarte Tatin","Crumble"],["Profiteroles","Chouquettes"],
-  ["Bûche de Noël","Charlotte"],["Vinaigrette","Sauce béarnaise"],["Hachis parmentier","Moussaka"],["Blanquette","Coq au vin"],["Aligot","Truffade"],
+  // Réseaux sociaux
+  ["Instagram","TikTok"],["Snapchat","WhatsApp"],["Facebook","LinkedIn"],["X (Twitter)","Threads"],["Pinterest","Tumblr"],
+  ["BeReal","Story Instagram"],["Reel","Short"],["Story","Live"],["Like","Partage"],["Abonné","Ami"],
+  ["Hashtag","Mention"],["Filtre","Retouche"],["Selfie","Photo de groupe"],["Influenceur","YouTubeur"],["Streamer","Podcasteur"],
+  ["Bad buzz","Polémique"],["Trend","Challenge"],["Mème","GIF"],["Emoji","Sticker"],["Commentaire","Message privé"],
+  ["Compte privé","Compte public"],["Bloquer","Masquer"],["Vue","Like"],["Algorithme","Fil d'actualité"],["Placement de produit","Collaboration"],
+  ["Haters","Trolls"],["Fake news","Rumeur"],["Viral","Buzz"],["Swipe","Scroll"],["Notification","Alerte"],
 
-  // Cuisine du monde
-  ["Tacos","Burrito"],["Nems","Rouleaux de printemps"],["Couscous","Tajine"],["Paella","Risotto"],["Lasagnes","Cannellonis"],
-  ["Pad thaï","Nouilles sautées"],["Dim sum","Gyoza"],["Falafel","Houmous"],["Guacamole","Salsa"],["Fish and chips","Nuggets"],
-  ["Hot-dog","Sandwich"],["Bagel","Donut"],["Muffin","Cupcake"],["Cheesecake","Tiramisu"],["Pancake","Blini"],
-  ["Shawarma","Gyros"],["Poke bowl","Salade César"],["Curry","Chili con carne"],["Fajitas","Quesadilla"],["Ramen","Pho"],
-  ["Bibimbap","Riz cantonais"],["Samoussa","Empanada"],["Pizza","Calzone"],["Spaghetti","Tagliatelles"],["Gnocchi","Ravioli"],
-  ["Mochi","Marshmallow"],["Baklava","Loukoum"],["Burger végétarien","Wrap"],["Tapas","Antipasti"],["Goulash","Bortsch"],
+  // Messagerie et téléphone
+  ["Texto","Message vocal"],["Appel vidéo","Visio"],["Groupe WhatsApp","Conversation Messenger"],["Vu","Lu"],["Ghoster","Ignorer"],
+  ["Emoji cœur","Emoji pouce"],["Capture d'écran","Enregistrement d'écran"],["Sonnerie","Vibreur"],["Mode avion","Mode silencieux"],["Batterie faible","Écran cassé"],
+  ["Chargeur","Batterie externe"],["Câble USB","Chargeur sans fil"],["Coque","Protection d'écran"],["Forfait","Recharge"],["5G","Wi-Fi"],
+  ["Bluetooth","AirDrop"],["Code PIN","Empreinte digitale"],["Reconnaissance faciale","Schéma de déverrouillage"],["Fond d'écran","Sonnerie personnalisée"],["Appli","Widget"],
+  ["iPhone","Samsung"],["Android","iOS"],["Smartphone","Tablette"],["Montre connectée","Bracelet connecté"],["Écouteurs sans fil","Casque audio"],
+  ["AirPods","Casque Bluetooth"],["Téléphone pliable","Phablette"],["Mise à jour","Redémarrage"],["Stockage plein","Mémoire saturée"],["Cloud","Clé USB"],
 
-  // Boissons
-  ["Coca-Cola","Pepsi"],["Limonade","Diabolo"],["Jus d'orange","Smoothie"],["Mojito","Caïpirinha"],["Pastis","Anisette"],
-  ["Whisky","Rhum"],["Vodka","Gin"],["Cidre","Poiré"],["Sangria","Punch"],["Chocolat chaud","Cappuccino"],
-  ["Expresso","Latte"],["Thé glacé","Citronnade"],["Kombucha","Kéfir"],["Eau gazeuse","Eau plate"],["Red Bull","Monster"],
-  ["Milkshake","Frappé"],["Spritz","Martini"],["Champagne","Crémant"],["Sirop de menthe","Sirop de grenadine"],["Bubble tea","Thé au lait"],
-  ["Lait d'amande","Lait de soja"],["Tisane","Infusion de verveine"],["Saké","Soju"],["Tequila","Mezcal"],["Vin chaud","Grog"],
+  // Streaming, séries et vidéo
+  ["Netflix","Disney+"],["Prime Video","Canal+"],["YouTube","Twitch"],["Spotify","Deezer"],["Apple Music","SoundCloud"],
+  ["Série","Mini-série"],["Saison","Épisode"],["Binge-watching","Marathon de films"],["Spoiler","Bande-annonce"],["Générique","Résumé de l'épisode précédent"],
+  ["Documentaire","Téléréalité"],["Anime","Manga"],["Sitcom","Série policière"],["Film d'horreur","Thriller"],["Film de super-héros","Film d'action"],
+  ["Dessin animé","Film d'animation"],["Plateforme de streaming","Chaîne de télé"],["Replay","Direct"],["Sous-titres","Doublage"],["Playlist","Album"],
+  ["Podcast","Livre audio"],["Abonnement","Essai gratuit"],["Clip","Concert filmé"],["Vlog","Tuto"],["Unboxing","Test produit"],
+  ["Réaction vidéo","Commentaire en direct"],["Télécommande","Manette"],["Smart TV","Vidéoprojecteur"],["Chromecast","Box internet"],["Écran 4K","Écran OLED"],
 
-  // Fruits, légumes et graines
-  ["Pastèque","Melon"],["Cerise","Prune"],["Abricot","Pêche"],["Kiwi","Fruit de la passion"],["Ananas","Noix de coco"],
-  ["Myrtille","Groseille"],["Raisin","Olive"],["Clémentine","Mandarine"],["Pamplemousse","Citron vert"],["Figue","Datte"],
-  ["Grenade","Litchi"],["Avocat","Artichaut"],["Courgette","Concombre"],["Aubergine","Courge"],["Brocoli","Chou-fleur"],
-  ["Épinard","Salade"],["Poireau","Céleri"],["Pomme de terre","Patate douce"],["Champignon","Truffe"],["Petit pois","Haricot vert"],
-  ["Maïs","Blé"],["Potiron","Butternut"],["Asperge","Endive"],["Betterave","Navet"],["Lentille","Pois chiche"],
-  ["Cacahuète","Noisette"],["Amande","Noix"],["Châtaigne","Gland"],["Mûre","Cassis"],["Kaki","Papaye"],
-  ["Rhubarbe","Fenouil"],["Persil","Coriandre"],["Basilic","Menthe"],["Gingembre","Curcuma"],["Cannelle","Vanille"],
+  // Jeux vidéo
+  ["PlayStation","Xbox"],["Nintendo Switch","Steam Deck"],["Fortnite","Minecraft"],["Among Us","Fall Guys"],["Roblox","Minecraft"],
+  ["League of Legends","Valorant"],["Call of Duty","Battlefield"],["FIFA","Rocket League"],["Mario Kart","Smash Bros"],["Pokémon","Zelda"],
+  ["Animal Crossing","Les Sims"],["GTA","Red Dead Redemption"],["Tetris","Candy Crush"],["Clash Royale","Brawl Stars"],["Jeu mobile","Jeu en ligne"],
+  ["Battle royale","Jeu de survie"],["Casque de réalité virtuelle","Lunettes connectées"],["Manette","Clavier gamer"],["Skin","Emote"],["Speedrun","Let's play"],
+  ["Esport","Tournoi en ligne"],["Microtransaction","Passe de combat"],["Partie classée","Partie rapide"],["Lag","Bug"],["Sauvegarde","Checkpoint"],
+  ["Niveau","Boss final"],["Coop","Multijoueur"],["Pseudo","Avatar"],["Rage quit","Abandon"],["Noob","Débutant"],
 
-  // Animaux
-  ["Koala","Paresseux"],["Panda","Ours polaire"],["Girafe","Zèbre"],["Éléphant","Rhinocéros"],["Hippopotame","Crocodile"],
-  ["Kangourou","Lièvre"],["Singe","Gorille"],["Chimpanzé","Orang-outan"],["Pingouin","Manchot"],["Hibou","Chouette"],
-  ["Aigle","Faucon"],["Perroquet","Toucan"],["Flamant rose","Cigogne"],["Pigeon","Mouette"],["Corbeau","Pie"],
-  ["Moustique","Mouche"],["Fourmi","Termite"],["Araignée","Scorpion"],["Coccinelle","Scarabée"],["Escargot","Limace"],
-  ["Ver de terre","Chenille"],["Grenouille","Crapaud"],["Tortue","Tatou"],["Écureuil","Hamster"],["Lapin","Cochon d'Inde"],
-  ["Souris","Rat"],["Hérisson","Porc-épic"],["Taupe","Blaireau"],["Chauve-souris","Papillon de nuit"],["Baleine","Orque"],
-  ["Pieuvre","Calmar"],["Méduse","Étoile de mer"],["Crabe","Homard"],["Crevette","Langoustine"],["Phoque","Otarie"],
-  ["Loutre","Castor"],["Cerf","Élan"],["Mouton","Chèvre"],["Vache","Taureau"],["Cochon","Sanglier"],
-  ["Dinde","Oie"],["Paon","Faisan"],["Chameau","Dromadaire"],["Lama","Alpaga"],["Guépard","Léopard"],
-  ["Hyène","Chacal"],["Poisson rouge","Carpe koï"],["Lynx","Puma"],["T-rex","Vélociraptor"],["Mammouth","Tigre à dents de sabre"],
-  ["Hippocampe","Poisson-clown"],["Raie","Espadon"],["Moineau","Mésange"],["Colibri","Martin-pêcheur"],["Autruche","Émeu"],
-  ["Vautour","Condor"],["Caméléon","Iguane"],["Cobra","Python"],["Fourmilier","Tamanoir"],["Suricate","Mangouste"],
+  // Internet et informatique
+  ["Google","Wikipédia"],["ChatGPT","Assistant vocal"],["Siri","Alexa"],["Intelligence artificielle","Robot"],["Mot de passe","Code de vérification"],
+  ["Wi-Fi","Fibre"],["Navigateur","Moteur de recherche"],["Cookie","Pop-up"],["Pub","Spam"],["Virus","Piratage"],
+  ["Hacker","Arnaqueur"],["Phishing","Arnaque par SMS"],["VPN","Antivirus"],["Site web","Appli mobile"],["Ordinateur portable","Tablette"],
+  ["Mac","PC"],["Clé USB","Disque dur externe"],["Imprimante","Scanner"],["Webcam","Micro"],["Écran","Moniteur"],
+  ["Captcha","Code de sécurité"],["Lien","QR code"],["Téléchargement","Streaming"],["Mail","Newsletter"],["Pièce jointe","Lien de partage"],
+  ["Réunion Zoom","Réunion Teams"],["Visio","Conférence téléphonique"],["Tableur","Traitement de texte"],["PDF","Capture d'écran"],["Bug","Écran bleu"],
+  ["Mode sombre","Mode clair"],["Raccourci clavier","Copier-coller"],["Onglet","Fenêtre"],["Avis en ligne","Note sur 5 étoiles"],["Profil","Compte"],
 
-  // Maison
-  ["Tabouret","Chaise"],["Fauteuil","Pouf"],["Armoire","Commode"],["Étagère","Bibliothèque"],["Bureau","Table basse"],
-  ["Rideau","Store"],["Tapis","Paillasson"],["Radiateur","Cheminée"],["Ventilateur","Climatiseur"],["Lustre","Lampadaire"],
-  ["Interrupteur","Prise électrique"],["Ampoule","Néon"],["Robinet","Pommeau de douche"],["Lavabo","Évier"],["Toilettes","Bidet"],
-  ["Serviette","Peignoir"],["Savon","Gel hydroalcoolique"],["Dentifrice","Bain de bouche"],["Coton-tige","Cure-dent"],["Poubelle","Composteur"],
-  ["Serpillière","Éponge"],["Fer à repasser","Défroisseur"],["Cintre","Portemanteau"],["Tiroir","Placard"],["Cave","Grenier"],
-  ["Garage","Abri de jardin"],["Balcon","Terrasse"],["Jardin","Potager"],["Piscine","Jacuzzi"],["Sonnette","Interphone"],
-  ["Boîte aux lettres","Colis"],["Clé","Badge"],["Cadenas","Serrure"],["Volet","Persienne"],["Parquet","Carrelage"],
-  ["Papier peint","Peinture"],["Tableau","Poster"],["Pendule","Sablier"],["Thermomètre","Baromètre"],["Extincteur","Détecteur de fumée"],
-  ["Coussin","Plaid"],["Matelas","Sommier"],["Lit superposé","Mezzanine"],["Berceau","Couffin"],["Hamac","Transat"],
+  // Achats et argent modernes
+  ["Amazon","Cdiscount"],["Vinted","Leboncoin"],["Shein","Zara"],["Colis","Point relais"],["Livraison","Click and collect"],
+  ["Paiement sans contact","Apple Pay"],["Lydia","Virement"],["PayPal","Carte bancaire"],["Code promo","Cashback"],["Black Friday","Soldes"],
+  ["Panier","Liste d'envies"],["Abonnement","Achat unique"],["Cryptomonnaie","Bitcoin"],["NFT","Œuvre numérique"],["Banque en ligne","Néobanque"],
+  ["Paiement en trois fois","Crédit"],["Ticket de caisse","Facture"],["Caisse automatique","Drive"],["Retour gratuit","Remboursement"],["Seconde main","Reconditionné"],
 
-  // Ustensiles de cuisine
-  ["Casserole","Poêle"],["Cocotte-minute","Mijoteuse"],["Passoire","Tamis"],["Fouet","Spatule"],["Louche","Écumoire"],
-  ["Rouleau à pâtisserie","Emporte-pièce"],["Planche à découper","Mandoline"],["Râpe","Économe"],["Blender","Robot pâtissier"],["Mixeur plongeant","Batteur"],
-  ["Cafetière","Théière"],["Nespresso","Senseo"],["Tire-bouchon","Décapsuleur"],["Ouvre-boîte","Casse-noix"],["Saladier","Bol"],
-  ["Assiette","Plateau"],["Nappe","Set de table"],["Serviette en papier","Essuie-tout"],["Papier aluminium","Film plastique"],["Tupperware","Bocal"],
-  ["Gaufrier","Appareil à croque"],["Friteuse","Air fryer"],["Barbecue","Plancha"],["Baguettes chinoises","Pique à brochette"],["Mug","Gobelet"],
-  ["Carafe","Pichet"],["Minuteur","Chronomètre"],["Balance de cuisine","Verre doseur"],["Moule à gâteau","Plaque de four"],["Hotte","Plaque à induction"],
+  // Livraison et appli du quotidien
+  ["Uber","Taxi"],["Uber Eats","Deliveroo"],["Livreur à vélo","Coursier"],["Airbnb","Booking"],["BlaBlaCar","Covoiturage"],
+  ["Waze","Google Maps"],["Doctolib","Rendez-vous en ligne"],["Too Good To Go","Panier anti-gaspi"],["Appli de rencontre","Speed dating"],["Tinder","Bumble"],
+  ["Match","Like"],["Appli météo","Appli trafic"],["Appli de sport","Podomètre"],["Agenda partagé","Rappel"],["Liste de courses","Note sur le téléphone"],
 
-  // Vêtements et accessoires
-  ["Pull","Sweat"],["T-shirt","Débardeur"],["Chemise","Polo"],["Veste","Blazer"],["Manteau","Doudoune"],
-  ["Parka","K-way"],["Robe","Jupe"],["Short","Bermuda"],["Legging","Collant"],["Pyjama","Robe de chambre"],
-  ["Caleçon","Slip"],["Soutien-gorge","Brassière"],["Maillot de bain","Combinaison de plongée"],["Bottes","Bottines"],["Escarpins","Sandales"],
-  ["Chaussons","Crocs"],["Mocassins","Derbies"],["Ceinture","Bretelles"],["Nœud papillon","Cravate"],["Chapeau","Béret"],
-  ["Bob","Bandana"],["Cagoule","Masque de ski"],["Gants","Moufles"],["Lunettes de soleil","Masque de plongée"],["Boucles d'oreilles","Broche"],
-  ["Montre connectée","Podomètre"],["Portefeuille","Porte-monnaie"],["Sac à main","Pochette"],["Banane","Sacoche"],["Cartable","Trousse"],
-  ["Malle","Coffre"],["Éventail","Ombrelle"],["Perruque","Extensions"],["Uniforme","Costume"],["Tablier","Blouse"],
-  ["Kimono","Toge"],["Kilt","Paréo"],["Tutu","Jupon"],["Cape","Poncho"],["Salopette","Combinaison"],
-  ["Chouchou","Barrette"],["Bijou","Médaille"],["Couronne","Diadème"],["Talons","Compensées"],["Bonnet de bain","Lunettes de piscine"],
+  // Transports modernes
+  ["Trottinette électrique","Vélo électrique"],["Gyroroue","Hoverboard"],["Voiture électrique","Voiture hybride"],["Tesla","Voiture autonome"],["Borne de recharge","Station-service"],
+  ["Vélo en libre-service","Trottinette en libre-service"],["TGV","Ouigo"],["Tramway","Bus électrique"],["Covoiturage","Autostop"],["Drone","Hélicoptère"],
+  ["Monoroue","Skateboard électrique"],["Péage","Radar"],["GPS","Carte routière"],["Parking","Garage"],["Vol low-cost","Vol direct"],
+  ["Navette autonome","Métro automatique"],["Scooter électrique","Moto"],["Camping-car","Van aménagé"],["Train de nuit","Avion"],["Taxi volant","Fusée"],
 
-  // Métiers
-  ["Boucher","Charcutier"],["Poissonnier","Fromager"],["Pharmacien","Herboriste"],["Vétérinaire","Dresseur"],["Kiné","Ostéopathe"],
-  ["Psychologue","Coach"],["Architecte","Ingénieur"],["Maçon","Charpentier"],["Menuisier","Ébéniste"],["Peintre en bâtiment","Carreleur"],
-  ["Mécanicien","Carrossier"],["Garagiste","Dépanneur"],["Chauffeur de bus","Conducteur de train"],["Contrôleur","Agent de sécurité"],["Douanier","Gendarme"],
-  ["Militaire","Mercenaire"],["Détective","Espion"],["Journaliste","Photographe"],["Présentateur","Animateur radio"],["Youtubeur","Streamer"],
-  ["Influenceur","Mannequin"],["Acteur","Doubleur"],["Réalisateur","Producteur"],["Écrivain","Poète"],["Traducteur","Interprète"],
-  ["Bibliothécaire","Libraire"],["Comptable","Banquier"],["Notaire","Huissier"],["Secrétaire","Assistant"],["Hôtesse de l'air","Contrôleur aérien"],
-  ["Maître-nageur","Moniteur de ski"],["Caissier","Vendeur"],["Barman","Sommelier"],["Pâtissier","Chocolatier"],["Fleuriste","Paysagiste"],
-  ["Apiculteur","Viticulteur"],["Pêcheur","Chasseur"],["Bûcheron","Garde forestier"],["Astronome","Astrologue"],["Archéologue","Paléontologue"],
-  ["Chirurgien","Anesthésiste"],["Sage-femme","Pédiatre"],["Arbitre","Entraîneur"],["DJ","Ingénieur du son"],["Tatoueur","Graffeur"],
-  ["Facteur de piano","Luthier"],["Prof de yoga","Prof de sport"],["Nounou","Baby-sitter"],["Femme de ménage","Concierge"],["Éboueur","Balayeur"],
+  // Nourriture tendance
+  ["Poke bowl","Buddha bowl"],["Bubble tea","Smoothie"],["Avocado toast","Tartine"],["Burger","Smash burger"],["Tacos","Kebab"],
+  ["Sushi","California roll"],["Ramen","Pho"],["Bagel","Wrap"],["Brunch","Petit-déjeuner"],["Matcha latte","Chaï latte"],
+  ["Kombucha","Kéfir"],["Granola","Muesli"],["Donut","Cookie"],["Cupcake","Muffin"],["Cheesecake","Tiramisu"],
+  ["Burger végétarien","Steak végétal"],["Lait d'avoine","Lait d'amande"],["Tofu","Seitan"],["Food truck","Fast-food"],["Dark kitchen","Livraison de repas"],
+  ["Mochi glacé","Glace"],["Churros","Beignets"],["Nuggets","Tenders"],["Frites de patate douce","Frites"],["Boisson énergisante","Café"],
+  ["Barre protéinée","Barre de céréales"],["Healthy","Détox"],["Végan","Végétarien"],["Sans gluten","Sans lactose"],["Batch cooking","Plat préparé"],
+  ["Air fryer","Friteuse"],["Robot cuiseur","Mixeur"],["Machine à capsules","Cafetière"],["Pizza napolitaine","Pizza à la pelle"],["Cookie géant","Brownie"],
 
-  // Sports
-  ["Basket","Handball"],["Volley","Beach-volley"],["Golf","Mini-golf"],["Billard","Bowling"],["Pétanque","Curling"],
-  ["Escrime","Kendo"],["Karaté","Taekwondo"],["Lutte","Sumo"],["MMA","Catch"],["Équitation","Rodéo"],
-  ["Surf","Bodyboard"],["Kitesurf","Planche à voile"],["Canoë","Kayak"],["Aviron","Paddle"],["Escalade","Accrobranche"],
-  ["Parachute","Parapente"],["Saut à l'élastique","Saut en parachute"],["Patinage","Roller"],["Skateboard","Longboard"],["BMX","VTT"],
-  ["Formule 1","Rallye"],["Motocross","Quad"],["Hockey sur glace","Hockey sur gazon"],["Baseball","Cricket"],["Football américain","Rugby"],
-  ["Ping-pong","Padel"],["Squash","Pelote basque"],["Gymnastique","Trampoline"],["Danse classique","Danse contemporaine"],["Zumba","Aérobic"],
-  ["Musculation","CrossFit"],["Pilates","Stretching"],["Course à pied","Marche nordique"],["Triathlon","Décathlon"],["Javelot","Lancer de poids"],
-  ["Saut en hauteur","Saut à la perche"],["Haltérophilie","Bras de fer"],["Biathlon","Ski de fond"],["Luge","Bobsleigh"],["Water-polo","Natation synchronisée"],
-  ["Fléchettes","Tir à l'arc"],["Paintball","Laser game"],["Jeux olympiques","Coupe du monde"],["Ballon d'or","Médaille d'or"],["Tour de France","Paris-Roubaix"],
-  ["Penalty","Coup franc"],["Carton jaune","Carton rouge"],["Gardien de but","Défenseur"],["Supporter","Ultra"],["Vestiaire","Banc de touche"],
+  // Mode et style
+  ["Sneakers","Baskets"],["Hoodie","Sweat"],["Jogging","Legging"],["Crop top","Débardeur"],["Casquette","Bob"],
+  ["Doudoune","Parka"],["Banane","Sacoche"],["Tote bag","Sac à dos"],["Jean large","Jean slim"],["Lunettes de soleil","Lunettes de vue"],
+  ["Tatouage","Piercing"],["Coloration","Mèches"],["Barbe","Moustache"],["Faux ongles","Vernis semi-permanent"],["Extensions de cils","Mascara"],
+  ["Skincare","Maquillage"],["Sérum","Crème hydratante"],["Masque en tissu","Patch pour les yeux"],["Parfum","Brume corporelle"],["Friperie","Dépôt-vente"],
+  ["Marque de luxe","Marque de streetwear"],["Collab","Édition limitée"],["Drop","Précommande"],["Look du jour","Tenue de soirée"],["Fast fashion","Seconde main"],
 
-  // Musique
-  ["Saxophone","Trompette"],["Flûte","Clarinette"],["Harpe","Lyre"],["Contrebasse","Violoncelle"],["Ukulélé","Banjo"],
-  ["Harmonica","Kazoo"],["Synthétiseur","Orgue"],["Xylophone","Triangle"],["Cornemuse","Biniou"],["Maracas","Castagnettes"],
-  ["Micro","Enceinte"],["Casque audio","Écouteurs"],["Vinyle","CD"],["Cassette","MP3"],["Spotify","Deezer"],
-  ["Opéra","Comédie musicale"],["Chorale","Orchestre"],["Fanfare","Batucada"],["Karaoké","Blind test"],["Jazz","Blues"],
-  ["Reggae","Ska"],["Électro","Techno"],["Métal","Punk"],["Rap","Slam"],["Pop","Variété française"],
-  ["Funk","Disco"],["Classique","Baroque"],["Chef d'orchestre","Soliste"],["Clip","Live"],["Tube","Hymne"],
-  ["Berceuse","Comptine"],["Platine","Table de mixage"],["Partition","Solfège"],["Refrain","Couplet"],["Rappeur","Beatmaker"],
+  // Sport et bien-être
+  ["Padel","Tennis"],["Crossfit","Musculation"],["Yoga","Pilates"],["Salle de sport","Coach sportif"],["Running","Marathon"],
+  ["Trail","Randonnée"],["Spinning","Vélo d'appartement"],["Escalade en salle","Accrobranche"],["Paddle","Kayak"],["Surf","Skate"],
+  ["Fitness","Zumba"],["Méditation","Sophrologie"],["Montre de sport","Cardiofréquencemètre"],["Protéine","Complément alimentaire"],["Étirements","Échauffement"],
+  ["Foot à cinq","Futsal"],["Basket","Volley"],["MMA","Boxe"],["Wakeboard","Ski nautique"],["Pickleball","Ping-pong"],
+  ["Tapis de course","Rameur"],["Bain froid","Sauna"],["Massage","Spa"],["10 000 pas","Footing"],["Gourde","Shaker"],
 
-  // Cinéma, séries, télé
-  ["Star Wars","Star Trek"],["Marvel","DC Comics"],["Iron Man","Captain America"],["Superman","Thor"],["Wonder Woman","Catwoman"],
-  ["Dark Vador","Voldemort"],["Gandalf","Dumbledore"],["Shrek","Hulk"],["Le Roi Lion","Le Livre de la jungle"],["La Reine des neiges","Raiponce"],
-  ["Cendrillon","Blanche-Neige"],["Aladdin","Mulan"],["Toy Story","Monstres et Cie"],["Les Minions","Les Schtroumpfs"],["Pikachu","Rondoudou"],
-  ["Pokémon","Digimon"],["Naruto","One Piece"],["Dragon Ball","Saint Seiya"],["Astérix","Obélix"],["Tintin","Spirou"],
-  ["Lucky Luke","Gaston Lagaffe"],["Bob l'éponge","Patrick l'étoile de mer"],["Les Simpson","Les Griffin"],["Scooby-Doo","Snoopy"],["Mickey","Donald"],
-  ["Tom","Jerry"],["Titeuf","Le Petit Nicolas"],["Garfield","Le Chat potté"],["Game of Thrones","Vikings"],["Stranger Things","Mercredi"],
-  ["La Casa de Papel","Lupin"],["Friends","How I Met Your Mother"],["Squid Game","Hunger Games"],["Titanic","Avatar"],["Le Parrain","Scarface"],
-  ["James Bond","Mission impossible"],["Indiana Jones","Pirates des Caraïbes"],["Jurassic Park","King Kong"],["Les Visiteurs","Bienvenue chez les Ch'tis"],["Intouchables","Le Dîner de cons"],
-  ["Koh-Lanta","Fort Boyard"],["Questions pour un champion","Qui veut gagner des millions"],["The Voice","Star Academy"],["Top Chef","Cauchemar en cuisine"],["Le Bachelor","L'amour est dans le pré"],
-  ["Oscar","César"],["Cannes","Hollywood"],["Disney","Pixar"],["Disney+","Canal+"],["Sitcom","Téléfilm"],
-  ["Dessin animé","Manga"],["Bande dessinée","Roman graphique"],["Film d'horreur","Thriller"],["Comédie","Drame"],["Western","Film de cape et d'épée"],
-  ["Documentaire","Reportage"],["Bande-annonce","Générique"],["Zorro","Robin des bois"],["Peter Pan","Pinocchio"],["Le Petit Prince","Le Petit Chaperon rouge"],
-  ["Barbie","Polly Pocket"],["Ken","Action Man"],["Spider-Man","Deadpool"],["Les Avengers","Les X-Men"],["Matrix","Inception"],
-  ["Retour vers le futur","Terminator"],["E.T.","Gremlins"],["Rocky","Karaté Kid"],["Le Seigneur des anneaux","Le Hobbit"],["Twilight","Vampire Diaries"],
-  ["Breaking Bad","Narcos"],["The Office","Kaamelott"],["Plus belle la vie","Demain nous appartient"],["Les Totally Spies","Winx"],["Caillou","Peppa Pig"],
+  // Travail et études aujourd'hui
+  ["Télétravail","Bureau"],["Open space","Coworking"],["Visio","Réunion"],["Freelance","Auto-entrepreneur"],["Start-up","Entreprise"],
+  ["Stage","Alternance"],["CDD","CDI"],["Entretien d'embauche","Entretien annuel"],["CV","Lettre de motivation"],["LinkedIn","Site d'offres d'emploi"],
+  ["Parcoursup","Inscription en fac"],["Cours en ligne","Tuto vidéo"],["Exposé","Présentation PowerPoint"],["Partiel","Contrôle continu"],["Bachelor","Master"],
+  ["Ordinateur portable","Tablette avec clavier"],["Agenda partagé","Calendrier"],["Afterwork","Pot de départ"],["Team building","Séminaire"],["Burn-out","Fatigue"],
+  ["Développeur","Graphiste"],["Community manager","Chargé de communication"],["Créateur de contenu","Vidéaste"],["Livreur","Chauffeur VTC"],["Data scientist","Informaticien"],
 
-  // Jeux vidéo et jeux de société
-  ["PlayStation","Xbox"],["Nintendo Switch","Game Boy"],["Zelda","Final Fantasy"],["Pac-Man","Space Invaders"],["Tetris","Candy Crush"],
-  ["Call of Duty","Battlefield"],["GTA","Red Dead Redemption"],["FIFA","Rocket League"],["Mario Kart","Crash Bandicoot"],["Among Us","Loup-garou"],
-  ["Roblox","Minecraft"],["League of Legends","Valorant"],["Clash Royale","Brawl Stars"],["Animal Crossing","Les Sims"],["Pokémon Go","Géocaching"],
-  ["Manette","Joystick"],["Console","PC gamer"],["Twitch","Kick"],["Scrabble","Boggle"],["Trivial Pursuit","Time's Up"],
-  ["Cluedo","Escape game"],["Jungle Speed","Dobble"],["Mille Bornes","Skyjo"],["Belote","Tarot"],["Poker","Blackjack"],
-  ["Roulette","Machine à sous"],["Loto","Bingo"],["Dés","Dominos"],["Jenga","Mikado"],["Twister","Chaises musicales"],
-  ["Cache-cache","Chat perché"],["Marelle","Corde à sauter"],["Billes","Osselets"],["Yoyo","Toupie"],["Cerf-volant","Frisbee"],
-  ["Rubik's Cube","Casse-tête"],["Mots croisés","Sudoku"],["Pierre-feuille-ciseaux","Pile ou face"],["Action ou vérité","Je n'ai jamais"],["Bataille navale","Puissance 4"],
-  ["Pictionary","Mime"],["Qui est-ce ?","Devine tête"],["Monopoly","Les Colons de Catane"],["Kirby","Yoshi"],["Sonic","Crash"],
+  // Maison connectée et quotidien
+  ["Enceinte connectée","Assistant vocal"],["Robot aspirateur","Aspirateur balai"],["Ampoule connectée","Lampe à détecteur"],["Thermostat connecté","Radiateur"],["Sonnette vidéo","Interphone"],
+  ["Serrure connectée","Digicode"],["Caméra de surveillance","Alarme"],["Box internet","Répéteur Wi-Fi"],["Frigo connecté","Cave à vin"],["Panneau solaire","Éolienne"],
+  ["Poubelle de tri","Composteur"],["Gourde réutilisable","Bouteille en plastique"],["Sac en tissu","Sac plastique"],["Coloc","Studio"],["Tiny house","Mobil-home"],
+  ["Plaid","Couette"],["Canapé d'angle","Pouf"],["Bureau assis-debout","Fauteuil gamer"],["Ring light","Lampe de bureau"],["Diffuseur d'huiles","Bougie parfumée"],
 
-  // Transports
-  ["Bus","Tramway"],["Car","Minibus"],["Camion","Camionnette"],["Tracteur","Moissonneuse"],["Ambulance","Camion de pompiers"],
-  ["Voiture de police","Fourgon"],["Limousine","Décapotable"],["Jeep","Buggy"],["Camping-car","Caravane"],["Scooter","Mobylette"],
-  ["Monocycle","Gyroroue"],["Rollers","Patins à glace"],["Téléphérique","Télésiège"],["Funiculaire","Monorail"],["TGV","Eurostar"],
-  ["Paquebot","Ferry"],["Voilier","Catamaran"],["Yacht","Jet-ski"],["Pirogue","Radeau"],["Péniche","Bateau-mouche"],
-  ["Montgolfière","Dirigeable"],["Planeur","ULM"],["Jet privé","Avion de chasse"],["Drone","Avion télécommandé"],["Navette spatiale","Station spatiale"],
-  ["Calèche","Carrosse"],["Charrette","Brouette"],["Pousse-pousse","Tuk-tuk"],["Traîneau","Motoneige"],["Autoroute","Nationale"],
-  ["Péage","Parking"],["Rond-point","Carrefour"],["Feu rouge","Stop"],["Station-service","Borne de recharge"],["Permis de conduire","Code de la route"],
-  ["GPS","Carte routière"],["Ceinture de sécurité","Airbag"],["Volant","Guidon"],["Pneu","Jante"],["Essuie-glace","Rétroviseur"],
+  // Écologie et société
+  ["Écologie","Développement durable"],["Recyclage","Compost"],["Zéro déchet","Vrac"],["Circuit court","Producteur local"],["Bio","Local"],
+  ["Réchauffement climatique","Canicule"],["Voiture électrique","Vélo"],["Covoiturage","Transports en commun"],["Grève","Manifestation"],["Pétition en ligne","Cagnotte en ligne"],
+  ["Pass Navigo","Ticket de métro"],["Masque","Gel hydroalcoolique"],["Confinement","Couvre-feu"],["Vaccin","Test PCR"],["Attestation","QR code"],
+  ["Fête des voisins","Vide-grenier"],["Repair café","Atelier de réparation"],["Friperie","Vinted"],["Potager urbain","Jardin partagé"],["Ressourcerie","Brocante"],
 
-  // Lieux
-  ["Mairie","Préfecture"],["École","Collège"],["Lycée","Université"],["Crèche","Maternelle"],["Musée","Galerie d'art"],
-  ["Bibliothèque","Médiathèque"],["Stade","Gymnase"],["Patinoire","Bowling"],["Salle de sport","Dojo"],["Parc","Square"],
-  ["Forêt","Jungle"],["Prairie","Champ"],["Plage","Crique"],["Falaise","Dune"],["Grotte","Mine"],
-  ["Cascade","Rivière"],["Marais","Étang"],["Île","Presqu'île"],["Phare","Port"],["Aéroport","Gare"],
-  ["Station de ski","Station balnéaire"],["Fête foraine","Parc d'attractions"],["Disneyland","Parc Astérix"],["Safari","Réserve naturelle"],["Cimetière","Crypte"],
-  ["Restaurant","Fast-food"],["Brasserie","Bistrot"],["Pizzeria","Crêperie"],["Pub","Bar à vin"],["Laverie","Pressing"],
-  ["Pharmacie","Parapharmacie"],["Bureau de tabac","Kiosque"],["Station de métro","Arrêt de bus"],["Hôtel","Auberge de jeunesse"],["Gîte","Chambre d'hôtes"],
-  ["Ferme","Ranch"],["Moulin","Éolienne"],["Usine","Entrepôt"],["Chantier","Carrière"],["Commissariat","Tribunal"],
-  ["Ambassade","Consulat"],["Château fort","Forteresse"],["Pyramide","Temple"],["Igloo","Tipi"],["Cabane","Tente"],
-  ["Bunker","Abri antiatomique"],["Laboratoire","Atelier"],["Centre commercial","Galerie marchande"],["Salle de concert","Zénith"],["Planétarium","Observatoire"],
+  // Fêtes et sorties
+  ["Festival","Concert"],["Soirée à thème","Soirée déguisée"],["Escape game","Laser game"],["Karaoké","Blind test"],["Bowling","Billard"],
+  ["Bar à cocktails","Bar à bières"],["Rooftop","Terrasse"],["Apéro","Afterwork"],["Barbecue","Pique-nique"],["EVJF","EVG"],
+  ["Gender reveal","Baby shower"],["Anniversaire surprise","Fête d'anniversaire"],["Nouvel An","Réveillon"],["Halloween","Carnaval"],["Saint-Valentin","Fête des mères"],
+  ["Black Friday","Cyber Monday"],["Quiz en ligne","Jeu de société"],["Soirée jeux","Soirée film"],["Boîte de nuit","Bar dansant"],["Trampoline park","Parc d'attractions"],
+  ["Spectacle d'humour","Stand-up"],["Avant-première","Séance de cinéma"],["Salon du jeu vidéo","Convention de manga"],["Cosplay","Déguisement"],["Feu d'artifice","Spectacle de drones"],
 
-  // Villes, pays, monuments
-  ["Marseille","Lyon"],["Bordeaux","Toulouse"],["Nice","Cannes"],["Lille","Strasbourg"],["Nantes","Rennes"],
-  ["Montpellier","Perpignan"],["Bretagne","Normandie"],["Corse","Sardaigne"],["Alpes","Pyrénées"],["Provence","Côte d'Azur"],
-  ["Belgique","Suisse"],["Espagne","Portugal"],["Italie","Grèce"],["Allemagne","Autriche"],["Angleterre","Irlande"],
-  ["Écosse","Pays de Galles"],["Suède","Norvège"],["Danemark","Pays-Bas"],["Pologne","Hongrie"],["Japon","Corée du Sud"],
-  ["Thaïlande","Vietnam"],["Maroc","Tunisie"],["Égypte","Turquie"],["Sénégal","Côte d'Ivoire"],["Brésil","Argentine"],
-  ["Mexique","Colombie"],["Canada","Québec"],["Australie","Nouvelle-Zélande"],["New York","Los Angeles"],["Las Vegas","Miami"],
-  ["Rome","Venise"],["Barcelone","Madrid"],["Berlin","Amsterdam"],["Tokyo","Séoul"],["Dubaï","Singapour"],
-  ["Hawaï","Tahiti"],["Maldives","Seychelles"],["Martinique","Guadeloupe"],["La Réunion","Île Maurice"],["Antarctique","Groenland"],
-  ["Everest","Mont Blanc"],["Nil","Amazone"],["Statue de la Liberté","Big Ben"],["Colisée","Acropole"],["Taj Mahal","Grande Muraille"],
-  ["Mont-Saint-Michel","Château de Versailles"],["Louvre","Musée d'Orsay"],["Champs-Élysées","Montmartre"],["Tour de Pise","Sagrada Família"],["Machu Picchu","Angkor"],
+  // Musique d'aujourd'hui
+  ["Rap","Trap"],["Pop","Électro"],["Reggaeton","Afrobeat"],["K-pop","J-pop"],["DJ","Producteur"],
+  ["Featuring","Remix"],["Single","Album"],["Clip","Lyrics"],["Concert","Showcase"],["Tournée","Festival"],
+  ["Playlist","Radio"],["Casque","Enceinte Bluetooth"],["Vinyle","Streaming"],["Freestyle","Battle"],["Autotune","Vocoder"],
+  ["Chanteur","Rappeur"],["Tube de l'été","Musique de pub"],["Danse TikTok","Chorégraphie"],["Karaoké","Chant en live"],["Disque d'or","Million de vues"],
 
-  // Nature, météo, espace
-  ["Arc-en-ciel","Aurore boréale"],["Brouillard","Brume"],["Pluie","Bruine"],["Verglas","Givre"],["Canicule","Sécheresse"],
-  ["Tornade","Ouragan"],["Tsunami","Tremblement de terre"],["Avalanche","Glissement de terrain"],["Éclair","Tonnerre"],["Nuage","Fumée"],
-  ["Vent","Brise"],["Coucher de soleil","Lever de soleil"],["Étoile","Planète"],["Comète","Météorite"],["Galaxie","Voie lactée"],
-  ["Mars","Jupiter"],["Saturne","Neptune"],["Trou noir","Big Bang"],["Éclipse","Pleine lune"],["Constellation","Horoscope"],
-  ["Printemps","Automne"],["Été","Hiver"],["Matin","Soir"],["Minuit","Midi"],["Marée","Vague"],
-  ["Corail","Algue"],["Coquillage","Galet"],["Sable","Gravier"],["Rocher","Caillou"],["Diamant","Rubis"],
-  ["Or","Argent"],["Cuivre","Bronze"],["Fer","Acier"],["Pétrole","Charbon"],["Bois","Bambou"],
-  ["Feuille","Pétale"],["Racine","Tronc"],["Chêne","Bouleau"],["Cactus","Aloe vera"],["Tournesol","Marguerite"],
-  ["Lavande","Romarin"],["Muguet","Jonquille"],["Orchidée","Bonsaï"],["Coquelicot","Bleuet"],["Trèfle","Pissenlit"],
-  ["Mousse","Lichen"],["Saule pleureur","Peuplier"],["Pomme de pin","Châtaigne"],["Lierre","Vigne"],["Émeraude","Saphir"],
+  // Voyages
+  ["Road trip","Voyage organisé"],["Sac à dos","Valise cabine"],["Auberge de jeunesse","Airbnb"],["Glamping","Camping"],["Van","Camping-car"],
+  ["Billet électronique","Carte d'embarquement"],["Escale","Correspondance"],["Vol low-cost","Train"],["Visa","Passeport"],["Selfie devant un monument","Carte postale"],
+  ["Guide touristique","Blog de voyage"],["Séjour all inclusive","Club de vacances"],["Croisière","Ferry"],["Surf trip","Séjour au ski"],["Staycation","Week-end"],
 
-  // Corps et santé
-  ["Coude","Genou"],["Épaule","Hanche"],["Cheville","Poignet"],["Doigt","Orteil"],["Ongle","Cheveu"],
-  ["Sourcil","Cil"],["Nez","Oreille"],["Lèvre","Langue"],["Dent","Gencive"],["Cœur","Poumon"],
-  ["Foie","Rein"],["Cerveau","Neurone"],["Crâne","Mâchoire"],["Muscle","Tendon"],["Sang","Sueur"],
-  ["Larme","Salive"],["Rhume","Grippe"],["Toux","Éternuement"],["Fièvre","Frissons"],["Hoquet","Bâillement"],
-  ["Migraine","Mal de dents"],["Bouton","Grain de beauté"],["Cicatrice","Bleu"],["Pansement","Plâtre"],["Béquilles","Fauteuil roulant"],
-  ["Seringue","Stéthoscope"],["Vaccin","Antibiotique"],["Pastille","Comprimé"],["Loupe","Microscope"],["Radiographie","Échographie"],
-  ["Massage","Sauna"],["Hammam","Spa"],["Sieste","Grasse matinée"],["Rêve","Cauchemar"],["Ronflement","Somnambulisme"],
-  ["Régime","Jeûne"],["Vegan","Végétarien"],["Barbe","Moustache"],["Frange","Chignon"],["Tresse","Queue de cheval"],
+  // Expressions et vie d'ados
+  ["Crush","Coup de cœur"],["Date","Rencard"],["Ex","Ancien crush"],["Meilleur ami","Pote"],["Bestie","Confident"],
+  ["Prise de tête","Embrouille"],["Ghosting","Silence radio"],["FOMO","Ennui"],["Procrastination","Flemme"],["Mood","Humeur"],
+  ["Stress","Pression"],["Selfie","Autoportrait"],["Story","Photo de profil"],["Pyjama party","Soirée entre amis"],["Gaming","Série"],
+  ["Trottinette","Skateboard"],["Écouteurs","Casque"],["Écran","Livre"],["Argent de poche","Petit boulot"],["Permis","Code de la route"],
 
-  // Émotions et notions
-  ["Colère","Jalousie"],["Peur","Stress"],["Timidité","Honte"],["Fierté","Orgueil"],["Ennui","Fatigue"],
-  ["Amour","Amitié"],["Rire","Sourire"],["Pleurer","Bouder"],["Câlin","Bisou"],["Mensonge","Secret"],
-  ["Promesse","Pari"],["Rumeur","Fake news"],["Chance","Destin"],["Magie","Miracle"],["Vengeance","Trahison"],
-  ["Patience","Sagesse"],["Nostalgie","Mélancolie"],["Surprise","Cadeau"],["Victoire","Record"],["Défaite","Échec"],
-  ["Justice","Loi"],["Paix","Trêve"],["Guerre","Bataille"],["Richesse","Luxe"],["Célébrité","Popularité"],
-  ["Talent","Génie"],["Coup de foudre","Premier rendez-vous"],["Rupture","Divorce"],["Dispute","Malentendu"],["Fou rire","Blague"],
+  // Super-héros, fiction et personnages
+  ["Super-héros","Super-vilain"],["Batman","Iron Man"],["Spider-Man","Black Panther"],["Wonder Woman","Captain Marvel"],["Superman","Thor"],
+  ["Hulk","La Chose"],["Avengers","X-Men"],["Star Wars","Star Trek"],["Jedi","Sith"],["Dark Vador","Voldemort"],
+  ["Harry Potter","Percy Jackson"],["Hunger Games","Divergente"],["Le Seigneur des anneaux","Game of Thrones"],["Dragon","Wyverne"],["Zombie","Vampire"],
+  ["Robot","Androïde"],["Extraterrestre","Mutant"],["Pokémon","Digimon"],["Pikachu","Évoli"],["Naruto","One Piece"],
+  ["Dragon Ball","My Hero Academia"],["Shrek","Le Chat Potté"],["Toy Story","Cars"],["La Reine des neiges","Vaiana"],["Minions","Les Lapins crétins"],
 
-  // Fêtes et événements
-  ["Saint-Valentin","Fête des mères"],["Pâques","Carnaval"],["Nouvel An","Réveillon"],["14 Juillet","Fête de la musique"],["Mardi gras","Chandeleur"],
-  ["Poisson d'avril","Farce"],["Baptême","Communion"],["Fiançailles","Pacs"],["Enterrement de vie de garçon","Crémaillère"],["Baby shower","Gender reveal"],
-  ["Soirée pyjama","Boum"],["Bal masqué","Soirée déguisée"],["Feu d'artifice","Pétard"],["Défilé","Parade"],["Brocante","Vide-grenier"],
-  ["Kermesse","Fête de village"],["Salon","Foire"],["Conférence","Séminaire"],["Réunion","Entretien d'embauche"],["Examen","Contrôle"],
-  ["Bac","Brevet"],["Remise des diplômes","Bal de promo"],["Rentrée scolaire","Grandes vacances"],["Week-end","Pont"],["Pot de départ","Afterwork"],
-  ["Anniversaire surprise","Fête d'adieu"],["Lune de miel","Voyage de noces"],["Dîner aux chandelles","Pique-nique romantique"],["Apéro","Goûter"],["Repas de famille","Repas de Noël"],
-
-  // École, bureau, technologie
-  ["Cahier","Carnet"],["Classeur","Pochette"],["Gomme","Correcteur"],["Règle","Équerre"],["Compas","Rapporteur"],
-  ["Taille-crayon","Agrafeuse"],["Scotch","Colle"],["Trombone","Punaise"],["Feutre","Surligneur"],["Craie","Tableau blanc"],
-  ["Calculatrice","Boulier"],["Dictionnaire","Encyclopédie"],["Post-it","Étiquette"],["Imprimante","Scanner"],["Photocopieuse","Fax"],
-  ["Enveloppe","Timbre"],["Lettre","Carte postale"],["Email","SMS"],["Clé USB","Disque dur"],["Wi-Fi","Bluetooth"],
-  ["Mot de passe","Code PIN"],["Écran","Projecteur"],["Webcam","Caméra de surveillance"],["Chargeur","Batterie externe"],["Câble","Rallonge"],
-  ["Télécommande","Bip de portail"],["Alexa","Siri"],["Google","Wikipédia"],["WhatsApp","Messenger"],["Snapchat","BeReal"],
-  ["Facebook","Twitter"],["LinkedIn","CV"],["Emoji","Sticker"],["Hashtag","Arobase"],["Like","Partage"],
-  ["Podcast","Livre audio"],["Appareil photo","Caméscope"],["Polaroid","Photomaton"],["Jumelles","Télescope"],["Boussole","Carte au trésor"],
-  ["Lampe torche","Lanterne"],["Briquet","Allumette"],["Pile","Batterie"],["Mème","GIF"],["Spam","Publicité"],
-  ["Bug","Plantage"],["Mise à jour","Redémarrage"],["Capture d'écran","Photo"],["Visio","Appel vidéo"],["Montre","Chronographe"],
-
-  // Enfance et jouets
-  ["Doudou","Peluche"],["Tétine","Biberon"],["Poussette","Landau"],["Toboggan","Balançoire"],["Bac à sable","Château de sable"],
-  ["Pâte à modeler","Slime"],["Coloriage","Peinture à doigts"],["Château gonflable","Piscine à balles"],["Draisienne","Tricycle"],["Pistolet à eau","Bombe à eau"],
-  ["Bulles de savon","Ballon de baudruche"],["Marionnette","Ventriloque"],["Petites voitures","Circuit de train"],["Playmobil","Lego"],["Maison de poupée","Cabane dans les arbres"],
-  ["Kinder Surprise","Œuf de Pâques"],["Tamagotchi","Furby"],["Nerf","Pistolet laser"],["Cartes Pokémon","Images Panini"],["Bonhomme de neige","Bataille de boules de neige"],
-  ["Tour de magie","Tour de cartes"],["Déguisement","Maquillage d'Halloween"],["Chasse au trésor","Chasse aux œufs"],["Colonie de vacances","Centre aéré"],["Babysitting","Garderie"],
-
-  // Bonbons et snacks
-  ["Haribo","Carambar"],["Nutella","Speculoos"],["M&M's","Smarties"],["Twix","Kit Kat"],["Mars","Snickers"],
-  ["Sucette","Sucre d'orge"],["Chewing-gum","Bonbon"],["Réglisse","Fraise Tagada"],["Barbe à papa","Pomme d'amour"],["Churros","Beignet"],
-  ["Popcorn","Bretzel"],["Oreo","Prince"],["BN","Petit Beurre"],["Pringles","Doritos"],["Tic Tac","Mentos"],
-  ["Esquimau","Cornet de glace"],["Mister Freeze","Calippo"],["Granola","Muesli"],["Céréales","Porridge"],["Biscotte","Pain grillé"],
-  ["Pain d'épices","Cake"],["Brioche","Pain au lait"],["Tarte au citron","Tarte aux fraises"],["Fondant","Moelleux"],["Nougat","Calisson"],
-
-  // Personnages célèbres et créatures
-  ["Napoléon","Jules César"],["Cléopâtre","Néfertiti"],["Jeanne d'Arc","Marie-Antoinette"],["Einstein","Newton"],["Mozart","Beethoven"],
-  ["Picasso","Van Gogh"],["Léonard de Vinci","Michel-Ange"],["Shakespeare","Molière"],["Victor Hugo","Émile Zola"],["Elvis","Michael Jackson"],
-  ["Beyoncé","Rihanna"],["Zidane","Mbappé"],["Messi","Ronaldo"],["Federer","Nadal"],["Usain Bolt","Teddy Riner"],
-  ["Elon Musk","Bill Gates"],["Steve Jobs","Mark Zuckerberg"],["Sherlock Holmes","Hercule Poirot"],["Arsène Lupin","Robin des bois"],["Dracula","Frankenstein"],
-  ["Merlin","Gandalf"],["Cupidon","Ange"],["Sirène","Ondine"],["Lutin","Elfe"],["Géant","Ogre"],
-  ["Troll","Gobelin"],["Yéti","Bigfoot"],["Momie","Zombie"],["Loup-garou","Vampire"],["Chevalier","Mousquetaire"],
-  ["Cow-boy","Shérif"],["Gladiateur","Spartiate"],["Pharaon","Empereur"],["Moine","Ermite"],["Hippie","Punk"],
-  ["Mère Noël","Fée des dents"],["Croque-mitaine","Marchand de sable"],["Capitaine Crochet","Barbe Noire"],["Ninja","Assassin"],["Super-héros","Super-vilain"],
-
-  // Mythologie et légendes
-  ["Zeus","Poséidon"],["Hercule","Achille"],["Méduse","Hydre"],["Minotaure","Centaure"],["Pégase","Licorne"],
-  ["Odin","Loki"],["Phénix","Griffon"],["Atlantide","Eldorado"],["Excalibur","Marteau de Thor"],["Graal","Trésor"],
-  ["Cyclope","Titan"],["Anubis","Sphinx"],["Olympe","Valhalla"],["Kraken","Léviathan"],["Fontaine de jouvence","Élixir"],
-
-  // Marques
-  ["Nike","Adidas"],["Puma","Reebok"],["Apple","Samsung"],["McDonald's","Burger King"],["KFC","Quick"],
-  ["Starbucks","Dunkin'"],["Ikea","Conforama"],["Carrefour","Leclerc"],["Lidl","Aldi"],["Amazon","AliExpress"],
-  ["Zara","H&M"],["Decathlon","Intersport"],["Renault","Peugeot"],["Ferrari","Lamborghini"],["Tesla","Porsche"],
-  ["BMW","Mercedes"],["Rolex","Swatch"],["Louis Vuitton","Gucci"],["Chanel","Dior"],["L'Oréal","Nivea"],
-  ["Danone","Yoplait"],["Ray-Ban","Oakley"],["Converse","Vans"],["Lacoste","Ralph Lauren"],["Uber Eats","Deliveroo"],
-  ["Airbnb","Booking"],["Google Maps","Waze"],["Vinted","Leboncoin"],["PayPal","Lydia"],["Visa","Mastercard"],
-  ["Fnac","Darty"],["Sephora","Nocibé"],["Primark","Kiabi"],["Lego Star Wars","Lego City"],["Netflix","Amazon Prime"],
-
-  // École et études
-  ["Maths","Physique"],["Histoire","Géographie"],["Français","Philosophie"],["Anglais","Espagnol"],["Chimie","Biologie"],
-  ["Musique","Arts plastiques"],["Sport","Récréation"],["Cantine","Self"],["Devoirs","Exposé"],["Bulletin","Carnet de correspondance"],
-  ["Prof principal","CPE"],["Colle","Heure de retenue"],["Stage","Alternance"],["Erasmus","Année sabbatique"],["Master","Doctorat"],
-  ["Partiel","Oral"],["Dissertation","Commentaire de texte"],["Tableau périodique","Table de multiplication"],["Théorème","Formule"],["Grammaire","Conjugaison"],
-
-  // Sciences et techno
-  ["Atome","Molécule"],["Électron","Proton"],["ADN","Gène"],["Virus","Bactérie"],["Robot","Androïde"],
-  ["Intelligence artificielle","Chatbot"],["Laser","Rayon X"],["Aimant","Électricité"],["Bitcoin","Ethereum"],["Cryptomonnaie","Bourse"],
-  ["Algorithme","Programme"],["Hacker","Geek"],["Réalité virtuelle","Hologramme"],["Panneau solaire","Barrage"],["Nucléaire","Gaz"],
-  ["Dinosaure","Fossile"],["Téléportation","Machine à remonter le temps"],["Clonage","Mutation"],["Gravité","Apesanteur"],["Volt","Watt"],
-
-  // Vacances et loisirs
-  ["Croisière","Road trip"],["Sac de couchage","Duvet"],["Crème solaire","Après-soleil"],["Parasol","Chaise longue"],["Bouée","Matelas gonflable"],
-  ["Tuba","Palmes"],["Glacière","Thermos"],["Feu de camp","Brasero"],["Randonnée","Trek"],["Souvenir","Porte-clés"],
-  ["Passeport","Carte d'identité"],["Bronzage","Coup de soleil"],["Club Med","Village vacances"],["Office de tourisme","Guide touristique"],["Boule de cristal","Voyante"],
-  ["Musée de cire","Train fantôme"],["Grande roue","Montagnes russes"],["Auto-tamponneuse","Manège"],["Pêche aux canards","Chamboule-tout"],["Escape game","Murder party"],
-  ["Sortie au cinéma","Soirée Netflix"],["Bowling","Karting"],["Plongée sous-marine","Snorkeling"],["Location de vélo","Balade en bateau"],["Week-end à la mer","Week-end à la montagne"],
-
-  // Couleurs et formes
-  ["Rouge","Rose"],["Bleu","Turquoise"],["Vert","Kaki"],["Jaune","Doré"],["Violet","Mauve"],
-  ["Noir","Gris"],["Blanc","Beige"],["Orange","Saumon"],["Marron","Bordeaux"],["Cercle","Ovale"],
-  ["Carré","Rectangle"],["Triangle","Cône"],["Losange","Hexagone"],["Cœur","Étoile"],["Spirale","Zigzag"],
-
-  // Argent
-  ["Pourboire","Monnaie"],["Chèque","Virement"],["Salaire","Prime"],["Impôts","Amende"],["Facture","Ticket de caisse"],
-  ["Soldes","Black Friday"],["Tirelire","Coffre-fort"],["Euro","Dollar"],["Pièce","Billet de banque"],["Loyer","Crédit immobilier"],
-
-  // Cuisine du quotidien
-  ["Sel","Sucre"],["Poivre","Piment"],["Ketchup","Moutarde"],["Huile","Vinaigre"],["Farine","Levure"],
-  ["Beurre","Margarine"],["Crème fraîche","Fromage blanc"],["Œuf","Omelette"],["Steak","Côtelette"],["Poulet","Canard laqué"],
-  ["Saucisse","Merguez"],["Lardons","Bacon"],["Thon","Saumon"],["Sardine","Anchois"],["Riz","Pâtes"],
-  ["Semoule","Boulgour"],["Quinoa","Avoine"],["Soufflé","Gratin"],["Velouté","Bouillon"],["Sauce tomate","Pesto"],
-  ["Parmesan","Mozzarella"],["Chèvre","Feta"],["Croquettes","Pâtée"],["Purée","Frites maison"],["Sandwich jambon-beurre","Croque-madame"],
-
-  // Bricolage et jardin
-  ["Sifflet","Mégaphone"],["Cloche","Gong"],["Sac poubelle","Sac plastique"],["Carton","Caisse"],["Échafaudage","Grue"],
-  ["Pelle","Râteau"],["Tondeuse","Débroussailleuse"],["Arrosoir","Tuyau d'arrosage"],["Hache","Scie"],["Perceuse","Visseuse"],
-  ["Clou","Vis"],["Ficelle","Corde"],["Ruban adhésif","Velcro"],["Fermeture éclair","Bouton pression"],["Aiguille","Épingle"],
-  ["Dé à coudre","Bobine de fil"],["Pinceau","Rouleau"],["Toile","Chevalet"],["Sculpture","Statue"],["Mosaïque","Vitrail"],
-  ["Origami","Avion en papier"],["Niveau à bulle","Mètre ruban"],["Pince","Clé à molette"],["Ponceuse","Lime"],["Brouette","Diable"],
-
-  // Famille et relations
-  ["Jumeaux","Triplés"],["Patron","Collègue"],["Stagiaire","Apprenti"],["Voisin","Colocataire"],["Ex","Crush"],
-  ["Meilleur ami","Confident"],["Fiancé","Mari"],["Chef","Sous-chef"],["Capitaine","Matelot"],["Maire","Député"],
-  ["Ministre","Sénateur"],["Grand-mère","Tante"],["Cousin","Neveu"],["Parrain","Tuteur"],["Beau-frère","Belle-sœur"],
-
-  // Actions
-  ["Courir","Marcher"],["Nager","Plonger"],["Sauter","Grimper"],["Cuisiner","Pâtisser"],["Lire","Écrire"],
-  ["Dessiner","Peindre"],["Chuchoter","Crier"],["Siffler","Fredonner"],["Applaudir","Claquer des doigts"],["Bâiller","S'étirer"],
-  ["Tricoter","Coudre"],["Bricoler","Jardiner"],["Ranger","Nettoyer"],["Repasser","Plier le linge"],["Voyager","Déménager"],
-  ["Camper","Bivouaquer"],["Bronzer","Se baigner"],["Klaxonner","Freiner"],["Voler","Planer"],["Tricher","Mentir"],
-  ["Jongler","Faire des acrobaties"],["Méditer","Respirer"],["Râler","Se plaindre"],["Danser le slow","Danser la salsa"],["Faire du stop","Prendre le bus"],
-
-  // Divers bonus
-  ["Selfie","Story"],["Tatouage éphémère","Henné"],["Bougie parfumée","Encens"],["Diffuseur","Désodorisant"],["Pot de fleurs","Jardinière"],
-  ["Sapin de Noël","Couronne de l'Avent"],["Guirlande","Boule de Noël"],["Citrouille","Squelette en plastique"],["Masque","Loup vénitien"],["Confettis","Serpentins"],
-  ["Ballon de foot","Ballon de rugby"],["Raquette","Batte"],["Filet","But"],["Podium","Trophée"],["Sifflet d'arbitre","Chronomètre officiel"],
-  ["Lampe à lave","Boule disco"],["Tour de magie","Illusion d'optique"],["Énigme","Charade"],["Proverbe","Citation"],["Poème","Chanson"],
-  ["Journal intime","Agenda secret"],["Lettre d'amour","Déclaration"],["Carte d'anniversaire","Faire-part"],["Bouquet de fleurs","Boîte de chocolats"],["Cadeau surprise","Bon d'achat"],
-  ["Bagarre de polochons","Bataille d'eau"],["Feu de cheminée","Bougie"],["Couverture de survie","Couverture chauffante"],["Parachute doré","Golden ticket"],["Ticket de métro","Ticket de cinéma"],
-  ["Queue au supermarché","Embouteillage"],["Panne de réveil","Retard de train"],["Coupure de courant","Panne de Wi-Fi"],["Lundi matin","Dimanche soir"],["Vendredi soir","Samedi matin"]
+  // Technologies du futur
+  ["Métavers","Réalité virtuelle"],["Réalité augmentée","Hologramme"],["Voiture volante","Drone taxi"],["Robot humanoïde","Intelligence artificielle"],["Impression 3D","Découpe laser"],
+  ["Puce électronique","Implant"],["Fusée réutilisable","Navette spatiale"],["Tourisme spatial","Station spatiale"],["Mars","Lune"],["Satellite","Télescope"],
+  ["Ordinateur quantique","Superordinateur"],["Exosquelette","Prothèse"],["Lunettes connectées","Lentilles connectées"],["Assistant IA","Chatbot"],["Deepfake","Montage photo"],
+  ["Livraison par drone","Livraison par robot"],["Voiture autonome","Métro sans conducteur"],["Énergie solaire","Énergie éolienne"],["Batterie","Pile à hydrogène"],["Cryptomonnaie","Monnaie numérique"]
 ];

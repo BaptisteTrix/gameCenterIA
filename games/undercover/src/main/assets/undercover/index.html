@@ -546,39 +546,8 @@ body.cover::before { background: linear-gradient(rgba(8,4,2,.45), rgba(8,4,2,0) 
 "use strict";
 
 /* ---------- Mots intégrés ---------- */
-const BASE_WORDS = [
-  ["Chat","Chien"],["Café","Thé"],["Plage","Piscine"],["Pizza","Tarte flambée"],["Guitare","Violon"],
-  ["Train","Métro"],["Avion","Hélicoptère"],["Lune","Soleil"],["Pomme","Poire"],["Vélo","Trottinette"],
-  ["Mer","Lac"],["Montagne","Colline"],["Ski","Snowboard"],["Football","Rugby"],["Tennis","Badminton"],
-  ["Netflix","YouTube"],["Instagram","TikTok"],["Croissant","Pain au chocolat"],["Fromage","Beurre"],["Vin","Bière"],
-  ["Médecin","Infirmier"],["Professeur","Directeur"],["Policier","Pompier"],["Pirate","Viking"],["Vampire","Zombie"],
-  ["Sorcière","Fée"],["Batman","Spider-Man"],["Harry Potter","Le Seigneur des anneaux"],["Paris","Londres"],["Tour Eiffel","Arc de Triomphe"],
-  ["Noël","Halloween"],["Mariage","Anniversaire"],["Glace","Sorbet"],["Chocolat","Caramel"],["Ketchup","Mayonnaise"],
-  ["Frites","Chips"],["Hamburger","Kebab"],["Sushi","Ramen"],["Lit","Canapé"],["Douche","Baignoire"],
-  ["Brosse à dents","Peigne"],["Parapluie","Imperméable"],["Lunettes","Lentilles"],["Montre","Bracelet"],["Bague","Collier"],
-  ["Cinéma","Théâtre"],["Concert","Festival"],["Livre","Magazine"],["Stylo","Crayon"],["Ordinateur","Tablette"],
-  ["Téléphone","Talkie-walkie"],["Clavier","Souris"],["Lion","Tigre"],["Loup","Renard"],["Dauphin","Requin"],
-  ["Abeille","Guêpe"],["Papillon","Libellule"],["Poule","Canard"],["Cheval","Âne"],["Serpent","Lézard"],
-  ["Rose","Tulipe"],["Sapin","Palmier"],["Neige","Grêle"],["Orage","Tempête"],["Volcan","Geyser"],
-  ["Désert","Savane"],["Château","Palais"],["Prison","Hôpital"],["Boulangerie","Pâtisserie"],["Supermarché","Marché"],
-  ["Banque","Poste"],["Camping","Hôtel"],["Voiture","Moto"],["Bateau","Sous-marin"],["Fusée","Satellite"],
-  ["Astronaute","Pilote"],["Chanteur","Danseur"],["Peintre","Sculpteur"],["Magicien","Clown"],["Cuisinier","Serveur"],
-  ["Jardinier","Fermier"],["Bouteille","Gourde"],["Tasse","Verre"],["Fourchette","Cuillère"],["Couteau","Ciseaux"],
-  ["Marteau","Tournevis"],["Échelle","Escalier"],["Ascenseur","Escalator"],["Fenêtre","Porte"],["Bougie","Lampe"],
-  ["Miroir","Vitre"],["Oreiller","Couette"],["Chaussettes","Gants"],["Bonnet","Casquette"],["Écharpe","Cravate"],
-  ["Jean","Jogging"],["Baskets","Tongs"],["Sac à dos","Valise"],["Carte bancaire","Billet"],["Mario","Sonic"],
-  ["Minecraft","Fortnite"],["Échecs","Dames"],["Monopoly","Uno"],["Puzzle","Lego"],["Piano","Accordéon"],
-  ["Batterie","Tambour"],["Rap","Rock"],["Yoga","Méditation"],["Marathon","Sprint"],["Boxe","Judo"],
-  ["Natation","Plongée"],["Pique-nique","Barbecue"],["Petit-déjeuner","Brunch"],["Soupe","Purée"],["Crêpe","Gaufre"],
-  ["Miel","Confiture"],["Lait","Yaourt"],["Orange","Citron"],["Fraise","Framboise"],["Banane","Mangue"],
-  ["Tomate","Poivron"],["Carotte","Radis"],["Oignon","Ail"],["Sel","Poivre"],["Facteur","Livreur"],
-  ["Taxi","Uber"],["Réveil","Horloge"],["Calendrier","Agenda"],["Selfie","Portrait"],["Tatouage","Piercing"],
-  ["Coiffeur","Barbier"],["Dentiste","Opticien"],["Zoo","Aquarium"],["Cirque","Fête foraine"],["Discothèque","Bar"],
-  ["Plombier","Électricien"],["Avocat","Juge"],["Roi","Président"],["Princesse","Reine"],["Ninja","Samouraï"],
-  ["Dragon","Licorne"],["Fantôme","Squelette"],["Robot","Cyborg"],["Extraterrestre","Monstre"],["Père Noël","Lapin de Pâques"],
-  ["Shampoing","Gel douche"],["Parfum","Déodorant"],["Maquillage","Vernis à ongles"],["Rasoir","Épilateur"],["Sèche-cheveux","Fer à lisser"],
-  ["Frigo","Congélateur"],["Four","Micro-ondes"],["Aspirateur","Balai"],["Lave-linge","Lave-vaisselle"],["Grille-pain","Bouilloire"]
-];
+// Toutes les paires intégrées sont dans words.js (mots modernes).
+const BASE_WORDS = [];
 const BUILTIN = (function () {
   const seen = new Set();
   return BASE_WORDS.concat(typeof EXTRA_WORDS !== "undefined" ? EXTRA_WORDS : []).filter(p => {
