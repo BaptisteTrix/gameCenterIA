@@ -763,6 +763,16 @@ function applyTheme() {
   document.documentElement.className = "t" + n;
 }
 
+/* Thème « Aléatoire » : chaque nouvelle partie lancée par « Rejouer » prend un autre décor. */
+function shuffleTheme() {
+  if (themeStore && themeStore.shuffleTheme) themeStore.shuffleTheme();
+  else if (!themeStore && (localStorage.getItem("uc.choice") || "0") === "0") {
+    const cur = +(localStorage.getItem("uc.theme") || 1);
+    localStorage.setItem("uc.theme", 1 + (cur + Math.floor(Math.random() * 2)) % 3);
+  }
+  applyTheme();
+}
+
 screens.cover = () => {
   const resume = S.game && !S.game.winner;
   const choice = themeStore ? themeStore.themeChoice() : 0;
@@ -1265,7 +1275,12 @@ const actions = {
       go("end");
     }, true);
   },
-  replay() { S.game = null; S.voteSel = null; if (setupProblem()) { go("home"); return; } startGame(); },
+  replay() {
+    S.game = null; S.voteSel = null;
+    shuffleTheme();
+    if (setupProblem()) { go("home"); return; }
+    startGame();
+  },
   "end-home"() { S.game = null; go("home"); },
 
   "add-pair"() {

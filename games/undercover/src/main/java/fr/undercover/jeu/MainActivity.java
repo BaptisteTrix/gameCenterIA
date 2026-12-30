@@ -80,6 +80,17 @@ public class MainActivity extends Activity {
             edit.apply();
         }
 
+        /** En mode aléatoire, « Rejouer » passe à un autre thème que celui affiché. Renvoie le thème affiché. */
+        @JavascriptInterface
+        public int shuffleTheme() {
+            SharedPreferences look = look();
+            int current = look.getInt("current", 1);
+            if (look.getInt("choice", 0) != 0) return current;
+            int next = 1 + (current + new java.util.Random().nextInt(2)) % 3;
+            look.edit().putInt("current", next).apply();
+            return next;
+        }
+
         private SharedPreferences look() {
             return ctx.getSharedPreferences("undercover_look", MODE_PRIVATE);
         }
