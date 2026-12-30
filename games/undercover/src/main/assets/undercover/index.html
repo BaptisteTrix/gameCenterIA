@@ -115,6 +115,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .btn.roster-btn { width: 100%; padding: 0 14px; overflow: hidden; letter-spacing: 0; }
 .roster-btn > span:first-child { flex: none; }
 .roster-names { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Compteur de mots joués */
+.wstats { margin: 12px 0; }
+.wstats-t { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
+.wbar { height: 10px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; margin-top: 6px; }
+.wbar i { display: block; height: 100%; background: var(--brass); border-radius: 99px; }
+.wreset { margin-top: 6px; background: none; border: 0; padding: 4px 0; font: inherit; font-size: 14px; color: var(--muted); text-decoration: underline; cursor: pointer; }
 
 /* Révélation des mots et des rôles */
 .reveal { display: flex; flex-direction: column; gap: 8px; }
@@ -641,6 +647,13 @@ function confirmSheet(title, text, okLabel, onOk, danger) {
 }
 function go(screen) { S.screen = screen; saveStore(); render(); window.scrollTo(0, 0); }
 
+/* Paires déjà jouées parmi la source choisie : nombre et pourcentage */
+function wordStats() {
+  const keys = new Set(wordPool().map(pairKey));
+  const used = new Set(S.recent.filter(k => keys.has(k)));
+  return { used: used.size, total: keys.size, pct: keys.size ? Math.round(used.size * 100 / keys.size) : 0 };
+}
+
 function wordPool() {
   if (S.source === "builtin") return BUILTIN;
   if (S.source === "custom") return S.custom;
@@ -670,7 +683,8 @@ function startGame() {
   if (!candidates.length) { S.recent = []; candidates = pool; }
   const pair = shuffle(candidates)[0];
   const [civilWord, underWord] = Math.random() < 0.5 ? [pair[0], pair[1]] : [pair[1], pair[0]];
-  S.recent = [pairKey(pair)].concat(S.recent).slice(0, Math.max(0, Math.min(60, pool.length - 1)));
+  // On retient toutes les paires jouées : aucune ne revient avant que toutes soient passées.
+  S.recent = [pairKey(pair)].concat(S.recent).slice(0, 3000);
 
   const n = S.players.length;
   const roles = shuffle(
@@ -852,6 +866,11 @@ screens.home = () => {
       <button class="chip" data-act="src" data-v="builtin" aria-pressed="${S.source === "builtin"}">Intégrés (${BUILTIN.length})</button>
       <button class="chip" data-act="src" data-v="custom" aria-pressed="${S.source === "custom"}">Les miens (${S.custom.length})</button>
     </div>
+    ${(() => { const ws = wordStats(); return `<div class="wstats">
+      <div class="wstats-t"><span>📊 Mots joués : <b>${ws.used} / ${ws.total}</b></span><b>${ws.pct} %</b></div>
+      <div class="wbar"><i style="width:${ws.pct}%"></i></div>
+      ${ws.used ? `<button class="wreset" data-act="resetUsed">↺ Repartir de zéro</button>` : ""}
+    </div>`; })()}
     <button class="btn ghost sm" style="width:100%" data-act="words">Gérer et importer mes mots</button>
   </section>
 
@@ -1215,6 +1234,7 @@ const actions = {
   "white-"() { readPlayers(); S.nbWhite = Math.max(0, S.nbWhite - 1); saveStore(); render(); },
   "white+"() { readPlayers(); S.nbWhite = Math.min(S.players.length, S.nbWhite + 1); saveStore(); render(); },
   src(el) { readPlayers(); S.source = el.dataset.v; saveStore(); render(); },
+  resetUsed() { readPlayers(); S.recent = []; saveStore(); render(); },
   words() { readPlayers(); go("words"); },
   rules() { readPlayers(); S.back = S.screen; go("rules"); },
   back() { go(S.back || "cover"); },
