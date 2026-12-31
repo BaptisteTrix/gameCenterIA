@@ -91,6 +91,8 @@ fun ForgeryApp(vm: ForgeryViewModel, onExit: () -> Unit) {
         Box(Modifier.fillMaxSize()) {
             Notebook()
             Box(Modifier.fillMaxSize().safeDrawingPadding().padding(start = 40.dp, end = 16.dp, top = 16.dp, bottom = 16.dp)) {
+                // Sur tablette, le contenu reste à une largeur confortable, centré sur la feuille.
+                Box(Modifier.align(Alignment.TopCenter).widthIn(max = 640.dp).fillMaxSize()) {
                 key(version) {
                     when (vm.phase) {
                         Phase.SETUP -> Setup(vm, onExit)
@@ -100,6 +102,7 @@ fun ForgeryApp(vm: ForgeryViewModel, onExit: () -> Unit) {
                         Phase.GUESS -> Guess(vm)
                         Phase.RESULT -> Result(vm)
                     }
+                }
                 }
             }
         }
@@ -427,12 +430,15 @@ private fun DrawingSheet(lines: List<Line>, pending: Line?, modifier: Modifier, 
             onDragCancel = { vm.strokeEnd() },
         ) { change, _ -> vm.strokeMove(norm(change.position)) }
     } else Modifier
-    Canvas(
-        modifier.drawBehind { rainbowDashes() }.clipToBounds().then(input),
-    ) {
-        size = this.size
-        lines.forEach { line(it) }
-        pending?.let { line(it) }
+    // Proportions fixes (7:10) : un dessin garde sa forme quel que soit l'écran, même en tournant la tablette.
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Canvas(
+            Modifier.aspectRatio(0.7f).drawBehind { rainbowDashes() }.clipToBounds().then(input),
+        ) {
+            size = this.size
+            lines.forEach { line(it) }
+            pending?.let { line(it) }
+        }
     }
 }
 

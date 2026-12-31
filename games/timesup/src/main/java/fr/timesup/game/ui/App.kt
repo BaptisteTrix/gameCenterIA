@@ -1,6 +1,7 @@
 package fr.timesup.game.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -91,7 +92,9 @@ fun TimesUpApp(vm: GameViewModel) {
             transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(200)) },
             label = "screen",
         ) { screen ->
-            Box(Modifier.fillMaxSize()) {
+            // Sur tablette, le contenu reste à une largeur confortable, centré sur le cadran.
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+              Box(Modifier.widthIn(max = 600.dp).fillMaxSize()) {
                 when (screen) {
                     Screen.HOME -> HomeScreen(vm)
                     Screen.RULES -> RulesScreen(vm)
@@ -104,6 +107,7 @@ fun TimesUpApp(vm: GameViewModel) {
                     Screen.GAME_END -> GameEndScreen(vm)
                     Screen.PAPER -> PaperScreen(vm)
                 }
+              }
             }
         }
     }

@@ -74,6 +74,8 @@ fun BombApp(vm: BombViewModel, onExit: () -> Unit) {
         Box(Modifier.fillMaxSize()) {
             KraftPaper()
             Box(Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp)) {
+                // Sur tablette, le contenu reste à une largeur confortable, centré.
+                Box(Modifier.align(Alignment.TopCenter).widthIn(max = 600.dp).fillMaxSize()) {
                 key(version) {
                     when (vm.phase) {
                         Phase.SETUP -> Setup(vm, onExit)
@@ -82,6 +84,7 @@ fun BombApp(vm: BombViewModel, onExit: () -> Unit) {
                         Phase.BOOM -> Boom(vm)
                         Phase.WIN -> Win(vm)
                     }
+                }
                 }
             }
         }

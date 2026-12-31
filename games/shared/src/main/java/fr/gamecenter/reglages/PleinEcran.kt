@@ -1,6 +1,7 @@
 package fr.gamecenter.reglages
 
 import android.app.Activity
+import android.content.pm.ActivityInfo
 import android.graphics.Color
 import android.os.Build
 import android.provider.Settings
@@ -22,6 +23,10 @@ object PleinEcran {
     @JvmStatic
     @Suppress("DEPRECATION")
     fun apply(activity: Activity) {
+        // Sur tablette (plus petit côté ≥ 600 dp), l'écran peut tourner : on n'impose plus le portrait.
+        if (activity.resources.configuration.smallestScreenWidthDp >= 600 &&
+            activity.requestedOrientation == ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        ) activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
         val window = activity.window
         window.decorView // crée le décor s'il n'existe pas encore (appel avant setContent)
         val keepNavigation = gestures(activity)

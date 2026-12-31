@@ -67,7 +67,8 @@ fun App(store: Store) {
             Village(day, hero = screen == Screen.HOME)
             WoodFrame()
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground, LocalCards provides cards) {
-                Box(Modifier.safeDrawingPadding().padding(horizontal = 31.dp, vertical = 46.dp)) {
+                // Sur tablette, le contenu reste à une largeur confortable, centré dans le cadre en bois.
+                Box(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 31.dp, vertical = 46.dp).wrapContentWidth().widthIn(max = 600.dp)) {
                     BackHandler(screen != Screen.HOME) {
                         screen = when (screen) {
                             Screen.ROLES -> Screen.PLAYERS
